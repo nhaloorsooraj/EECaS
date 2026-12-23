@@ -8,7 +8,7 @@ Free, open source electronics design: draw a circuit, run it with its program, a
 <img src="https://img.shields.io/badge/status-under%20development-orange" alt="Status: under development">
 <a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL%20v3-blue" alt="Licence: GPL v3"></a>
 <img src="https://img.shields.io/badge/Godot-4.8-478cbf" alt="Godot 4.8">
-<img src="https://img.shields.io/badge/platform-Windows-lightgrey" alt="Platform: Windows">
+<img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-lightgrey" alt="Platform: Windows and Linux">
 </p>
 
 > [!WARNING]
