@@ -20,7 +20,7 @@ jobs:
   linux:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Godot and its export templates
         run: |
           curl -fsSLo godot.zip "$GODOT_URL/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
@@ -35,7 +35,7 @@ jobs:
       - run: sh packaging/stage.sh Linux eecas
       - run: sh packaging/linux/deb.sh
       - run: tar -C dist -czf "dist/EECaS-$(sh packaging/version.sh)-linux.tar.gz" EECaS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux
           path: |
@@ -45,14 +45,15 @@ jobs:
   windows:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Godot and its export templates
         run: |
           curl -fsSLo godot.zip "$GODOT_URL/Godot_v${GODOT_VERSION}_win64.exe.zip"
           curl -fsSLo templates.zip "$GODOT_URL/Godot_v${GODOT_VERSION}_export_templates.tpz"
           TEMP_DIR=$(cygpath -u "$RUNNER_TEMP")
-          unzip -q godot.zip -d "$TEMP_DIR/godot"
-          unzip -q templates.zip -d "$TEMP_DIR/godot"
+          # Windows of GitHub has 7z, but no unzip.
+          7z x -y -bso0 -tzip "-o$RUNNER_TEMP/godot" godot.zip
+          7z x -y -bso0 -tzip "-o$RUNNER_TEMP/godot" templates.zip
           mkdir -p "$(cygpath -u "$APPDATA")/Godot/export_templates"
           mv "$TEMP_DIR/godot/templates" "$(cygpath -u "$APPDATA")/Godot/export_templates/${GODOT_VERSION/-/.}"
           rm godot.zip templates.zip
@@ -63,12 +64,14 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $version = bash packaging/version.sh
+          # Only "bash" could start the one of WSL.
+          $version = & "$env:ProgramFiles\Git\bin\bash.exe" packaging/version.sh
+          if ($LASTEXITCODE) { throw "No version" }
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DVersion=$version" packaging\windows\setup.iss
           if ($LASTEXITCODE) { throw "Inno Setup ended with $LASTEXITCODE" }
           ./packaging/windows/msi.ps1 -Version $version
           Compress-Archive dist\EECaS "dist\EECaS-$version-windows.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: |
@@ -83,8 +86,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: files
           merge-multiple: true
