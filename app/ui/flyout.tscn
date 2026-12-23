@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[node name="Flyout" type="PanelContainer"]
+visible = false
+top_level = true
+theme_type_variation = &"FlyoutPanel"
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+
+[node name="Choices" type="VBoxContainer" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 0

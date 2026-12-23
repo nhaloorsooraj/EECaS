@@ -1,0 +1,161 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://picture_converter/picture_converter.gd" id="script"]
+
+[node name="PictureConverter" type="Window"]
+title = "Picture converter"
+initial_position = 1
+size = Vector2i(900, 640)
+min_size = Vector2i(640, 480)
+visible = false
+transient = false
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Back" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"StripPanel"
+
+[node name="Rows" type="VBoxContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+theme_override_constants/separation = 10
+
+[node name="Pictures" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="Original" type="TextureRect" parent="Rows/Pictures"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Result" type="Control" parent="Rows/Pictures"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Fields" type="GridContainer" parent="Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+columns = 4
+
+[node name="LevelLabel" type="Label" parent="Rows/Fields"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Black if darker than"
+
+[node name="Level" type="HSlider" parent="Rows/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = 0.02
+max_value = 0.98
+step = 0.01
+value = 0.5
+
+[node name="WideLabel" type="Label" parent="Rows/Fields"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Width"
+
+[node name="Wide" type="SpinBox" parent="Rows/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.5
+max_value = 1000
+step = 0.1
+value = 20
+suffix = "mm"
+
+[node name="AimLabel" type="Label" parent="Rows/Fields"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Make"
+
+[node name="Aim" type="OptionButton" parent="Rows/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LayerLabel" type="Label" parent="Rows/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Layer"
+
+[node name="Layer" type="OptionButton" parent="Rows/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="NameLabel" type="Label" parent="Rows/Fields"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Name"
+
+[node name="PictureName" type="LineEdit" parent="Rows/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Inverted" type="CheckBox" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Take the light parts, not the dark ones"
+
+[node name="Buttons" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+
+[node name="Note" type="Label" parent="Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+text = "Open a picture, or drop one here"
+
+[node name="Open" type="Button" parent="Rows/Buttons"]
+layout_mode = 2
+text = "Open picture"
+
+[node name="Make" type="Button" parent="Rows/Buttons"]
+layout_mode = 2
+text = "Make it"
+
+[node name="Close" type="Button" parent="Rows/Buttons"]
+layout_mode = 2
+text = "Close"
+
+[node name="OpenDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Choose a picture"
+file_mode = 0
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.png,*.jpg,*.jpeg,*.bmp,*.webp,*.svg;Pictures")
+
+[connection signal="close_requested" from="." to="." method="hide"]
+[connection signal="window_input" from="." to="." method="_on_window_input"]
+[connection signal="draw" from="Rows/Pictures/Result" to="." method="_on_draw_result"]
+[connection signal="item_selected" from="Rows/Fields/Aim" to="." method="_on_aim"]
+[connection signal="pressed" from="Rows/Buttons/Make" to="." method="_on_make"]
+[connection signal="pressed" from="Rows/Buttons/Close" to="." method="hide"]
+[connection signal="file_selected" from="OpenDialog" to="." method="_on_open"]
+[connection signal="pressed" from="Rows/Buttons/Open" to="OpenDialog" method="popup_centered"]
+[connection signal="value_changed" from="Rows/Fields/Wide" to="." method="refresh" unbinds=1]
+[connection signal="value_changed" from="Rows/Fields/Level" to="." method="refresh" unbinds=1]
+[connection signal="toggled" from="Rows/Inverted" to="." method="refresh" unbinds=1]

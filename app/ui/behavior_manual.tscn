@@ -1,0 +1,88 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/behavior_manual.gd" id="script"]
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="FontFile" path="res://fonts/JetBrainsMono-Regular.ttf" id="mono"]
+
+[sub_resource type="FontVariation" id="plain_mono"]
+base_font = ExtResource("mono")
+opentype_features = {
+1667329140: 0
+}
+
+[sub_resource type="SystemFont" id="bold"]
+font_names = PackedStringArray("Segoe UI", "Noto Sans", "sans-serif")
+font_weight = 700
+
+[sub_resource type="SystemFont" id="italic"]
+font_names = PackedStringArray("Segoe UI", "Noto Sans", "sans-serif")
+font_italic = true
+
+[sub_resource type="StyleBoxFlat" id="page"]
+bg_color = Color(0.992, 0.992, 0.98, 1)
+border_color = Color(0.66, 0.66, 0.66, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
+
+[node name="BehaviorManual" type="Window"]
+title = "Behavior Language Handbook"
+size = Vector2i(980, 760)
+min_size = Vector2i(560, 360)
+visible = false
+force_native = true
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Back" type="PanelContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Split" type="HSplitContainer" parent="Back"]
+layout_mode = 2
+
+[node name="Left" type="VBoxContainer" parent="Back/Split"]
+layout_mode = 2
+custom_minimum_size = Vector2(270, 0)
+
+[node name="Search" type="LineEdit" parent="Back/Split/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Search the handbook"
+clear_button_enabled = true
+
+[node name="Contents" type="Tree" parent="Back/Split/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+hide_root = true
+
+[node name="Text" type="RichTextLabel" parent="Back/Split"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+bbcode_enabled = true
+selection_enabled = true
+focus_mode = 2
+theme_override_styles/normal = SubResource("page")
+theme_override_fonts/bold_font = SubResource("bold")
+theme_override_fonts/italics_font = SubResource("italic")
+theme_override_fonts/mono_font = SubResource("plain_mono")
+theme_override_font_sizes/normal_font_size = 14
+theme_override_font_sizes/bold_font_size = 14
+theme_override_font_sizes/italics_font_size = 14
+theme_override_font_sizes/mono_font_size = 13
+theme_override_constants/line_separation = 3
+
+[connection signal="close_requested" from="." to="." method="hide"]
+[connection signal="text_changed" from="Back/Split/Left/Search" to="." method="_on_search_changed"]
+[connection signal="item_selected" from="Back/Split/Left/Contents" to="." method="_on_chosen"]
+[connection signal="meta_clicked" from="Back/Split/Text" to="." method="_on_link"]

@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://schematic/sheet.gd" id="sheet"]
+[ext_resource type="PackedScene" path="res://schematic/wire.tscn" id="wire"]
+[ext_resource type="PackedScene" path="res://components/button.tscn" id="button"]
+[ext_resource type="PackedScene" path="res://components/led.tscn" id="led"]
+[ext_resource type="PackedScene" path="res://components/pico.tscn" id="pico"]
+[ext_resource type="PackedScene" path="res://components/resistor.tscn" id="resistor"]
+[ext_resource type="PackedScene" path="res://components/switch.tscn" id="switch"]
+
+[node name="Demo" type="Node2D"]
+script = ExtResource("sheet")
+
+[node name="Wires" type="Node2D" parent="."]
+
+[node name="Wire1" parent="Wires" instance=ExtResource("wire")]
+points = PackedVector2Array(80, 190, 120, 190)
+
+[node name="Wire2" parent="Wires" instance=ExtResource("wire")]
+points = PackedVector2Array(200, 190, 240, 190)
+
+[node name="Wire3" parent="Wires" instance=ExtResource("wire")]
+points = PackedVector2Array(320, 190, 340, 190)
+
+[node name="Wire4" parent="Wires" instance=ExtResource("wire")]
+points = PackedVector2Array(80, 150, 340, 150, 340, 260, 320, 260)
+
+[node name="Wire5" parent="Wires" instance=ExtResource("wire")]
+points = PackedVector2Array(80, 170, 100, 170, 100, 260, 120, 260)
+
+[node name="Wire6" parent="Wires" instance=ExtResource("wire")]
+points = PackedVector2Array(200, 260, 240, 260)
+
+[node name="Wire7" parent="Wires" instance=ExtResource("wire")]
+points = PackedVector2Array(-80, 190, -120, 190, -120, 230, -160, 230)
+
+[node name="Wire8" parent="Wires" instance=ExtResource("wire")]
+points = PackedVector2Array(-240, 230, -260, 230, -260, 150)
+
+[node name="Wire9" parent="Wires" instance=ExtResource("wire")]
+points = PackedVector2Array(-80, 130, -120, 130, -120, 90, -160, 90)
+
+[node name="Wire10" parent="Wires" instance=ExtResource("wire")]
+points = PackedVector2Array(-240, 90, -260, 90, -260, 150)
+
+[node name="Wire11" parent="Wires" instance=ExtResource("wire")]
+points = PackedVector2Array(-80, 170, -100, 170, -100, 320, -120, 320)
+
+[node name="Wire12" parent="Wires" instance=ExtResource("wire")]
+points = PackedVector2Array(-200, 320, -240, 320)
+
+[node name="Wire13" parent="Wires" instance=ExtResource("wire")]
+points = PackedVector2Array(-320, 320, -340, 320, -340, 150, -80, 150)
+
+[node name="Parts" type="Node2D" parent="."]
+
+[node name="U1" parent="Parts" instance=ExtResource("pico")]
+position = Vector2(0, 0)
+firmware = "firmware/gui_demo.uf2"
+
+[node name="R1" parent="Parts" instance=ExtResource("resistor")]
+position = Vector2(160, 190)
+
+[node name="D1" parent="Parts" instance=ExtResource("led")]
+position = Vector2(280, 190)
+rotation = -1.5707964
+color = "red"
+
+[node name="R2" parent="Parts" instance=ExtResource("resistor")]
+position = Vector2(160, 260)
+
+[node name="D2" parent="Parts" instance=ExtResource("led")]
+position = Vector2(280, 260)
+rotation = -1.5707964
+color = "green"
+
+[node name="SW1" parent="Parts" instance=ExtResource("button")]
+position = Vector2(-200, 230)
+
+[node name="SW2" parent="Parts" instance=ExtResource("switch")]
+position = Vector2(-200, 90)
+
+[node name="R3" parent="Parts" instance=ExtResource("resistor")]
+position = Vector2(-160, 320)
+
+[node name="D3" parent="Parts" instance=ExtResource("led")]
+position = Vector2(-280, 320)
+rotation = 1.5707964
+color = "yellow"

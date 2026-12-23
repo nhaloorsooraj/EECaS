@@ -1,0 +1,356 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://schematic/part_base.tscn" id="base"]
+[ext_resource type="Script" path="res://schematic/pin.gd" id="pin"]
+[ext_resource type="FontFile" path="res://fonts/Symbol.otf" id="font"]
+
+[sub_resource type="StyleBoxFlat" id="body"]
+bg_color = Color(1, 1, 0.76, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.518, 0, 0, 1)
+
+[node name="PicoSymbol" instance=ExtResource("base")]
+part_name = "Raspberry Pi Pico"
+category = "Boards"
+description = "Raspberry Pi Pico. Its firmware and code are in the playground."
+part_size = Vector2(120, 420)
+stands_for = "res://components/pico.tscn"
+
+[node name="Body" type="Panel" parent="Symbol"]
+offset_left = -60.0
+offset_top = -210.0
+offset_right = 60.0
+offset_bottom = 210.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("body")
+
+[node name="GP0" type="Marker2D" parent="Pins"]
+position = Vector2(-80, -190)
+script = ExtResource("pin")
+label = "GP0"
+number = "1"
+side = 0
+length = 20
+
+[node name="GP1" type="Marker2D" parent="Pins"]
+position = Vector2(-80, -170)
+script = ExtResource("pin")
+label = "GP1"
+number = "2"
+side = 0
+length = 20
+
+[node name="GND1" type="Marker2D" parent="Pins"]
+position = Vector2(-80, -150)
+script = ExtResource("pin")
+label = "GND"
+number = "3"
+side = 0
+length = 20
+
+[node name="GP2" type="Marker2D" parent="Pins"]
+position = Vector2(-80, -130)
+script = ExtResource("pin")
+label = "GP2"
+number = "4"
+side = 0
+length = 20
+
+[node name="GP3" type="Marker2D" parent="Pins"]
+position = Vector2(-80, -110)
+script = ExtResource("pin")
+label = "GP3"
+number = "5"
+side = 0
+length = 20
+
+[node name="GP4" type="Marker2D" parent="Pins"]
+position = Vector2(-80, -90)
+script = ExtResource("pin")
+label = "GP4"
+number = "6"
+side = 0
+length = 20
+
+[node name="GP5" type="Marker2D" parent="Pins"]
+position = Vector2(-80, -70)
+script = ExtResource("pin")
+label = "GP5"
+number = "7"
+side = 0
+length = 20
+
+[node name="GND2" type="Marker2D" parent="Pins"]
+position = Vector2(-80, -50)
+script = ExtResource("pin")
+label = "GND"
+number = "8"
+side = 0
+length = 20
+
+[node name="GP6" type="Marker2D" parent="Pins"]
+position = Vector2(-80, -30)
+script = ExtResource("pin")
+label = "GP6"
+number = "9"
+side = 0
+length = 20
+
+[node name="GP7" type="Marker2D" parent="Pins"]
+position = Vector2(-80, -10)
+script = ExtResource("pin")
+label = "GP7"
+number = "10"
+side = 0
+length = 20
+
+[node name="GP8" type="Marker2D" parent="Pins"]
+position = Vector2(-80, 10)
+script = ExtResource("pin")
+label = "GP8"
+number = "11"
+side = 0
+length = 20
+
+[node name="GP9" type="Marker2D" parent="Pins"]
+position = Vector2(-80, 30)
+script = ExtResource("pin")
+label = "GP9"
+number = "12"
+side = 0
+length = 20
+
+[node name="GND3" type="Marker2D" parent="Pins"]
+position = Vector2(-80, 50)
+script = ExtResource("pin")
+label = "GND"
+number = "13"
+side = 0
+length = 20
+
+[node name="GP10" type="Marker2D" parent="Pins"]
+position = Vector2(-80, 70)
+script = ExtResource("pin")
+label = "GP10"
+number = "14"
+side = 0
+length = 20
+
+[node name="GP11" type="Marker2D" parent="Pins"]
+position = Vector2(-80, 90)
+script = ExtResource("pin")
+label = "GP11"
+number = "15"
+side = 0
+length = 20
+
+[node name="GP12" type="Marker2D" parent="Pins"]
+position = Vector2(-80, 110)
+script = ExtResource("pin")
+label = "GP12"
+number = "16"
+side = 0
+length = 20
+
+[node name="GP13" type="Marker2D" parent="Pins"]
+position = Vector2(-80, 130)
+script = ExtResource("pin")
+label = "GP13"
+number = "17"
+side = 0
+length = 20
+
+[node name="GND4" type="Marker2D" parent="Pins"]
+position = Vector2(-80, 150)
+script = ExtResource("pin")
+label = "GND"
+number = "18"
+side = 0
+length = 20
+
+[node name="GP14" type="Marker2D" parent="Pins"]
+position = Vector2(-80, 170)
+script = ExtResource("pin")
+label = "GP14"
+number = "19"
+side = 0
+length = 20
+
+[node name="GP15" type="Marker2D" parent="Pins"]
+position = Vector2(-80, 190)
+script = ExtResource("pin")
+label = "GP15"
+number = "20"
+side = 0
+length = 20
+
+[node name="VBUS" type="Marker2D" parent="Pins"]
+position = Vector2(80, -190)
+script = ExtResource("pin")
+label = "VBUS"
+number = "40"
+side = 1
+length = 20
+
+[node name="VSYS" type="Marker2D" parent="Pins"]
+position = Vector2(80, -170)
+script = ExtResource("pin")
+label = "VSYS"
+number = "39"
+side = 1
+length = 20
+
+[node name="GND5" type="Marker2D" parent="Pins"]
+position = Vector2(80, -150)
+script = ExtResource("pin")
+label = "GND"
+number = "38"
+side = 1
+length = 20
+
+[node name="3V3_EN" type="Marker2D" parent="Pins"]
+position = Vector2(80, -130)
+script = ExtResource("pin")
+label = "3V3_EN"
+number = "37"
+side = 1
+length = 20
+
+[node name="3V3" type="Marker2D" parent="Pins"]
+position = Vector2(80, -110)
+script = ExtResource("pin")
+label = "3V3"
+number = "36"
+side = 1
+length = 20
+
+[node name="ADC_VREF" type="Marker2D" parent="Pins"]
+position = Vector2(80, -90)
+script = ExtResource("pin")
+label = "ADC_VREF"
+number = "35"
+side = 1
+length = 20
+
+[node name="GP28" type="Marker2D" parent="Pins"]
+position = Vector2(80, -70)
+script = ExtResource("pin")
+label = "GP28"
+number = "34"
+side = 1
+length = 20
+
+[node name="AGND" type="Marker2D" parent="Pins"]
+position = Vector2(80, -50)
+script = ExtResource("pin")
+label = "AGND"
+number = "33"
+side = 1
+length = 20
+
+[node name="GP27" type="Marker2D" parent="Pins"]
+position = Vector2(80, -30)
+script = ExtResource("pin")
+label = "GP27"
+number = "32"
+side = 1
+length = 20
+
+[node name="GP26" type="Marker2D" parent="Pins"]
+position = Vector2(80, -10)
+script = ExtResource("pin")
+label = "GP26"
+number = "31"
+side = 1
+length = 20
+
+[node name="RUN" type="Marker2D" parent="Pins"]
+position = Vector2(80, 10)
+script = ExtResource("pin")
+label = "RUN"
+number = "30"
+side = 1
+length = 20
+
+[node name="GP22" type="Marker2D" parent="Pins"]
+position = Vector2(80, 30)
+script = ExtResource("pin")
+label = "GP22"
+number = "29"
+side = 1
+length = 20
+
+[node name="GND6" type="Marker2D" parent="Pins"]
+position = Vector2(80, 50)
+script = ExtResource("pin")
+label = "GND"
+number = "28"
+side = 1
+length = 20
+
+[node name="GP21" type="Marker2D" parent="Pins"]
+position = Vector2(80, 70)
+script = ExtResource("pin")
+label = "GP21"
+number = "27"
+side = 1
+length = 20
+
+[node name="GP20" type="Marker2D" parent="Pins"]
+position = Vector2(80, 90)
+script = ExtResource("pin")
+label = "GP20"
+number = "26"
+side = 1
+length = 20
+
+[node name="GP19" type="Marker2D" parent="Pins"]
+position = Vector2(80, 110)
+script = ExtResource("pin")
+label = "GP19"
+number = "25"
+side = 1
+length = 20
+
+[node name="GP18" type="Marker2D" parent="Pins"]
+position = Vector2(80, 130)
+script = ExtResource("pin")
+label = "GP18"
+number = "24"
+side = 1
+length = 20
+
+[node name="GND7" type="Marker2D" parent="Pins"]
+position = Vector2(80, 150)
+script = ExtResource("pin")
+label = "GND"
+number = "23"
+side = 1
+length = 20
+
+[node name="GP17" type="Marker2D" parent="Pins"]
+position = Vector2(80, 170)
+script = ExtResource("pin")
+label = "GP17"
+number = "22"
+side = 1
+length = 20
+
+[node name="GP16" type="Marker2D" parent="Pins"]
+position = Vector2(80, 190)
+script = ExtResource("pin")
+label = "GP16"
+number = "21"
+side = 1
+length = 20
+
+[node name="Reference" parent="."]
+offset_top = -231.0
+offset_bottom = -218.0
+
+[node name="Value" parent="."]
+offset_top = 216.0
+offset_bottom = 229.0

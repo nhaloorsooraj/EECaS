@@ -1,0 +1,244 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://view3d/board_view.gd" id="view"]
+[ext_resource type="Script" path="res://ui/ribbon_button.gd" id="ribbon"]
+[ext_resource type="Script" path="res://ui/ribbon.gd" id="strip"]
+[ext_resource type="Texture2D" path="res://icons/turn_3d.svg" id="i_turn"]
+[ext_resource type="Texture2D" path="res://icons/view_3d.svg" id="i_view"]
+[ext_resource type="Texture2D" path="res://icons/flip_3d.svg" id="i_flip"]
+[ext_resource type="Texture2D" path="res://icons/perspective.svg" id="i_look"]
+[ext_resource type="Texture2D" path="res://icons/grid.svg" id="i_grid"]
+[ext_resource type="Texture2D" path="res://icons/reload.svg" id="i_reload"]
+[ext_resource type="Texture2D" path="res://icons/camera.svg" id="i_photo"]
+[ext_resource type="Texture2D" path="res://icons/export.svg" id="i_step"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_look"]
+sky_top_color = Color(0.95, 0.96, 1, 1)
+sky_horizon_color = Color(0.8, 0.82, 0.86, 1)
+ground_bottom_color = Color(0.45, 0.45, 0.47, 1)
+ground_horizon_color = Color(0.8, 0.82, 0.86, 1)
+sun_angle_max = 0.0
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_look")
+radiance_size = 1
+
+[sub_resource type="Environment" id="around"]
+background_mode = 1
+background_color = Color(0.86, 0.88, 0.91, 1)
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.45
+reflected_light_source = 2
+
+[sub_resource type="World3D" id="world"]
+
+[sub_resource type="StandardMaterial3D" id="mark"]
+transparency = 1
+shading_mode = 0
+render_priority = 40
+albedo_color = Color(0, 0.45, 0.85, 0.45)
+
+[node name="BoardView" type="HSplitContainer"]
+script = ExtResource("view")
+
+[node name="Left" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Picture" type="SubViewportContainer" parent="Left"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 200)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 1
+stretch = true
+
+[node name="Viewport" type="SubViewport" parent="Left/Picture"]
+unique_name_in_owner = true
+own_world_3d = true
+world_3d = SubResource("world")
+handle_input_locally = false
+gui_disable_input = true
+msaa_3d = 2
+size = Vector2i(800, 600)
+render_target_update_mode = 0
+
+[node name="Things" type="Node3D" parent="Left/Picture/Viewport"]
+unique_name_in_owner = true
+
+[node name="Camera" type="Camera3D" parent="Left/Picture/Viewport"]
+unique_name_in_owner = true
+fov = 35.0
+
+[node name="Light" type="DirectionalLight3D" parent="Left/Picture/Viewport"]
+unique_name_in_owner = true
+light_energy = 0.75
+
+[node name="Around" type="WorldEnvironment" parent="Left/Picture/Viewport"]
+environment = SubResource("around")
+
+[node name="Mark" type="MeshInstance3D" parent="Left/Picture/Viewport"]
+unique_name_in_owner = true
+visible = false
+material_overlay = SubResource("mark")
+
+[node name="Ribbon" type="PanelContainer" parent="Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StripPanel"
+script = ExtResource("strip")
+
+[node name="Tools" type="VBoxContainer" parent="Left/Ribbon"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="View" type="Button" parent="Left/Ribbon/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Look from a side (Z, X, Y, with Shift the other side)"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_view")
+script = ExtResource("ribbon")
+title = "Look from"
+choices = PackedStringArray("Top", "Bottom", "Front", "Back", "Left", "Right", "From a corner")
+
+[node name="Turn" type="Button" parent="Left/Ribbon/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Turn the board"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_turn")
+script = ExtResource("ribbon")
+title = "Turn"
+choices = PackedStringArray("Left", "Right", "Down", "Up", "Roll left", "Roll right")
+
+[node name="Flip" type="Button" parent="Left/Ribbon/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "See the other side (F)"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_flip")
+script = ExtResource("ribbon")
+
+[node name="Look" type="Button" parent="Left/Ribbon/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "With or without perspective"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_look")
+script = ExtResource("ribbon")
+title = "Look"
+choices = PackedStringArray("Perspective", "Parallel")
+
+[node name="Separator1" type="HSeparator" parent="Left/Ribbon/Tools"]
+layout_mode = 2
+
+[node name="Grid" type="Button" parent="Left/Ribbon/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Grid"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_grid")
+script = ExtResource("ribbon")
+title = "Grid"
+choices = PackedStringArray("No grid", "1 mm", "2 mm", "5 mm", "10 mm")
+
+[node name="Reload" type="Button" parent="Left/Ribbon/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Read the board and the models again"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_reload")
+script = ExtResource("ribbon")
+
+[node name="Separator2" type="HSeparator" parent="Left/Ribbon/Tools"]
+layout_mode = 2
+
+[node name="Photo" type="Button" parent="Left/Ribbon/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Save a picture"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_photo")
+script = ExtResource("ribbon")
+
+[node name="Step" type="Button" parent="Left/Ribbon/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "STEP file of the board and its parts"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_step")
+script = ExtResource("ribbon")
+
+[node name="Panel" type="MarginContainer" parent="."]
+custom_minimum_size = Vector2(270, 0)
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="List" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Panel/List"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Show"
+
+[node name="Kinds" type="Tree" parent="Panel/List"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+hide_root = true
+
+[node name="Missing" type="Label" parent="Panel/List"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+
+[node name="Library" type="Button" parent="Panel/List"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Where KiCad's folders such as Resistor_SMD.3dshapes are"
+text = "Folder with 3D models"
+
+[node name="LibraryDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Folder with 3D models"
+file_mode = 2
+access = 2
+use_native_dialog = true
+
+[node name="PhotoDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Save a picture"
+file_mode = 4
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.png;PNG picture", "*.jpg;JPEG picture")
+
+[connection signal="gui_input" from="Left/Picture" to="." method="_on_picture_input"]
+[connection signal="resized" from="Left/Picture" to="." method="redraw"]
+[connection signal="used" from="Left/Ribbon" to="." method="_on_ribbon"]
+[connection signal="chosen" from="Left/Ribbon" to="." method="_on_chosen"]
+[connection signal="item_edited" from="Panel/List/Kinds" to="." method="_on_kind_edited"]
+[connection signal="pressed" from="Panel/List/Library" to="LibraryDialog" method="popup_centered"]
+[connection signal="dir_selected" from="LibraryDialog" to="." method="_on_library"]
+[connection signal="file_selected" from="PhotoDialog" to="." method="_on_photo"]

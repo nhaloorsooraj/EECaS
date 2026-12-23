@@ -1,0 +1,1 @@
+How much a transistor amplifies, from low to high frequencies. Open Simulate, Spice Simulation and press Run.

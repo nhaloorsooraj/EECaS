@@ -1,0 +1,97 @@
+# Builds the installers. Runs only when it is started by hand: Actions > Release > Run workflow.
+# With the box ticked it also makes a draft of a release with them. The draft is published by hand on GitHub.
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Make a draft of a release
+        type: boolean
+        default: false
+permissions:
+  contents: read
+env:
+  GODOT_VERSION: 4.8-stable
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.8-stable
+defaults:
+  run:
+    shell: bash
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Godot and its export templates
+        run: |
+          curl -fsSLo godot.zip "$GODOT_URL/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          curl -fsSLo templates.zip "$GODOT_URL/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
+          unzip -q templates.zip -d "$RUNNER_TEMP/godot"
+          mkdir -p ~/.local/share/godot/export_templates
+          mv "$RUNNER_TEMP/godot/templates" ~/.local/share/godot/export_templates/${GODOT_VERSION/-/.}
+          rm godot.zip templates.zip
+          echo "GODOT=$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" >> "$GITHUB_ENV"
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 4 && ctest --test-dir build --output-on-failure
+      - run: sh packaging/stage.sh Linux eecas
+      - run: sh packaging/linux/deb.sh
+      - run: tar -C dist -czf "dist/EECaS-$(sh packaging/version.sh)-linux.tar.gz" EECaS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            dist/*.deb
+            dist/*.tar.gz
+          if-no-files-found: error
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Godot and its export templates
+        run: |
+          curl -fsSLo godot.zip "$GODOT_URL/Godot_v${GODOT_VERSION}_win64.exe.zip"
+          curl -fsSLo templates.zip "$GODOT_URL/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          TEMP_DIR=$(cygpath -u "$RUNNER_TEMP")
+          unzip -q godot.zip -d "$TEMP_DIR/godot"
+          unzip -q templates.zip -d "$TEMP_DIR/godot"
+          mkdir -p "$(cygpath -u "$APPDATA")/Godot/export_templates"
+          mv "$TEMP_DIR/godot/templates" "$(cygpath -u "$APPDATA")/Godot/export_templates/${GODOT_VERSION/-/.}"
+          rm godot.zip templates.zip
+          echo "GODOT=$TEMP_DIR/godot/Godot_v${GODOT_VERSION}_win64_console.exe" >> "$GITHUB_ENV"
+      - run: cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release && cmake --build build -j 4 && ctest --test-dir build --output-on-failure
+      - run: sh packaging/stage.sh "Windows Desktop" EECaS.exe
+      - name: Installers
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = bash packaging/version.sh
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DVersion=$version" packaging\windows\setup.iss
+          if ($LASTEXITCODE) { throw "Inno Setup ended with $LASTEXITCODE" }
+          ./packaging/windows/msi.ps1 -Version $version
+          Compress-Archive dist\EECaS "dist\EECaS-$version-windows.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            dist/*-setup.exe
+            dist/*.msi
+            dist/*.zip
+          if-no-files-found: error
+  draft:
+    if: inputs.draft
+    needs: [linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - run: |
+          VERSION=$(sh packaging/version.sh)
+          cd files
+          sha256sum * > SHA256SUMS.txt
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --draft --prerelease --title "EECaS $VERSION" --generate-notes *
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,14 @@
+* A fast operational amplifier in the manner of the AD8051, written for EECaS.
+* One pole: gain 80 dB, 110 MHz at unity gain. The output goes to 25 mV from both supplies.
+* It is not the model of the maker. For exact values take that one from analog.com.
+* Pins: + input, - input, + supply, - supply, output
+.SUBCKT AD8051 1 2 99 50 45
+Rin 1 2 300k
+Cin 1 2 1.5p
+G1 0 x 1 2 1m
+R1 x 0 10Meg
+C1 x 0 1.45p
+B1 y 0 V = (V(99)+V(50))/2 + ((V(99)-V(50))/2 - 0.025) * tanh((V(x) - (V(99)+V(50))/2) / ((V(99)-V(50))/2 - 0.025))
+Rout y 45 10
+Rs 99 50 1.1k
+.ENDS

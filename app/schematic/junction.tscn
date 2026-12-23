@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://schematic/junction.gd" id="junction"]
+
+[node name="Junction" type="Node2D"]
+z_index = 1
+script = ExtResource("junction")
+
+[node name="Halo" type="Polygon2D" parent="."]
+visible = false
+color = Color(0, 0.404, 0.753, 0.6)
+antialiased = true
+polygon = PackedVector2Array(8, 0, 5.66, 5.66, 0, 8, -5.66, 5.66, -8, 0, -5.66, -5.66, 0, -8, 5.66, -5.66)
+
+[node name="Dot" type="Polygon2D" parent="."]
+color = Color(0, 0.588, 0, 1)
+antialiased = true
+polygon = PackedVector2Array(4, 0, 3.46, 2, 2, 3.46, 0, 4, -2, 3.46, -3.46, 2, -4, 0, -3.46, -2, -2, -3.46, 0, -4, 2, -3.46, 3.46, -2)

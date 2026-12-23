@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://ui/number_dialog.gd" id="script"]
+
+[node name="NumberDialog" type="ConfirmationDialog"]
+title = "Number the parts"
+initial_position = 1
+size = Vector2i(420, 150)
+visible = false
+ok_button_text = "Number"
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 8
+
+[node name="Grid" type="GridContainer" parent="Rows"]
+layout_mode = 2
+columns = 2
+
+[node name="OrderLabel" type="Label" parent="Rows/Grid"]
+layout_mode = 2
+text = "Order"
+
+[node name="Order" type="OptionButton" parent="Rows/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+item_count = 2
+selected = 0
+popup/item_0/text = "Row by row, from the top"
+popup/item_0/id = 0
+popup/item_1/text = "Column by column, from the left"
+popup/item_1/id = 1
+
+[node name="NumbersLabel" type="Label" parent="Rows/Grid"]
+layout_mode = 2
+text = "Numbers"
+
+[node name="Numbers" type="OptionButton" parent="Rows/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+item_count = 3
+selected = 0
+popup/item_0/text = "1, 2, 3 over all sheets"
+popup/item_0/id = 0
+popup/item_1/text = "Sheet 1 from 101, sheet 2 from 201"
+popup/item_1/id = 1
+popup/item_2/text = "Sheet 1 from 1001, sheet 2 from 2001"
+popup/item_2/id = 2
+
+[node name="Only" type="CheckBox" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Only the selected parts"
+
+[connection signal="confirmed" from="." to="." method="_on_confirmed"]

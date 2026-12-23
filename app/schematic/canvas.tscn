@@ -1,0 +1,184 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://schematic/grid.gdshader" id="1_grid"]
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="2_workbench"]
+[ext_resource type="Script" path="res://schematic/canvas.gd" id="3_canvas"]
+[ext_resource type="PackedScene" path="res://schematic/drawing_sheet.tscn" id="4_drawing_sheet"]
+[ext_resource type="Script" path="res://schematic/probes.gd" id="probes"]
+
+[ext_resource type="PackedScene" path="res://ui/ask_dialog.tscn" id="5_ask"]
+
+[sub_resource type="ShaderMaterial" id="grid"]
+shader = ExtResource("1_grid")
+shader_parameter/background = Color(0.961, 0.957, 0.937, 1)
+shader_parameter/dots = Color(0.812, 0.812, 0.792, 1)
+shader_parameter/major_dots = Color(0.627, 0.627, 0.604, 1)
+shader_parameter/grid = 10.0
+shader_parameter/show_grid = true
+shader_parameter/origin = Vector2(0, 0)
+shader_parameter/zoom = 1.0
+shader_parameter/canvas_size = Vector2(800, 600)
+
+[sub_resource type="StyleBoxFlat" id="box"]
+bg_color = Color(0, 0.404, 0.753, 0.1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.404, 0.753, 0.8)
+
+[node name="Canvas" type="Control"]
+clip_contents = true
+custom_minimum_size = Vector2(300, 200)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 1
+theme = ExtResource("2_workbench")
+script = ExtResource("3_canvas")
+
+[node name="Grid" type="ColorRect" parent="."]
+unique_name_in_owner = true
+material = SubResource("grid")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="View" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="DrawingSheet" parent="View" instance=ExtResource("4_drawing_sheet")]
+unique_name_in_owner = true
+
+[node name="Draft" type="Line2D" parent="View"]
+unique_name_in_owner = true
+visible = false
+width = 2.0
+default_color = Color(0, 0.404, 0.753, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="ShapeDraft" type="Node2D" parent="View"]
+unique_name_in_owner = true
+
+[node name="Probes" type="Node2D" parent="View"]
+unique_name_in_owner = true
+z_index = 5
+script = ExtResource("probes")
+
+[node name="PinRing" type="Node2D" parent="View"]
+unique_name_in_owner = true
+visible = false
+
+[node name="Circle" type="Line2D" parent="View/PinRing"]
+points = PackedVector2Array(7.00, 0.00, 6.76, 1.81, 6.06, 3.50, 4.95, 4.95, 3.50, 6.06, 1.81, 6.76, 0.00, 7.00, -1.81, 6.76, -3.50, 6.06, -4.95, 4.95, -6.06, 3.50, -6.76, 1.81, -7.00, 0.00, -6.76, -1.81, -6.06, -3.50, -4.95, -4.95, -3.50, -6.06, -1.81, -6.76, -0.00, -7.00, 1.81, -6.76, 3.50, -6.06, 4.95, -4.95, 6.06, -3.50, 6.76, -1.81)
+closed = true
+width = 2.0
+default_color = Color(0, 0.404, 0.753, 1)
+
+[node name="Box" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme_override_styles/panel = SubResource("box")
+
+[node name="Lasso" type="Line2D" parent="."]
+unique_name_in_owner = true
+visible = false
+width = 1.5
+closed = true
+default_color = Color(0, 0.4, 0.75, 1)
+
+[node name="PinTip" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme_type_variation = "TipPanel"
+
+[node name="PinTipLabel" type="Label" parent="PinTip"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "GP0   3.30 V"
+
+[node name="Ask" parent="." instance=ExtResource("5_ask")]
+unique_name_in_owner = true
+
+[node name="PictureDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Choose a picture"
+ok_button_text = "Open"
+file_mode = 0
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.png, *.jpg, *.jpeg, *.bmp, *.webp;Pictures")
+
+[node name="ItemMenu" type="PopupMenu" parent="." groups=["command_menu"]]
+unique_name_in_owner = true
+item_count = 15
+item_0/text = "Move Selection"
+item_0/id = 0
+item_1/text = "Drag Selection"
+item_1/id = 1
+item_2/text = "Rotate Left"
+item_2/id = 2
+item_3/text = "Rotate Right"
+item_3/id = 3
+item_4/text = "Mirror Horizontal"
+item_4/id = 4
+item_5/text = "Mirror Vertical"
+item_5/id = 5
+item_6/text = ""
+item_6/id = 6
+item_6/separator = true
+item_7/text = "Cut"
+item_7/id = 7
+item_8/text = "Copy"
+item_8/id = 8
+item_9/text = "Duplicate Selected"
+item_9/id = 9
+item_10/text = ""
+item_10/id = 10
+item_10/separator = true
+item_11/text = "Delete Selected"
+item_11/id = 11
+item_12/text = ""
+item_12/id = 12
+item_12/separator = true
+item_13/text = "Edit Part"
+item_13/id = 13
+item_14/text = "Edit Behavior"
+item_14/id = 14
+
+[node name="SheetMenu" type="PopupMenu" parent="." groups=["command_menu"]]
+unique_name_in_owner = true
+item_count = 9
+item_0/text = "Add Part"
+item_0/id = 0
+item_1/text = "Draw Wire"
+item_1/id = 1
+item_2/text = ""
+item_2/id = 2
+item_2/separator = true
+item_3/text = "Paste"
+item_3/id = 3
+item_4/text = "Select All"
+item_4/id = 4
+item_5/text = ""
+item_5/id = 5
+item_5/separator = true
+item_6/text = "Zoom To Fit"
+item_6/id = 6
+item_7/text = "Zoom Actual Size"
+item_7/id = 7
+item_8/text = "Toggle Grid"
+item_8/id = 8
+
+[connection signal="file_selected" from="PictureDialog" to="." method="_on_picture_chosen"]

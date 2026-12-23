@@ -1,0 +1,1 @@
+An Arduino Nano switches three lamps, one after the other. Change the times in the program and press Build & Run.

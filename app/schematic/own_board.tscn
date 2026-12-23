@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://schematic/custom_part.tscn" id="base"]
+[ext_resource type="Script" path="res://schematic/own_board.gd" id="script"]
+
+[node name="OwnBoard" instance=ExtResource("base")]
+script = ExtResource("script")
+behaviour = "Board with RP2040"

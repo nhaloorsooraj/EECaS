@@ -1,0 +1,1 @@
+One sheet with an amplifier that is used twice: a schematic with a hierarchy, and its board.

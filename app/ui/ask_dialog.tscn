@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/ask_dialog.gd" id="script"]
+
+[node name="Ask" type="ConfirmationDialog"]
+visible = false
+initial_position = 1
+script = ExtResource("script")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+
+[node name="Line" type="LineEdit" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Lines" type="TextEdit" parent="Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3

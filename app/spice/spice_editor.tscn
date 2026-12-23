@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://spice/spice_editor.gd" id="script"]
+
+[node name="SpiceEditor" type="Window"]
+title = "Behavior"
+initial_position = 1
+size = Vector2i(860, 640)
+min_size = Vector2i(520, 360)
+visible = false
+transient = true
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Back" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"StripPanel"
+
+[node name="Body" type="VBoxContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = -12.0
+theme_override_constants/separation = 8
+
+[node name="Side" type="TabBar" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+tab_count = 2
+tab_0/title = "SPICE"
+tab_1/title = "Digital"
+
+[node name="Tools" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Make" type="Button" parent="Body/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Replaces the text with one that follows from the kind of part, its pins and its description. Ctrl+Z brings the old one back"
+text = "Make a model"
+
+[node name="Pins" type="OptionButton" parent="Body/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Writes a pin where the cursor is"
+
+[node name="Snippets" type="OptionButton" parent="Body/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Writes a line below the cursor"
+
+[node name="Check" type="Button" parent="Body/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Runs the part alone in ngspice"
+text = "Check"
+
+[node name="Help" type="Label" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text_overrun_behavior = 3
+
+[node name="Code" type="CodeEdit" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+gutters_draw_line_numbers = true
+indent_automatic = true
+auto_brace_completion_enabled = false
+
+[node name="Problem" type="Label" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 8
+
+[node name="Ok" type="Button" parent="Body/Buttons"]
+layout_mode = 2
+theme_type_variation = &"AccentButton"
+text = "Save"
+
+[node name="Cancel" type="Button" parent="Body/Buttons"]
+layout_mode = 2
+text = "Cancel"
+
+[connection signal="window_input" from="." to="." method="_on_window_input"]
+[connection signal="close_requested" from="." to="." method="hide"]
+[connection signal="tab_changed" from="Body/Side" to="." method="_on_side_changed"]
+[connection signal="pressed" from="Body/Tools/Make" to="." method="_on_make"]
+[connection signal="item_selected" from="Body/Tools/Pins" to="." method="_on_pin_chosen"]
+[connection signal="item_selected" from="Body/Tools/Snippets" to="." method="_on_snippet_chosen"]
+[connection signal="pressed" from="Body/Tools/Check" to="." method="_on_check"]
+[connection signal="pressed" from="Body/Buttons/Ok" to="." method="_on_ok"]
+[connection signal="pressed" from="Body/Buttons/Cancel" to="." method="hide"]

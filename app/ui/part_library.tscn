@@ -1,0 +1,316 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://ui/part_library.gd" id="script"]
+[ext_resource type="Script" path="res://ui/footprint_view.gd" id="look"]
+[ext_resource type="PackedScene" path="res://ui/part_canvas.tscn" id="canvas"]
+[ext_resource type="Texture2D" path="res://icons/new_part.svg" id="new"]
+[ext_resource type="Texture2D" path="res://icons/open.svg" id="open"]
+[ext_resource type="Texture2D" path="res://icons/search.svg" id="search"]
+[ext_resource type="Texture2D" path="res://icons/star.svg" id="star"]
+[ext_resource type="PackedScene" path="res://ui/progress.tscn" id="progress"]
+
+[node name="PartLibrary" type="AcceptDialog"]
+title = "Library Manager"
+initial_position = 1
+size = Vector2i(1240, 760)
+min_size = Vector2i(960, 560)
+exclusive = false
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 10
+
+[node name="Top" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Search" type="LineEdit" parent="Layout/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Search by name, description or keyword. Enter places the part"
+clear_button_enabled = true
+right_icon = ExtResource("search")
+
+[node name="Filter" type="OptionButton" parent="Layout/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+selected = 0
+item_count = 3
+popup/item_0/text = "All parts"
+popup/item_0/id = 0
+popup/item_1/text = "Digital simulation"
+popup/item_1/id = 1
+popup/item_2/text = "SPICE"
+popup/item_2/id = 2
+
+[node name="Create" type="HBoxContainer" parent="Layout/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="New" type="Button" parent="Layout/Top/Create"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Make a part, or a footprint if the footprints are shown"
+text = "New"
+icon = ExtResource("new")
+
+[node name="Import" type="MenuButton" parent="Layout/Top/Create"]
+unique_name_in_owner = true
+layout_mode = 2
+flat = false
+text = "Import"
+icon = ExtResource("open")
+item_count = 2
+popup/item_0/text = "Files: KiCad and Eagle libraries, footprints"
+popup/item_0/id = 0
+popup/item_1/text = "A folder with libraries"
+popup/item_1/id = 1
+
+[node name="Body" type="HSplitContainer" parent="Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Libraries" type="Tree" parent="Layout/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(210, 0)
+hide_root = true
+
+[node name="Right" type="HSplitContainer" parent="Layout/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Parts" type="Tree" parent="Layout/Body/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(420, 0)
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+columns = 4
+column_titles_visible = true
+allow_rmb_select = true
+hide_root = true
+select_mode = 1
+
+[node name="Details" type="VBoxContainer" parent="Layout/Body/Right"]
+layout_mode = 2
+custom_minimum_size = Vector2(340, 0)
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Title" type="HBoxContainer" parent="Layout/Body/Right/Details"]
+layout_mode = 2
+
+
+[node name="PartTitle" type="Label" parent="Layout/Body/Right/Details/Title"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text_overrun_behavior = 3
+
+[node name="Star" type="Button" parent="Layout/Body/Right/Details/Title"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Favorite"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("star")
+
+[node name="About" type="Label" parent="Layout/Body/Right/Details"]
+custom_minimum_size = Vector2(300, 0)
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+max_lines_visible = 3
+text_overrun_behavior = 3
+
+[node name="Preview" parent="Layout/Body/Right/Details" instance=ExtResource("canvas")]
+unique_name_in_owner = true
+layout_mode = 2
+interactive = false
+
+[node name="FootprintRow" type="HBoxContainer" parent="Layout/Body/Right/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+
+
+[node name="FootprintLabel" type="Label" parent="Layout/Body/Right/Details/FootprintRow"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Footprint"
+
+[node name="Footprint" type="OptionButton" parent="Layout/Body/Right/Details/FootprintRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="Look" type="Control" parent="Layout/Body/Right/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 130)
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.6
+script = ExtResource("look")
+
+[node name="Facts" type="Label" parent="Layout/Body/Right/Details"]
+custom_minimum_size = Vector2(300, 0)
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+
+[node name="Datasheet" type="LinkButton" parent="Layout/Body/Right/Details"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Datasheet"
+
+[node name="Buttons" type="HBoxContainer" parent="Layout/Body/Right/Details"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Use" type="Button" parent="Layout/Body/Right/Details/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentButton"
+text = "Use this symbol"
+
+[node name="Place" type="Button" parent="Layout/Body/Right/Details/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentButton"
+tooltip_text = "Puts it under the mouse. A double click in the list does it too. Tick several parts to place them one after the other"
+text = "Place on the sheet"
+
+[node name="Marked" type="HBoxContainer" parent="Layout/Body/Right/Details/Buttons"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="MarkedNames" type="Label" parent="Layout/Body/Right/Details/Buttons/Marked"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_type_variation = &"MutedLabel"
+text_overrun_behavior = 3
+
+[node name="Unmark" type="Button" parent="Layout/Body/Right/Details/Buttons/Marked"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Take all marks away"
+text = "Clear"
+
+[node name="Actions" type="HBoxContainer" parent="Layout/Body/Right/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Edit" type="Button" parent="Layout/Body/Right/Details/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Change the symbol, pins and drawing"
+text = "Edit"
+
+[node name="Behavior" type="Button" parent="Layout/Body/Right/Details/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Behavior"
+
+[node name="More" type="MenuButton" parent="Layout/Body/Right/Details/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+flat = false
+text = "More"
+item_count = 5
+popup/item_0/text = "Make a copy"
+popup/item_0/id = 0
+popup/item_1/text = "Show on the sheet"
+popup/item_1/id = 1
+popup/item_2/text = "Save as a KiCad library"
+popup/item_2/id = 2
+popup/item_3/text = "Open its folder"
+popup/item_3/id = 3
+popup/item_4/text = "Remove this part"
+popup/item_4/id = 4
+
+[node name="Status" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text_overrun_behavior = 3
+
+[node name="Progress" parent="Layout" instance=ExtResource("progress")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="SearchTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 0.2
+one_shot = true
+
+[node name="ImportDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Import libraries and footprints"
+ok_button_text = "Import"
+file_mode = 1
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.kicad_sym, *.lib, *.lbr, *.kicad_mod;KiCad and Eagle libraries, footprints")
+
+[node name="FolderDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Import all libraries of a folder"
+ok_button_text = "Import"
+file_mode = 2
+access = 2
+use_native_dialog = true
+
+[node name="ExportDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Save as a KiCad library"
+file_mode = 4
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.kicad_sym;KiCad symbols")
+
+[node name="RemoveDialog" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "Remove"
+ok_button_text = "Remove"
+
+[connection signal="text_changed" from="Layout/Top/Search" to="." method="_on_search_changed"]
+[connection signal="text_submitted" from="Layout/Top/Search" to="." method="_on_search_submitted"]
+[connection signal="gui_input" from="Layout/Top/Search" to="." method="_on_search_key"]
+[connection signal="item_selected" from="Layout/Top/Filter" to="." method="_list_parts" unbinds=1]
+[connection signal="pressed" from="Layout/Top/Create/New" to="." method="_on_new"]
+[connection signal="item_selected" from="Layout/Body/Libraries" to="." method="_on_group_selected"]
+[connection signal="multi_selected" from="Layout/Body/Right/Parts" to="." method="_show_part" unbinds=3]
+[connection signal="item_activated" from="Layout/Body/Right/Parts" to="." method="_on_part_activated"]
+[connection signal="item_edited" from="Layout/Body/Right/Parts" to="." method="_on_marked"]
+[connection signal="pressed" from="Layout/Body/Right/Details/Buttons/Marked/Unmark" to="." method="_on_unmark"]
+[connection signal="stopped" from="Layout/Progress" to="." method="_on_import_stopped"]
+[connection signal="column_title_clicked" from="Layout/Body/Right/Parts" to="." method="_on_title_clicked"]
+[connection signal="item_mouse_selected" from="Layout/Body/Right/Parts" to="." method="_on_list_clicked"]
+[connection signal="pressed" from="Layout/Body/Right/Details/Title/Star" to="." method="_on_star"]
+[connection signal="item_selected" from="Layout/Body/Right/Details/FootprintRow/Footprint" to="." method="_on_footprint_chosen"]
+[connection signal="pressed" from="Layout/Body/Right/Details/Buttons/Use" to="." method="_on_use"]
+[connection signal="pressed" from="Layout/Body/Right/Details/Buttons/Place" to="." method="_on_place"]
+[connection signal="pressed" from="Layout/Body/Right/Details/Actions/Edit" to="." method="_on_edit" binds= [0]]
+[connection signal="pressed" from="Layout/Body/Right/Details/Actions/Behavior" to="." method="_on_edit" binds= [1]]
+[connection signal="timeout" from="SearchTimer" to="." method="_list_parts"]
+[connection signal="files_selected" from="ImportDialog" to="." method="_on_import"]
+[connection signal="dir_selected" from="FolderDialog" to="." method="_on_folder_chosen"]
+[connection signal="file_selected" from="ExportDialog" to="." method="_on_export"]
+[connection signal="confirmed" from="RemoveDialog" to="." method="_on_remove_confirmed"]

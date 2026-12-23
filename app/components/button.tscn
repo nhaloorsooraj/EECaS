@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://schematic/part_base.tscn" id="base"]
+[ext_resource type="Script" path="res://components/button_part.gd" id="script"]
+[ext_resource type="Script" path="res://schematic/pin.gd" id="pin"]
+[ext_resource type="FontFile" path="res://fonts/Symbol.otf" id="font"]
+
+[node name="Button" instance=ExtResource("base")]
+script = ExtResource("script")
+part_name = "Button"
+category = "Input"
+description = "Push button. Hold the mouse button on it to press it."
+prefix = "SW"
+part_size = Vector2(80, 40)
+
+
+[node name="Plunger" type="Line2D" parent="Symbol"]
+points = PackedVector2Array(0, -18, 0, -9)
+width = 1.8
+default_color = Color(0.518, 0, 0, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Bar" type="Line2D" parent="Symbol"]
+points = PackedVector2Array(-18, -9, 18, -9)
+width = 2.2
+default_color = Color(0.518, 0, 0, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Contact1" type="Line2D" parent="Symbol"]
+points = PackedVector2Array(-16, 0, -16, 0.1)
+width = 5
+default_color = Color(0.518, 0, 0, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Contact2" type="Line2D" parent="Symbol"]
+points = PackedVector2Array(16, 0, 16, 0.1)
+width = 5
+default_color = Color(0.518, 0, 0, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="1" type="Marker2D" parent="Pins"]
+position = Vector2(-40, 0)
+script = ExtResource("pin")
+label = ""
+number = ""
+side = 0
+length = 24
+
+[node name="2" type="Marker2D" parent="Pins"]
+position = Vector2(40, 0)
+script = ExtResource("pin")
+label = ""
+number = ""
+side = 1
+length = 24
+
+[node name="Reference" parent="."]
+offset_left = -15.0
+offset_top = -34.5
+offset_right = 15.0
+offset_bottom = -21.5
+
+[node name="Value" parent="."]
+offset_left = -20.0
+offset_top = 11.5
+offset_right = 20.0
+offset_bottom = 24.5

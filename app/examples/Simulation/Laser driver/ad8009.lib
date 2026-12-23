@@ -1,0 +1,17 @@
+* A very fast amplifier with current feedback in the manner of the AD8009, written for EECaS.
+* The current out of the - input makes the output voltage: 250 kOhm, and one pole.
+* It is not the model of the maker. For exact values take that one from analog.com.
+* Pins: + input, - input, + supply, - supply, output
+.SUBCKT AD8009 1 2 99 50 28
+Rin 1 0 110k
+Cin 1 0 2.6p
+E1 b 0 1 0 1
+Vs b c 0
+Rn c 2 8
+F1 0 x Vs 1
+R1 x 0 250k
+C1 x 0 1.2p
+B1 y 0 V = (V(99)+V(50))/2 + ((V(99)-V(50))/2 - 1.2) * tanh((V(x) - (V(99)+V(50))/2) / ((V(99)-V(50))/2 - 1.2))
+Rout y 28 2
+Rs 99 50 700
+.ENDS

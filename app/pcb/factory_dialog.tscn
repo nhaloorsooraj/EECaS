@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://pcb/factory_dialog.gd" id="script"]
+
+[node name="FactoryDialog" type="ConfirmationDialog"]
+title = "Files from this board"
+initial_position = 2
+size = Vector2i(680, 600)
+min_size = Vector2i(600, 520)
+ok_button_text = "Save"
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Row" type="HBoxContainer" parent="."]
+theme_override_constants/separation = 12
+
+[node name="Left" type="VBoxContainer" parent="Row"]
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Formats" type="ItemList" parent="Row/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.2
+
+[node name="KeptTitle" type="Label" parent="Row/Left"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Saved settings"
+
+[node name="Kept" type="ItemList" parent="Row/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+tooltip_text = "A click brings the format and its layers back"
+
+[node name="Buttons" type="HBoxContainer" parent="Row/Left"]
+layout_mode = 2
+
+[node name="KeptName" type="LineEdit" parent="Row/Left/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Name"
+
+[node name="Keep" type="Button" parent="Row/Left/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Keeps the chosen format with its layers, for all projects"
+text = "Keep"
+
+[node name="Remove" type="Button" parent="Row/Left/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+text = "Remove"
+
+[node name="MakeAll" type="Button" parent="Row/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Makes all outputs with saved settings, into one folder"
+text = "Make all saved"
+
+[node name="Right" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="WhatFor" type="Label" parent="Row/Right"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ForLayers" type="VBoxContainer" parent="Row/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LayersTitle" type="Label" parent="Row/Right/ForLayers"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Layers"
+
+[node name="LayerList" type="ItemList" parent="Row/Right/ForLayers"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+select_mode = 2
+
+[node name="Black" type="CheckBox" parent="Row/Right/ForLayers"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Black"
+
+[node name="Mirrored" type="CheckBox" parent="Row/Right/ForLayers"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Seen from the back"
+
+[node name="Apart" type="CheckBox" parent="Row/Right/ForLayers"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Each layer on a page of its own"
+
+[node name="SaveAs" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Save"
+file_mode = 4
+access = 2
+use_native_dialog = true
+
+[node name="Folder" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Folder for all files"
+file_mode = 2
+access = 2
+use_native_dialog = true
+
+[connection signal="confirmed" from="." to="." method="_on_confirmed"]
+[connection signal="item_selected" from="Row/Left/Formats" to="." method="_on_format"]
+[connection signal="item_selected" from="Row/Left/Kept" to="." method="_on_kept"]
+[connection signal="pressed" from="Row/Left/Buttons/Keep" to="." method="_on_keep"]
+[connection signal="pressed" from="Row/Left/Buttons/Remove" to="." method="_on_remove"]
+[connection signal="pressed" from="Row/Left/MakeAll" to="." method="_on_make_all"]
+[connection signal="dir_selected" from="Folder" to="." method="make_all"]
+[connection signal="file_selected" from="SaveAs" to="." method="_on_path"]

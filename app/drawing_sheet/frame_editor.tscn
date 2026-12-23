@@ -1,0 +1,276 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://drawing_sheet/frame_editor.gd" id="script"]
+[ext_resource type="Script" path="res://drawing_sheet/frame_canvas.gd" id="canvas"]
+[ext_resource type="Script" path="res://ui/ribbon_button.gd" id="ribbon"]
+[ext_resource type="Script" path="res://ui/ribbon.gd" id="strip"]
+[ext_resource type="Texture2D" path="res://icons/cursor.svg" id="i_cursor"]
+[ext_resource type="Texture2D" path="res://icons/line.svg" id="i_line"]
+[ext_resource type="Texture2D" path="res://icons/box.svg" id="i_box"]
+[ext_resource type="Texture2D" path="res://icons/text.svg" id="i_text"]
+[ext_resource type="Texture2D" path="res://icons/area.svg" id="i_area"]
+[ext_resource type="Texture2D" path="res://icons/new.svg" id="i_new"]
+[ext_resource type="Texture2D" path="res://icons/reload.svg" id="i_reload"]
+[ext_resource type="Texture2D" path="res://icons/open.svg" id="i_open"]
+[ext_resource type="Texture2D" path="res://icons/save.svg" id="i_save"]
+[ext_resource type="Texture2D" path="res://icons/add.svg" id="i_add"]
+[ext_resource type="Texture2D" path="res://icons/delete.svg" id="i_delete"]
+[ext_resource type="Texture2D" path="res://icons/fit.svg" id="i_fit"]
+[ext_resource type="Texture2D" path="res://icons/sheet.svg" id="i_sheet"]
+[ext_resource type="Texture2D" path="res://icons/layer_back.svg" id="i_layer_back"]
+
+[node name="FrameEditor" type="Window"]
+title = "Drawing sheet editor"
+initial_position = 1
+size = Vector2i(1200, 780)
+min_size = Vector2i(800, 560)
+visible = false
+transient = false
+theme = ExtResource("theme")
+msaa_2d = 2
+script = ExtResource("script")
+
+[node name="Back" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"StripPanel"
+
+[node name="Body" type="HSplitContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Left" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Canvas" type="Control" parent="Body/Left"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 2
+script = ExtResource("canvas")
+
+[node name="Ribbon" type="PanelContainer" parent="Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StripPanel"
+script = ExtResource("strip")
+
+[node name="Tools" type="VBoxContainer" parent="Body/Left/Ribbon"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Select" type="Button" parent="Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Choose and move"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_cursor")
+script = ExtResource("ribbon")
+
+[node name="Line" type="Button" parent="Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Line"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_line")
+script = ExtResource("ribbon")
+
+[node name="Box" type="Button" parent="Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Box"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_box")
+script = ExtResource("ribbon")
+
+[node name="Text" type="Button" parent="Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Text"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_text")
+script = ExtResource("ribbon")
+
+[node name="Picture" type="Button" parent="Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Picture"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_area")
+script = ExtResource("ribbon")
+
+[node name="Separator1" type="HSeparator" parent="Body/Left/Ribbon/Tools"]
+layout_mode = 2
+
+[node name="New" type="Button" parent="Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "New, with only a border"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_new")
+script = ExtResource("ribbon")
+
+[node name="Start" type="Button" parent="Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "KiCad's own frame"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_reload")
+script = ExtResource("ribbon")
+
+[node name="Open" type="Button" parent="Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Open a drawing sheet"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_open")
+script = ExtResource("ribbon")
+
+[node name="Save" type="Button" parent="Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Save as a file"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_save")
+script = ExtResource("ribbon")
+
+[node name="Separator2" type="HSeparator" parent="Body/Left/Ribbon/Tools"]
+layout_mode = 2
+
+[node name="Copy" type="Button" parent="Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Copy the chosen item (Ctrl+D)"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_add")
+script = ExtResource("ribbon")
+
+[node name="Delete" type="Button" parent="Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Delete the chosen item"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_delete")
+script = ExtResource("ribbon")
+
+[node name="Separator3" type="HSeparator" parent="Body/Left/Ribbon/Tools"]
+layout_mode = 2
+
+[node name="Fit" type="Button" parent="Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "See everything"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_fit")
+script = ExtResource("ribbon")
+
+[node name="Paper" type="Button" parent="Body/Left/Ribbon/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Paper"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_sheet")
+script = ExtResource("ribbon")
+title = "Paper"
+
+[node name="Others" type="Button" parent="Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "The first sheet, or the others"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_layer_back")
+script = ExtResource("ribbon")
+
+[node name="Panel" type="MarginContainer" parent="Body"]
+custom_minimum_size = Vector2(320, 0)
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Rows" type="VBoxContainer" parent="Body/Panel"]
+layout_mode = 2
+
+[node name="Items" type="ItemList" parent="Body/Panel/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Body/Panel/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Fields" type="GridContainer" parent="Body/Panel/Rows/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+columns = 2
+
+[node name="Say" type="Label" parent="Body/Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Body/Panel/Rows"]
+layout_mode = 2
+alignment = 2
+
+[node name="Use" type="Button" parent="Body/Panel/Rows/Buttons"]
+layout_mode = 2
+text = "Use in this project"
+
+[node name="Close" type="Button" parent="Body/Panel/Rows/Buttons"]
+layout_mode = 2
+text = "Close"
+
+[node name="OpenDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Open a drawing sheet"
+file_mode = 0
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.kicad_wks;KiCad drawing sheet")
+
+[node name="SaveDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Save the drawing sheet"
+file_mode = 4
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.kicad_wks;KiCad drawing sheet")
+
+[node name="PictureDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Choose a picture"
+file_mode = 0
+access = 2
+use_native_dialog = true
+
+[connection signal="close_requested" from="." to="." method="hide"]
+[connection signal="window_input" from="." to="." method="_on_window_input"]
+[connection signal="resized" from="Body/Left/Canvas" to="Body/Left/Canvas" method="zoom_to_fit"]
+[connection signal="chosen" from="Body/Left/Canvas" to="." method="_on_canvas_chosen"]
+[connection signal="changed" from="Body/Left/Canvas" to="." method="_on_canvas_changed"]
+[connection signal="used" from="Body/Left/Ribbon" to="." method="_on_used"]
+[connection signal="chosen" from="Body/Left/Ribbon" to="." method="_on_chosen"]
+[connection signal="item_selected" from="Body/Panel/Rows/Items" to="." method="_on_item_picked"]
+[connection signal="pressed" from="Body/Panel/Rows/Buttons/Use" to="." method="_on_accept"]
+[connection signal="pressed" from="Body/Panel/Rows/Buttons/Close" to="." method="hide"]
+[connection signal="file_selected" from="OpenDialog" to="." method="_on_open"]
+[connection signal="file_selected" from="SaveDialog" to="." method="_on_save"]
+[connection signal="file_selected" from="PictureDialog" to="." method="_on_picture"]

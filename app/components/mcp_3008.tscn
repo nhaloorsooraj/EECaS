@@ -1,0 +1,205 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://schematic/custom_part.tscn" id="base"]
+[ext_resource type="Script" path="res://schematic/pin.gd" id="pin"]
+
+[node name="Mcp3008" instance=ExtResource("base")]
+part_name = "MCP3008"
+category = "I2C and SPI"
+description = "8 voltages, 10 bits, SPI"
+prefix = "U"
+behaviour = "Simulation model"
+body_color = Color(1, 1, 0.7607843, 1)
+color = Color(1, 0.3019608, 0.3019608, 1)
+screen_size = Vector2i(128, 64)
+controller = "SSD1306"
+address = "0x3C"
+voltage = 1.65
+ohms = "1k"
+min_size = Vector2(0, 0)
+box = true
+program = ""
+model = "MCP3008"
+model_map = []
+spice = ""
+params = {}
+art = []
+free_layout = false
+label_at = {}
+footprint = ""
+datasheet = ""
+keywords = ""
+roles = {
+"AGND": "Signal",
+"CH0": "Signal",
+"CH1": "Signal",
+"CH2": "Signal",
+"CH3": "Signal",
+"CH4": "Signal",
+"CH5": "Signal",
+"CH6": "Signal",
+"CH7": "Signal",
+"CLK": "Signal",
+"DGND": "Ground",
+"DIN": "Signal",
+"DOUT": "Signal",
+"VDD": "Supply",
+"VREF": "Signal",
+"_CS": "Signal"
+}
+part_size = Vector2(160, 200)
+
+[node name="Title" parent="Symbol"]
+offset_left = -103.5
+offset_top = -8.0
+offset_right = 96.5
+offset_bottom = 6.0
+
+[node name="Screen" parent="Symbol"]
+offset_left = -3.5
+offset_top = 7.0
+offset_right = -3.5
+offset_bottom = 7.0
+
+[node name="Light" parent="Symbol"]
+position = Vector2(-3.5, 8)
+
+[node name="CH0" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(-100, -60)
+label = "CH0"
+number = "1"
+side = 0
+length = 20.0
+
+[node name="CH1" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(-100, -40)
+label = "CH1"
+number = "2"
+side = 0
+length = 20.0
+
+[node name="CH2" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(-100, -20)
+label = "CH2"
+number = "3"
+side = 0
+length = 20.0
+
+[node name="CH3" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(-100, 0)
+label = "CH3"
+number = "4"
+side = 0
+length = 20.0
+
+[node name="CH4" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(-100, 20)
+label = "CH4"
+number = "5"
+side = 0
+length = 20.0
+
+[node name="CH5" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(-100, 40)
+label = "CH5"
+number = "6"
+side = 0
+length = 20.0
+
+[node name="CH6" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(-100, 60)
+label = "CH6"
+number = "7"
+side = 0
+length = 20.0
+
+[node name="CH7" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(-100, 80)
+label = "CH7"
+number = "8"
+side = 0
+length = 20.0
+
+[node name="VDD" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(100, -60)
+label = "VDD"
+number = "16"
+side = 1
+length = 20.0
+
+[node name="VREF" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(100, -40)
+label = "VREF"
+number = "15"
+side = 1
+length = 20.0
+
+[node name="AGND" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(100, -20)
+label = "AGND"
+number = "14"
+side = 1
+length = 20.0
+
+[node name="CLK" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(100, 0)
+label = "CLK"
+number = "13"
+side = 1
+length = 20.0
+
+[node name="DOUT" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(100, 20)
+label = "DOUT"
+number = "12"
+side = 1
+length = 20.0
+
+[node name="DIN" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(100, 40)
+label = "DIN"
+number = "11"
+side = 1
+length = 20.0
+
+[node name="_CS" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(100, 60)
+label = "/CS"
+number = "10"
+side = 1
+length = 20.0
+
+[node name="DGND" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(100, 80)
+label = "DGND"
+number = "9"
+side = 1
+length = 20.0
+
+[node name="Reference" parent="."]
+offset_left = -28.0
+offset_top = -118.0
+offset_right = 28.0
+offset_bottom = -105.708336
+
+[node name="Value" parent="."]
+offset_left = -0.5
+offset_top = 106.0
+offset_right = 0.5
+offset_bottom = 118.0

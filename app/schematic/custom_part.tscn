@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://schematic/part_base.tscn" id="base"]
+[ext_resource type="Script" path="res://schematic/custom_part.gd" id="script"]
+[ext_resource type="Shader" path="res://schematic/screen.gdshader" id="shader"]
+[ext_resource type="Script" path="res://schematic/part_art.gd" id="art"]
+[ext_resource type="FontFile" path="res://fonts/Symbol.otf" id="font"]
+
+[sub_resource type="StyleBoxFlat" id="body"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.518, 0, 0, 1)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
+
+[sub_resource type="ShaderMaterial" id="screen"]
+resource_local_to_scene = true
+shader = ExtResource("shader")
+
+[node name="CustomPart" instance=ExtResource("base")]
+script = ExtResource("script")
+part_name = "Custom part"
+category = "Custom"
+
+[node name="Body" type="Panel" parent="Symbol"]
+offset_left = -30.0
+offset_top = -30.0
+offset_right = 30.0
+offset_bottom = 30.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("body")
+
+[node name="Art" type="Node2D" parent="Symbol"]
+texture_filter = 1
+script = ExtResource("art")
+
+[node name="Title" type="Label" parent="Symbol"]
+offset_left = -100.0
+offset_top = -8.0
+offset_right = 100.0
+offset_bottom = 6.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.92)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 10
+text = "Custom part"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Screen" type="TextureRect" parent="Symbol"]
+visible = false
+texture_filter = 1
+material = SubResource("screen")
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Light" type="Polygon2D" parent="Symbol"]
+visible = false
+antialiased = true
+polygon = PackedVector2Array(12, 0, 11.09, 4.59, 8.49, 8.49, 4.59, 11.09, 0, 12, -4.59, 11.09, -8.49, 8.49, -11.09, 4.59, -12, 0, -11.09, -4.59, -8.49, -8.49, -4.59, -11.09, 0, -12, 4.59, -11.09, 8.49, -8.49, 11.09, -4.59)

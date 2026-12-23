@@ -1,0 +1,1359 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://view3d/board_view.tscn" id="board_view"]
+[ext_resource type="PackedScene" path="res://ui/loading.tscn" id="loading"]
+[ext_resource type="PackedScene" path="res://pcb/footprint_editor.tscn" id="footprint_editor"]
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="1_workbench"]
+[ext_resource type="Script" path="res://scenes/main.gd" id="2_main"]
+[ext_resource type="Texture2D" path="res://icons/app.svg" id="3_app"]
+[ext_resource type="Texture2D" path="res://icons/new.svg" id="4_new"]
+[ext_resource type="Texture2D" path="res://icons/open.svg" id="5_open"]
+[ext_resource type="Texture2D" path="res://icons/save.svg" id="6_save"]
+[ext_resource type="Texture2D" path="res://icons/undo.svg" id="7_undo"]
+[ext_resource type="Texture2D" path="res://icons/redo.svg" id="8_redo"]
+[ext_resource type="Texture2D" path="res://icons/zoom_in.svg" id="9_zoom_in"]
+[ext_resource type="Texture2D" path="res://icons/zoom_out.svg" id="10_zoom_out"]
+[ext_resource type="Texture2D" path="res://icons/fit.svg" id="11_fit"]
+[ext_resource type="Texture2D" path="res://icons/rotate_left.svg" id="12_rotate_left"]
+[ext_resource type="Texture2D" path="res://icons/rotate_right.svg" id="13_rotate_right"]
+[ext_resource type="Texture2D" path="res://icons/mirror_h.svg" id="14_mirror_h"]
+[ext_resource type="Texture2D" path="res://icons/mirror_v.svg" id="15_mirror_v"]
+[ext_resource type="Texture2D" path="res://icons/chip.svg" id="16_chip"]
+[ext_resource type="Texture2D" path="res://icons/restart.svg" id="17_reset"]
+[ext_resource type="Texture2D" path="res://icons/pause.svg" id="18_pause"]
+[ext_resource type="Texture2D" path="res://icons/console.svg" id="19_console"]
+[ext_resource type="Texture2D" path="res://icons/code.svg" id="20_code"]
+[ext_resource type="PackedScene" path="res://ui/symbol_panel.tscn" id="21_symbol_panel"]
+[ext_resource type="PackedScene" path="res://ui/properties_panel.tscn" id="22_properties_panel"]
+[ext_resource type="PackedScene" path="res://schematic/canvas.tscn" id="23_canvas"]
+[ext_resource type="Texture2D" path="res://icons/cursor.svg" id="24_cursor"]
+[ext_resource type="Texture2D" path="res://icons/wire.svg" id="25_wire"]
+[ext_resource type="Texture2D" path="res://icons/ground.svg" id="26_ground"]
+[ext_resource type="Texture2D" path="res://icons/power.svg" id="27_power"]
+[ext_resource type="Texture2D" path="res://icons/label.svg" id="28_label"]
+[ext_resource type="Texture2D" path="res://icons/delete.svg" id="29_delete"]
+[ext_resource type="Texture2D" path="res://icons/grid.svg" id="30_grid"]
+[ext_resource type="PackedScene" path="res://ui/console_panel.tscn" id="31_console_panel"]
+[ext_resource type="PackedScene" path="res://ui/code_panel.tscn" id="32_code_panel"]
+[ext_resource type="Script" path="res://scripts/simulator.gd" id="33_simulator"]
+[ext_resource type="PackedScene" path="res://ui/part_editor.tscn" id="34_part_editor"]
+[ext_resource type="PackedScene" path="res://ui/part_library.tscn" id="35_part_library"]
+[ext_resource type="PackedScene" path="res://pcb/pcb_editor.tscn" id="36_pcb"]
+[ext_resource type="Texture2D" path="res://icons/new_part.svg" id="36_new_part"]
+[ext_resource type="Texture2D" path="res://icons/edit_part.svg" id="37_edit_part"]
+[ext_resource type="Texture2D" path="res://icons/library.svg" id="38_library"]
+[ext_resource type="Script" path="res://ui/ribbon_button.gd" id="39_ribbon_button"]
+[ext_resource type="Script" path="res://ui/ribbon.gd" id="40_ribbon"]
+[ext_resource type="PackedScene" path="res://ui/quick_add.tscn" id="quick_add"]
+[ext_resource type="PackedScene" path="res://spice/spice_editor.tscn" id="spice_editor"]
+[ext_resource type="Texture2D" path="res://icons/properties.svg" id="41_properties"]
+[ext_resource type="Texture2D" path="res://icons/check.svg" id="42_check"]
+[ext_resource type="PackedScene" path="res://ui/report_dialog.tscn" id="43_report"]
+[ext_resource type="Texture2D" path="res://icons/bus.svg" id="44_bus"]
+[ext_resource type="Script" path="res://ui/page_tabs.gd" id="45_page_tabs"]
+[ext_resource type="PackedScene" path="res://ui/net_class_dialog.tscn" id="dialog_net_classes"]
+[ext_resource type="PackedScene" path="res://ui/find_dialog.tscn" id="dialog_find_dialog"]
+[ext_resource type="PackedScene" path="res://ui/fields_dialog.tscn" id="dialog_fields_dialog"]
+[ext_resource type="PackedScene" path="res://ui/number_dialog.tscn" id="dialog_number_dialog"]
+[ext_resource type="PackedScene" path="res://ui/page_dialog.tscn" id="dialog_page_dialog"]
+[ext_resource type="Texture2D" path="res://icons/no_connect.svg" id="50_no_connect"]
+[ext_resource type="Texture2D" path="res://icons/junction.svg" id="51_junction"]
+[ext_resource type="Texture2D" path="res://icons/bus_entry.svg" id="52_bus_entry"]
+[ext_resource type="Texture2D" path="res://icons/tag.svg" id="53_tag"]
+[ext_resource type="Texture2D" path="res://icons/sheet.svg" id="54_sheet"]
+[ext_resource type="Texture2D" path="res://icons/draw.svg" id="55_draw"]
+[ext_resource type="Texture2D" path="res://icons/probe.svg" id="probe_icon"]
+[ext_resource type="PackedScene" path="res://calculator/calculator.tscn" id="tool_Calculator"]
+[ext_resource type="PackedScene" path="res://gerber/gerber_viewer.tscn" id="tool_GerberViewer"]
+[ext_resource type="PackedScene" path="res://spice/simulator_window.tscn" id="tool_Spice"]
+[ext_resource type="PackedScene" path="res://spice/oscilloscope.tscn" id="tool_Oscilloscope"]
+[ext_resource type="PackedScene" path="res://instruments/logic_analyser.tscn" id="tool_LogicAnalyser"]
+[ext_resource type="PackedScene" path="res://instruments/phone.tscn" id="tool_Phone"]
+[ext_resource type="PackedScene" path="res://spice/model_window.tscn" id="tool_SpiceModel"]
+[ext_resource type="PackedScene" path="res://drawing_sheet/frame_editor.tscn" id="tool_FrameEditor"]
+[ext_resource type="PackedScene" path="res://picture_converter/picture_converter.tscn" id="tool_PictureConverter"]
+[ext_resource type="PackedScene" path="res://start_page/start_page.tscn" id="tool_StartPage"]
+[ext_resource type="Texture2D" path="res://icons/lasso.svg" id="i_lasso"]
+[ext_resource type="PackedScene" path="res://ui/preferences.tscn" id="preferences"]
+[ext_resource type="PackedScene" path="res://ui/about.tscn" id="about"]
+[ext_resource type="PackedScene" path="res://ui/feedback.tscn" id="feedback"]
+[ext_resource type="PackedScene" path="res://ui/behavior_manual.tscn" id="book"]
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_workbench")
+script = ExtResource("2_main")
+
+[node name="Background" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TitleBar" type="PanelContainer" parent="Layout"]
+layout_mode = 2
+theme_type_variation = "BarPanel"
+
+[node name="Row" type="HBoxContainer" parent="Layout/TitleBar"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Logo" type="TextureRect" parent="Layout/TitleBar/Row"]
+layout_mode = 2
+custom_minimum_size = Vector2(22, 22)
+texture = ExtResource("3_app")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MenuBar" type="MenuBar" parent="Layout/TitleBar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+flat = false
+prefer_global_menu = false
+
+[node name="File" type="PopupMenu" parent="Layout/TitleBar/Row/MenuBar" groups=["command_menu"]]
+item_count = 14
+item_0/text = "New Project"
+item_0/id = 0
+item_1/text = "Open Project"
+item_1/id = 1
+item_2/text = "Start Page"
+item_2/id = 2
+item_3/text = ""
+item_3/id = 3
+item_3/separator = true
+item_4/text = "Save Project"
+item_4/id = 4
+item_5/text = "Save Project As"
+item_5/id = 5
+item_6/text = ""
+item_6/id = 6
+item_6/separator = true
+item_7/text = "Page Settings"
+item_7/id = 7
+item_8/text = "Export Pdf"
+item_8/id = 8
+item_9/text = "Export Svg"
+item_9/id = 9
+item_10/text = "Export Netlist"
+item_10/id = 10
+item_11/text = "Print Drawing"
+item_11/id = 11
+item_12/text = ""
+item_12/id = 12
+item_12/separator = true
+item_13/text = "Quit"
+item_13/id = 13
+
+[node name="Edit" type="PopupMenu" parent="Layout/TitleBar/Row/MenuBar" groups=["command_menu"]]
+item_count = 21
+item_0/text = "Undo"
+item_0/id = 0
+item_1/text = "Redo"
+item_1/id = 1
+item_2/text = ""
+item_2/id = 2
+item_2/separator = true
+item_3/text = "Cut"
+item_3/id = 3
+item_4/text = "Copy"
+item_4/id = 4
+item_5/text = "Paste"
+item_5/id = 5
+item_6/text = "Duplicate Selected"
+item_6/id = 6
+item_7/text = "Delete Selected"
+item_7/id = 7
+item_8/text = "Select All"
+item_8/id = 8
+item_9/text = ""
+item_9/id = 9
+item_9/separator = true
+item_10/text = "Rotate Left"
+item_10/id = 10
+item_11/text = "Rotate Right"
+item_11/id = 11
+item_12/text = "Mirror Horizontal"
+item_12/id = 12
+item_13/text = "Mirror Vertical"
+item_13/id = 13
+item_14/text = ""
+item_14/id = 14
+item_14/separator = true
+item_15/text = "Find And Replace"
+item_15/id = 15
+item_16/text = "Edit Fields"
+item_16/id = 16
+item_17/text = "Number Parts"
+item_17/id = 17
+item_18/text = "Net Classes"
+item_18/id = 18
+item_19/text = ""
+item_19/id = 19
+item_19/separator = true
+item_20/text = "Preferences"
+item_20/id = 20
+
+[node name="View" type="PopupMenu" parent="Layout/TitleBar/Row/MenuBar" groups=["command_menu"]]
+item_count = 16
+item_0/text = "Zoom In"
+item_0/id = 0
+item_1/text = "Zoom Out"
+item_1/id = 1
+item_2/text = "Zoom To Fit"
+item_2/id = 2
+item_3/text = "Zoom Actual Size"
+item_3/id = 3
+item_4/text = ""
+item_4/id = 4
+item_4/separator = true
+item_5/text = "Toggle Grid"
+item_5/id = 5
+item_6/text = "Toggle Drawing Sheet"
+item_6/id = 6
+item_7/text = ""
+item_7/id = 7
+item_7/separator = true
+item_8/text = "Toggle Code"
+item_8/id = 8
+item_9/text = "Toggle Console"
+item_9/id = 9
+item_10/text = ""
+item_10/id = 10
+item_10/separator = true
+item_11/text = "Playground"
+item_11/id = 11
+item_12/text = "Schematic Tab"
+item_12/id = 12
+item_13/text = "PCB Tab"
+item_13/id = 13
+item_14/text = "Board In 3D"
+item_14/id = 14
+item_15/text = "Toggle Properties"
+item_15/id = 15
+
+[node name="Place" type="PopupMenu" parent="Layout/TitleBar/Row/MenuBar" groups=["command_menu"]]
+item_count = 24
+item_9/text = "Draw Bus"
+item_9/id = 9
+item_10/text = "Add Sheet"
+item_10/id = 10
+item_0/text = "Add Symbol"
+item_0/id = 0
+item_1/text = "Draw Wire"
+item_1/id = 1
+item_2/text = ""
+item_2/id = 2
+item_2/separator = true
+item_3/text = "Move Selection"
+item_3/id = 3
+item_4/text = "Drag Selection"
+item_4/id = 4
+item_5/text = ""
+item_5/id = 5
+item_5/separator = true
+item_6/text = "New Part"
+item_6/id = 6
+item_7/text = "Edit Part"
+item_7/id = 7
+item_8/text = "Library Manager"
+item_8/id = 8
+item_11/text = ""
+item_11/id = 11
+item_11/separator = true
+item_12/text = "Place Junction"
+item_12/id = 12
+item_13/text = "Place Bus Entry"
+item_13/id = 13
+item_14/text = "Place No Connect"
+item_14/id = 14
+item_15/text = "Place Label"
+item_15/id = 15
+item_16/text = "Place Global Label"
+item_16/id = 16
+item_17/text = "Place Sheet Label"
+item_17/id = 17
+item_18/text = "Place Class Label"
+item_18/id = 18
+item_19/text = ""
+item_19/id = 19
+item_19/separator = true
+item_20/text = "Draw Sheet"
+item_20/id = 20
+item_21/text = "Place Sheet Pin"
+item_21/id = 21
+item_22/text = "Update Sheet Pins"
+item_22/id = 22
+item_23/text = "New Footprint"
+item_23/id = 23
+
+[node name="Draw" type="PopupMenu" parent="Layout/TitleBar/Row/MenuBar" groups=["command_menu"]]
+item_count = 12
+item_0/text = "Add Text"
+item_0/id = 0
+item_1/text = "Add Text Box"
+item_1/id = 1
+item_2/text = "Add Table"
+item_2/id = 2
+item_3/text = "Add Lines"
+item_3/id = 3
+item_4/text = "Add Rectangle"
+item_4/id = 4
+item_5/text = "Add Polygon"
+item_5/id = 5
+item_6/text = "Add Circle"
+item_6/id = 6
+item_7/text = "Add Ellipse"
+item_7/id = 7
+item_8/text = "Add Arc"
+item_8/id = 8
+item_9/text = "Add Curve"
+item_9/id = 9
+item_10/text = "Add Rule Area"
+item_10/id = 10
+item_11/text = "Add Picture"
+item_11/id = 11
+
+[node name="Simulate" type="PopupMenu" parent="Layout/TitleBar/Row/MenuBar" groups=["command_menu"]]
+item_count = 30
+item_0/text = "Run Or Pause"
+item_0/id = 0
+item_1/text = "Step Forward"
+item_1/id = 1
+item_2/text = "Reset Run"
+item_2/id = 2
+item_3/text = ""
+item_3/id = 3
+item_3/separator = true
+item_4/text = "Run Faster"
+item_4/id = 4
+item_5/text = "Run Slower"
+item_5/id = 5
+item_6/text = ""
+item_6/id = 6
+item_6/separator = true
+item_7/text = "Build And Run"
+item_7/id = 7
+item_8/text = "Load Firmware"
+item_8/id = 8
+item_9/text = "Remove Firmware"
+item_9/id = 9
+item_10/text = ""
+item_10/id = 10
+item_10/separator = true
+item_11/text = "Build And Debug"
+item_11/id = 11
+item_12/text = "Toggle Breakpoint"
+item_12/id = 12
+item_13/text = "Debug Continue"
+item_13/id = 13
+item_14/text = "Step Over"
+item_14/id = 14
+item_15/text = "Step Into"
+item_15/id = 15
+item_16/text = "Step Out"
+item_16/id = 16
+item_17/text = ""
+item_17/id = 17
+item_17/separator = true
+item_18/text = "Oscilloscope"
+item_18/id = 18
+item_19/text = "Logic Analyser"
+item_19/id = 19
+item_20/text = "Phone"
+item_20/id = 20
+item_21/text = "Spice Simulation"
+item_21/id = 21
+item_22/text = "Simulation Model"
+item_22/id = 22
+item_23/text = "Edit Behavior"
+item_23/id = 23
+item_24/text = ""
+item_24/id = 24
+item_24/separator = true
+item_25/text = "Voltage Probe"
+item_25/id = 25
+item_26/text = "Voltage Difference Probe"
+item_26/id = 26
+item_27/text = "Current Probe"
+item_27/id = 27
+item_28/text = "Power Probe"
+item_28/id = 28
+item_29/text = "Remove Probes"
+item_29/id = 29
+
+[node name="Inspect" type="PopupMenu" parent="Layout/TitleBar/Row/MenuBar" groups=["command_menu"]]
+item_count = 4
+item_0/text = "Electrical Check"
+item_0/id = 0
+item_1/text = "Parts List"
+item_1/id = 1
+item_2/text = "Highlight Net"
+item_2/id = 2
+item_3/text = "Board Setup"
+item_3/id = 3
+
+[node name="Tools" type="PopupMenu" parent="Layout/TitleBar/Row/MenuBar" groups=["command_menu"]]
+item_count = 4
+item_0/text = "Calculator"
+item_0/id = 0
+item_1/text = "Gerber Viewer"
+item_1/id = 1
+item_2/text = "Drawing Sheet Editor"
+item_2/id = 2
+item_3/text = "Picture Converter"
+item_3/id = 3
+
+[node name="Help" type="PopupMenu" parent="Layout/TitleBar/Row/MenuBar" groups=["command_menu"]]
+item_count = 10
+item_0/text = "User Guide"
+item_0/id = 0
+item_1/text = "Making Parts"
+item_1/id = 1
+item_2/text = "Behavior Language"
+item_2/id = 2
+item_3/text = "RP2040 Reference"
+item_3/id = 3
+item_4/text = "Ngspice Manual"
+item_4/id = 4
+item_5/text = ""
+item_5/id = 5
+item_5/separator = true
+item_6/text = "Keyboard Shortcuts"
+item_6/id = 6
+item_7/text = ""
+item_7/id = 7
+item_7/separator = true
+item_8/text = "Feedback"
+item_8/id = 8
+item_9/text = "About EECaS"
+item_9/id = 9
+
+[node name="Feedback" type="Button" parent="Layout/TitleBar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Report a bug or an idea"
+text = "Feedback"
+flat = true
+
+[node name="CircuitName" type="Label" parent="Layout/TitleBar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = "TitleLabel"
+text = "Untitled"
+horizontal_alignment = 1
+
+[node name="Firmware" type="Label" parent="Layout/TitleBar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = "MutedLabel"
+text = "No firmware"
+
+[node name="Toolbar" type="PanelContainer" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = "BarPanel"
+
+[node name="Row" type="HBoxContainer" parent="Layout/Toolbar"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="New" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "New circuit (Ctrl+N)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("4_new")
+
+[node name="Open" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Open a circuit (Ctrl+O)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("5_open")
+
+[node name="Save" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Save the circuit (Ctrl+S)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("6_save")
+
+[node name="Separator1" type="VSeparator" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+
+[node name="Undo" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Undo (Ctrl+Z)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("7_undo")
+
+[node name="Redo" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Redo (Ctrl+Y)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("8_redo")
+
+[node name="Separator2" type="VSeparator" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+
+[node name="ZoomIn" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Zoom in (Ctrl++)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("9_zoom_in")
+
+[node name="ZoomOut" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Zoom out (Ctrl+-)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("10_zoom_out")
+
+[node name="Fit" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Zoom to fit (Home)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("11_fit")
+
+[node name="Separator3" type="VSeparator" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+
+[node name="RotateLeft" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Rotate left (R)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("12_rotate_left")
+
+[node name="RotateRight" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Rotate right (Shift+R)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("13_rotate_right")
+
+[node name="MirrorH" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Mirror horizontally (X)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("14_mirror_h")
+
+[node name="MirrorV" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Mirror vertically (Y)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("15_mirror_v")
+
+[node name="Separator5" type="VSeparator" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+
+[node name="NewPart" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "New custom part"
+theme_type_variation = "ToolButton"
+icon = ExtResource("36_new_part")
+
+[node name="EditPart" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Edit the selected part"
+theme_type_variation = "ToolButton"
+icon = ExtResource("37_edit_part")
+
+[node name="Library" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Library Manager: all parts and footprints"
+theme_type_variation = "ToolButton"
+icon = ExtResource("38_library")
+
+[node name="Spacer" type="Control" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Boards" type="OptionButton" parent="Layout/Toolbar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+custom_minimum_size = Vector2(76, 0)
+tooltip_text = "The chip that the code, the console and Load firmware belong to. Or click it on the sheet"
+
+[node name="LoadFirmware" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Load a .uf2, .elf or .bin file (Ctrl+L)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("16_chip")
+text = "Load firmware"
+
+[node name="Run" type="Button" parent="Layout/Toolbar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Run or pause the simulation (Space)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("18_pause")
+
+[node name="Restart" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Reset run: everything starts from the beginning (F5)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("17_reset")
+text = "Reset run"
+
+[node name="Step" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Pause, and let this much time pass (F6)"
+theme_type_variation = "ToolButton"
+text = "Step"
+
+[node name="StepTime" type="SpinBox" parent="Layout/Toolbar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Length of a step"
+min_value = 1.0
+max_value = 1000.0
+value = 10.0
+
+[node name="StepUnit" type="OptionButton" parent="Layout/Toolbar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Microseconds, milliseconds or seconds"
+selected = 1
+item_count = 3
+popup/item_0/text = "µs"
+popup/item_0/id = 0
+popup/item_1/text = "ms"
+popup/item_1/id = 1
+popup/item_2/text = "s"
+popup/item_2/id = 2
+
+[node name="Speed" type="OptionButton" parent="Layout/Toolbar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Speed: 1× is real time (F8 faster, Shift+F8 slower)"
+selected = 3
+item_count = 8
+popup/item_0/text = "0.01×"
+popup/item_0/id = 0
+popup/item_1/text = "0.1×"
+popup/item_1/id = 1
+popup/item_2/text = "0.5×"
+popup/item_2/id = 2
+popup/item_3/text = "1×"
+popup/item_3/id = 3
+popup/item_4/text = "2×"
+popup/item_4/id = 4
+popup/item_5/text = "5×"
+popup/item_5/id = 5
+popup/item_6/text = "10×"
+popup/item_6/id = 6
+popup/item_7/text = "50×"
+popup/item_7/id = 7
+
+[node name="Separator4" type="VSeparator" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+
+[node name="ToggleConsole" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Show or hide the console (F9)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("19_console")
+
+[node name="ToggleCode" type="Button" parent="Layout/Toolbar/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Show or hide the code editor (F10)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("20_code")
+
+[node name="Body" type="MarginContainer" parent="Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Right" type="HSplitContainer" parent="Layout/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Center" type="VSplitContainer" parent="Layout/Body/Right"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Sheet" type="HSplitContainer" parent="Layout/Body/Right/Center"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Left" type="HBoxContainer" parent="Layout/Body/Right/Center/Sheet"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Editors" type="VBoxContainer" parent="Layout/Body/Right/Center/Sheet/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Tabs" type="TabBar" parent="Layout/Body/Right/Center/Sheet/Left/Editors"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+current_tab = 0
+tab_count = 4
+tab_0/title = "Playground"
+tab_0/tooltip = "Build the circuit and run it"
+tab_1/title = "Schematic"
+tab_1/tooltip = "The same circuit as a drawing with standard symbols"
+tab_2/title = "PCB"
+tab_2/tooltip = "The board: place the parts and draw the tracks"
+tab_3/title = "3D"
+tab_3/tooltip = "How the finished board looks"
+
+[node name="Canvas" parent="Layout/Body/Right/Center/Sheet/Left/Editors" instance=ExtResource("23_canvas")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Schematic" parent="Layout/Body/Right/Center/Sheet/Left/Editors" instance=ExtResource("23_canvas")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Pcb" parent="Layout/Body/Right/Center/Sheet/Left/Editors" instance=ExtResource("36_pcb")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="View3D" parent="Layout/Body/Right/Center/Sheet/Left/Editors" instance=ExtResource("board_view")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Pages" type="HBoxContainer" parent="Layout/Body/Right/Center/Sheet/Left/Editors"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 2
+script = ExtResource("45_page_tabs")
+
+[node name="Tabs" type="TabBar" parent="Layout/Body/Right/Center/Sheet/Left/Editors/Pages"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+tab_close_display_policy = 1
+tooltip_text = "Sheets of the drawing. Double-click one to rename it"
+
+[node name="Add" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/Editors/Pages"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Add a sheet"
+theme_type_variation = "ToolButton"
+icon = ExtResource("4_new")
+
+[node name="Rename" type="ConfirmationDialog" parent="Layout/Body/Right/Center/Sheet/Left/Editors/Pages"]
+title = "Rename the sheet"
+initial_position = 1
+size = Vector2i(300, 100)
+ok_button_text = "Rename"
+
+[node name="Title" type="LineEdit" parent="Layout/Body/Right/Center/Sheet/Left/Editors/Pages/Rename"]
+layout_mode = 2
+
+[node name="ToolStrip" type="PanelContainer" parent="Layout/Body/Right/Center/Sheet/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = "StripPanel"
+script = ExtResource("40_ribbon")
+
+[node name="Scroll" type="ScrollContainer" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="Tools" type="VBoxContainer" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Select" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Select and move (Esc)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("24_cursor")
+script = ExtResource("39_ribbon_button")
+toggle_mode = true
+
+[node name="Lasso" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Select with a lasso. Clockwise: what is inside. The other way: what it touches"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_lasso")
+script = ExtResource("39_ribbon_button")
+
+[node name="Wire" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Draw wires (W)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("25_wire")
+script = ExtResource("39_ribbon_button")
+toggle_mode = true
+
+[node name="Bus" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Draw buses (B)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("44_bus")
+script = ExtResource("39_ribbon_button")
+toggle_mode = true
+
+[node name="BusEntry" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Place bus entries (Z)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("52_bus_entry")
+script = ExtResource("39_ribbon_button")
+toggle_mode = true
+
+[node name="Junction" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Place junctions (J)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("51_junction")
+script = ExtResource("39_ribbon_button")
+toggle_mode = true
+
+[node name="NoConnect" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Mark pins that stay free (Q)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("50_no_connect")
+script = ExtResource("39_ribbon_button")
+toggle_mode = true
+
+[node name="Line1" type="HSeparator" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+layout_mode = 2
+
+[node name="Symbol" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools" node_paths=PackedStringArray("panel")]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Parts (A)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("16_chip")
+script = ExtResource("39_ribbon_button")
+panel = NodePath("../../../Symbols")
+
+[node name="Ground" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Place GND symbols"
+theme_type_variation = "ToolButton"
+icon = ExtResource("26_ground")
+script = ExtResource("39_ribbon_button")
+toggle_mode = true
+
+[node name="Power" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Place +3V3 symbols"
+theme_type_variation = "ToolButton"
+icon = ExtResource("27_power")
+script = ExtResource("39_ribbon_button")
+toggle_mode = true
+
+[node name="NetLabel" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Place net labels"
+theme_type_variation = "ToolButton"
+icon = ExtResource("28_label")
+script = ExtResource("39_ribbon_button")
+toggle_mode = true
+
+[node name="Label" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Labels of a sheet, of all sheets, and of net classes (L)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("53_tag")
+script = ExtResource("39_ribbon_button")
+toggle_mode = true
+title = "Labels"
+choices = PackedStringArray("Place Label", "Place Global Label", "Place Sheet Label", "Place Class Label")
+
+[node name="SheetSymbol" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Sheets inside this sheet (S)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("54_sheet")
+script = ExtResource("39_ribbon_button")
+toggle_mode = true
+title = "Sheet symbols"
+choices = PackedStringArray("Draw Sheet", "Place Sheet Pin", "Update Sheet Pins")
+
+[node name="Draw" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Text, shapes and pictures (T)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("55_draw")
+script = ExtResource("39_ribbon_button")
+toggle_mode = true
+title = "Draw"
+choices = PackedStringArray("Add Text", "Add Text Box", "Add Table", "Add Lines", "Add Rectangle", "Add Polygon", "Add Circle", "Add Ellipse", "Add Arc", "Add Curve", "Add Rule Area", "Add Picture")
+
+[node name="Line2" type="HSeparator" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+layout_mode = 2
+
+[node name="Turn" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Turn or mirror the selection"
+theme_type_variation = "ToolButton"
+icon = ExtResource("13_rotate_right")
+script = ExtResource("39_ribbon_button")
+title = "Selection"
+choices = PackedStringArray("Rotate Left", "Rotate Right", "Mirror Horizontal", "Mirror Vertical")
+
+[node name="Delete" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Delete the selection (Del)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("29_delete")
+script = ExtResource("39_ribbon_button")
+
+[node name="Probes" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Measure voltage, current or power on the sheet"
+theme_type_variation = "ToolButton"
+icon = ExtResource("probe_icon")
+script = ExtResource("39_ribbon_button")
+toggle_mode = true
+title = "Probes"
+choices = PackedStringArray("Voltage Probe", "Voltage Difference Probe", "Current Probe", "Power Probe", "Remove Probes")
+
+[node name="Inspect" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Electrical check and parts list"
+theme_type_variation = "ToolButton"
+icon = ExtResource("42_check")
+script = ExtResource("39_ribbon_button")
+title = "Inspect"
+choices = PackedStringArray("Electrical Check", "Parts List", "Highlight Net")
+
+[node name="Line3" type="HSeparator" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+layout_mode = 2
+
+[node name="Look" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Grid and drawing frame"
+theme_type_variation = "ToolButton"
+icon = ExtResource("30_grid")
+script = ExtResource("39_ribbon_button")
+title = "Show or hide"
+choices = PackedStringArray("Toggle Grid", "Toggle Drawing Sheet")
+
+[node name="ShowProperties" type="Button" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Show or hide the properties"
+theme_type_variation = "ToolButton"
+icon = ExtResource("41_properties")
+script = ExtResource("39_ribbon_button")
+
+[node name="Symbols" parent="Layout/Body/Right/Center/Sheet/Left/ToolStrip" instance=ExtResource("21_symbol_panel")]
+unique_name_in_owner = true
+visible = false
+top_level = true
+layout_mode = 2
+
+[node name="Properties" parent="Layout/Body/Right/Center/Sheet" instance=ExtResource("22_properties_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Console" parent="Layout/Body/Right/Center" instance=ExtResource("31_console_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CodePanel" parent="Layout/Body/Right" instance=ExtResource("32_code_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="StatusBar" type="PanelContainer" parent="Layout"]
+layout_mode = 2
+theme_type_variation = "BarPanel"
+
+[node name="Row" type="HBoxContainer" parent="Layout/StatusBar"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Status" type="Label" parent="Layout/StatusBar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = "MonoLabel"
+custom_minimum_size = Vector2(150, 0)
+text = "Running"
+
+[node name="Shorts" type="Label" parent="Layout/StatusBar/Row"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.753, 0, 0, 1)
+text = "Short circuit on 1 net"
+
+[node name="Hint" type="Label" parent="Layout/StatusBar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = "MutedLabel"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Message" type="Label" parent="Layout/StatusBar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.404, 0.753, 1)
+
+[node name="Cursor" type="Label" parent="Layout/StatusBar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = "MonoLabel"
+text = "X 0   Y 0"
+
+[node name="SpiceEditor" parent="." instance=ExtResource("spice_editor")]
+unique_name_in_owner = true
+
+[node name="QuickAdd" parent="." instance=ExtResource("quick_add")]
+unique_name_in_owner = true
+
+[node name="Simulator" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("33_simulator")
+
+[node name="MessageTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 5.0
+one_shot = true
+
+[node name="OpenDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Open a project"
+ok_button_text = "Open"
+file_mode = 0
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.prj;Project", "*.prj, *.ply, *.sch, *.pcb, *.tscn;Projects and drawings", "*.kicad_sch, *.kicad_pcb, *.kicad_pro;KiCad project")
+
+[node name="SaveDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Save the project"
+file_mode = 4
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.prj;Project", "*.ply;Playground only", "*.sch;Schematic only", "*.pcb;PCB only", "*.kicad_sch;KiCad project, with the board")
+
+[node name="FirmwareDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Load firmware"
+ok_button_text = "Open"
+file_mode = 0
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.uf2, *.elf, *.bin;Firmware")
+
+[node name="PartEditor" parent="." instance=ExtResource("34_part_editor")]
+unique_name_in_owner = true
+visible = false
+
+[node name="FootprintEditor" parent="." instance=ExtResource("footprint_editor")]
+unique_name_in_owner = true
+visible = false
+
+[node name="PartLibrary" parent="." instance=ExtResource("35_part_library")]
+unique_name_in_owner = true
+visible = false
+
+[node name="Loading" parent="." instance=ExtResource("loading")]
+unique_name_in_owner = true
+visible = false
+z_index = 100
+layout_mode = 1
+
+[node name="Report" parent="." instance=ExtResource("43_report")]
+unique_name_in_owner = true
+visible = false
+
+[node name="Find" parent="." instance=ExtResource("dialog_find_dialog")]
+unique_name_in_owner = true
+visible = false
+
+[node name="FieldTable" parent="." instance=ExtResource("dialog_fields_dialog")]
+unique_name_in_owner = true
+visible = false
+
+[node name="Number" parent="." instance=ExtResource("dialog_number_dialog")]
+unique_name_in_owner = true
+visible = false
+
+[node name="Page" parent="." instance=ExtResource("dialog_page_dialog")]
+unique_name_in_owner = true
+visible = false
+
+[node name="NetClasses" parent="." instance=ExtResource("dialog_net_classes")]
+unique_name_in_owner = true
+visible = false
+
+[node name="Calculator" parent="." instance=ExtResource("tool_Calculator")]
+unique_name_in_owner = true
+visible = false
+
+[node name="Spice" parent="." instance=ExtResource("tool_Spice")]
+unique_name_in_owner = true
+
+[node name="Oscilloscope" parent="." instance=ExtResource("tool_Oscilloscope")]
+unique_name_in_owner = true
+
+[node name="LogicAnalyser" parent="." instance=ExtResource("tool_LogicAnalyser")]
+unique_name_in_owner = true
+
+[node name="Phone" parent="." instance=ExtResource("tool_Phone")]
+unique_name_in_owner = true
+
+[node name="SpiceModel" parent="." instance=ExtResource("tool_SpiceModel")]
+unique_name_in_owner = true
+
+[node name="GerberViewer" parent="." instance=ExtResource("tool_GerberViewer")]
+unique_name_in_owner = true
+visible = false
+
+[node name="FrameEditor" parent="." instance=ExtResource("tool_FrameEditor")]
+unique_name_in_owner = true
+visible = false
+
+[node name="PictureConverter" parent="." instance=ExtResource("tool_PictureConverter")]
+unique_name_in_owner = true
+visible = false
+
+[node name="StartPage" parent="." instance=ExtResource("tool_StartPage")]
+unique_name_in_owner = true
+visible = false
+
+[node name="Preferences" parent="." instance=ExtResource("preferences")]
+unique_name_in_owner = true
+
+[node name="About" parent="." instance=ExtResource("about")]
+unique_name_in_owner = true
+
+[node name="Feedback" parent="." instance=ExtResource("feedback")]
+unique_name_in_owner = true
+
+[node name="Manual" parent="." instance=ExtResource("book")]
+unique_name_in_owner = true
+first = ""
+
+[node name="ExportDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Export"
+access = 2
+use_native_dialog = true
+
+[node name="DiscardDialog" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "Unsaved changes"
+initial_position = 1
+dialog_text = "This project has changes that are not saved. Discard them?"
+ok_button_text = "Discard"
+
+[connection signal="changed" from="Preferences" to="." method="_on_setting"]
+[connection signal="pressed" from="Layout/Toolbar/Row/New" to="." method="new_project"]
+[connection signal="pressed" from="Layout/Toolbar/Row/Open" to="." method="open_project"]
+[connection signal="pressed" from="Layout/Toolbar/Row/Save" to="." method="save_project"]
+[connection signal="pressed" from="Layout/Toolbar/Row/Undo" to="." method="run_command" binds= ["Undo"]]
+[connection signal="pressed" from="Layout/Toolbar/Row/Redo" to="." method="run_command" binds= ["Redo"]]
+[connection signal="pressed" from="Layout/Toolbar/Row/ZoomIn" to="." method="run_command" binds= ["Zoom In"]]
+[connection signal="pressed" from="Layout/Toolbar/Row/ZoomOut" to="." method="run_command" binds= ["Zoom Out"]]
+[connection signal="pressed" from="Layout/Toolbar/Row/Fit" to="." method="run_command" binds= ["Zoom To Fit"]]
+[connection signal="pressed" from="Layout/Toolbar/Row/RotateLeft" to="." method="run_command" binds= ["Rotate Left"]]
+[connection signal="pressed" from="Layout/Toolbar/Row/RotateRight" to="." method="run_command" binds= ["Rotate Right"]]
+[connection signal="pressed" from="Layout/Toolbar/Row/MirrorH" to="." method="run_command" binds= ["Mirror Horizontal"]]
+[connection signal="pressed" from="Layout/Toolbar/Row/MirrorV" to="." method="run_command" binds= ["Mirror Vertical"]]
+[connection signal="pressed" from="Layout/Toolbar/Row/NewPart" to="." method="new_part"]
+[connection signal="pressed" from="Layout/Toolbar/Row/EditPart" to="." method="edit_part"]
+[connection signal="pressed" from="Layout/Toolbar/Row/Library" to="." method="part_library"]
+[connection signal="pressed" from="Layout/Toolbar/Row/LoadFirmware" to="." method="load_firmware"]
+[connection signal="pressed" from="Layout/Toolbar/Row/Restart" to="." method="reset_run"]
+[connection signal="pressed" from="Layout/Toolbar/Row/Step" to="." method="step_forward"]
+[connection signal="item_selected" from="Layout/Toolbar/Row/Speed" to="." method="_set_speed"]
+[connection signal="pressed" from="Layout/Toolbar/Row/Run" to="." method="run_or_pause"]
+[connection signal="pressed" from="Layout/Toolbar/Row/ToggleConsole" to="." method="toggle_console"]
+[connection signal="pressed" from="Layout/Toolbar/Row/ToggleCode" to="." method="toggle_code"]
+[connection signal="pressed" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools/Select" to="." method="run_command" binds= ["Cancel"]]
+[connection signal="pressed" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools/Wire" to="." method="run_command" binds= ["Draw Wire"]]
+[connection signal="pressed" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools/Ground" to="." method="place_part" binds= ["res://components/gnd.tscn", true]]
+[connection signal="pressed" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools/Power" to="." method="place_part" binds= ["res://components/power_3v3.tscn", true]]
+[connection signal="pressed" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools/NetLabel" to="." method="place_part" binds= ["res://components/net_label.tscn", true]]
+[connection signal="pressed" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools/Delete" to="." method="run_command" binds= ["Delete Selected"]]
+[connection signal="pressed" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools/ShowProperties" to="." method="toggle_properties"]
+[connection signal="chosen" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip" to="." method="_on_chosen"]
+[connection signal="used" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip" to="." method="_on_strip"]
+[connection signal="pressed" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools/Bus" to="." method="run_command" binds= ["Draw Bus"]]
+[connection signal="pressed" from="Layout/Body/Right/Center/Sheet/Left/Editors/Pages/Add" to="." method="run_command" binds= ["Add Sheet"]]
+[connection signal="tab_clicked" from="Layout/Body/Right/Center/Sheet/Left/Editors/Pages/Tabs" to="Layout/Body/Right/Center/Sheet/Left/Editors/Pages" method="_on_clicked"]
+[connection signal="tab_close_pressed" from="Layout/Body/Right/Center/Sheet/Left/Editors/Pages/Tabs" to="Layout/Body/Right/Center/Sheet/Left/Editors/Pages" method="_on_close"]
+[connection signal="gui_input" from="Layout/Body/Right/Center/Sheet/Left/Editors/Pages/Tabs" to="Layout/Body/Right/Center/Sheet/Left/Editors/Pages" method="_on_tabs_input"]
+[connection signal="confirmed" from="Layout/Body/Right/Center/Sheet/Left/Editors/Pages/Rename" to="Layout/Body/Right/Center/Sheet/Left/Editors/Pages" method="_on_renamed"]
+[connection signal="said" from="Layout/Body/Right/Center/Sheet/Left/Editors/Pages" to="." method="say"]
+[connection signal="tool_changed" from="Layout/Body/Right/Center/Sheet/Left/Editors/Canvas" to="." method="_on_tool_changed"]
+[connection signal="tool_changed" from="Layout/Body/Right/Center/Sheet/Left/Editors/Schematic" to="." method="_on_tool_changed"]
+[connection signal="part_chosen" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Symbols" to="Layout/Body/Right/Center/Sheet/Left/ToolStrip" method="close" unbinds=1]
+[connection signal="new_requested" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Symbols" to="Layout/Body/Right/Center/Sheet/Left/ToolStrip" method="close"]
+[connection signal="edit_requested" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Symbols" to="Layout/Body/Right/Center/Sheet/Left/ToolStrip" method="close" unbinds=1]
+[connection signal="new_requested" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Symbols" to="." method="new_part"]
+[connection signal="edit_requested" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Symbols" to="PartEditor" method="edit_part"]
+[connection signal="library_requested" from="PartEditor" to="PartLibrary" method="pick"]
+[connection signal="footprint_requested" from="PartEditor" to="PartLibrary" method="pick_footprint"]
+[connection signal="footprint_saved" from="PartEditor" to="." method="_on_footprint_saved"]
+[connection signal="footprint_picked" from="PartLibrary" to="PartEditor" method="use_footprint"]
+[connection signal="symbol_picked" from="PartLibrary" to="PartEditor" method="use_symbol"]
+[connection signal="symbol_edit_requested" from="PartLibrary" to="PartEditor" method="new_from_symbol"]
+[connection signal="copy_requested" from="PartLibrary" to="PartEditor" method="copy_part"]
+[connection signal="part_changed" from="PartLibrary" to="." method="_on_part_saved" binds= [false]]
+[connection signal="refs_requested" from="PartLibrary" to="." method="_on_refs_requested"]
+[connection signal="new_footprint_requested" from="PartLibrary" to="." method="new_footprint"]
+[connection signal="footprint_edit_requested" from="PartLibrary" to="FootprintEditor" method="edit"]
+[connection signal="footprint_use_requested" from="PartLibrary" to="." method="_on_footprint_wanted"]
+[connection signal="library_requested" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Symbols" to="." method="part_library"]
+[connection signal="library_requested" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Symbols" to="Layout/Body/Right/Center/Sheet/Left/ToolStrip" method="close"]
+[connection signal="edit_requested" from="PartLibrary" to="PartEditor" method="edit_part"]
+[connection signal="new_requested" from="PartLibrary" to="." method="new_part"]
+[connection signal="parts_changed" from="PartLibrary" to="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Symbols" method="reload"]
+[connection signal="place_requested" from="PartLibrary" to="." method="place_parts"]
+[connection signal="parts_chosen" from="QuickAdd" to="." method="place_parts"]
+[connection signal="library_requested" from="QuickAdd" to="." method="part_library"]
+[connection signal="part_saved" from="PartEditor" to="." method="_on_part_saved"]
+[connection signal="part_chosen" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Symbols" to="." method="place_part"]
+[connection signal="part_changed" from="Layout/Body/Right/Center/Sheet/Properties" to="." method="_on_part_changed"]
+[connection signal="selection_changed" from="Layout/Body/Right/Center/Sheet/Left/Editors/Canvas" to="Layout/Body/Right/Center/Sheet/Properties" method="show_items"]
+[connection signal="selection_changed" from="Layout/Body/Right/Center/Sheet/Left/Editors/Schematic" to="Layout/Body/Right/Center/Sheet/Properties" method="show_items"]
+[connection signal="edited" from="Layout/Body/Right/Center/Sheet/Left/Editors/Canvas" to="." method="_on_edited"]
+[connection signal="edited" from="Layout/Body/Right/Center/Sheet/Left/Editors/Schematic" to="." method="_on_edited"]
+[connection signal="cursor_moved" from="Layout/Body/Right/Center/Sheet/Left/Editors/Canvas" to="Layout/StatusBar/Row/Cursor" method="set_text"]
+[connection signal="cursor_moved" from="Layout/Body/Right/Center/Sheet/Left/Editors/Schematic" to="Layout/StatusBar/Row/Cursor" method="set_text"]
+[connection signal="hint_changed" from="Layout/Body/Right/Center/Sheet/Left/Editors/Canvas" to="Layout/StatusBar/Row/Hint" method="set_text"]
+[connection signal="hint_changed" from="Layout/Body/Right/Center/Sheet/Left/Editors/Schematic" to="Layout/StatusBar/Row/Hint" method="set_text"]
+[connection signal="typed" from="Layout/Body/Right/Center/Console" to="." method="_on_console_typed"]
+[connection signal="went_on" from="Layout/Body/Right/CodePanel" to="." method="_pause" binds= [false]]
+[connection signal="built" from="Layout/Body/Right/CodePanel" to="." method="_on_built"]
+[connection signal="python_ready" from="Layout/Body/Right/CodePanel" to="." method="_on_python_ready"]
+[connection signal="code_changed" from="Layout/Body/Right/CodePanel" to="." method="_on_edited"]
+[connection signal="console_output" from="Simulator" to="Layout/Body/Right/Center/Console" method="append"]
+[connection signal="board_changed" from="Simulator" to="." method="_show_board"]
+[connection signal="held" from="Simulator" to="." method="_on_held"]
+[connection signal="item_selected" from="Layout/Toolbar/Row/Boards" to="." method="_on_board_chosen"]
+[connection signal="selection_changed" from="Layout/Body/Right/Center/Sheet/Left/Editors/Canvas" to="." method="_on_selection_changed"]
+[connection signal="selection_changed" from="Layout/Body/Right/Center/Sheet/Left/Editors/Schematic" to="." method="_on_selection_changed"]
+[connection signal="file_selected" from="OpenDialog" to="." method="_show_project"]
+[connection signal="file_selected" from="SaveDialog" to="." method="_save_to"]
+[connection signal="file_selected" from="FirmwareDialog" to="." method="choose_firmware"]
+[connection signal="confirmed" from="DiscardDialog" to="." method="_on_discard_confirmed"]
+[connection signal="edited" from="Layout/Body/Right/Center/Sheet/Left/Editors/Pcb" to="." method="_on_edited"]
+[connection signal="said" from="Layout/Body/Right/Center/Sheet/Left/Editors/View3D" to="." method="say"]
+[connection signal="files_wanted" from="Layout/Body/Right/Center/Sheet/Left/Editors/View3D" to="Layout/Body/Right/Center/Sheet/Left/Editors/Pcb" method="export_files"]
+[connection signal="said" from="Layout/Body/Right/Center/Sheet/Left/Editors/Pcb" to="." method="say"]
+[connection signal="cursor_moved" from="Layout/Body/Right/Center/Sheet/Left/Editors/Pcb/Left/PcbCanvas" to="Layout/StatusBar/Row/Cursor" method="set_text"]
+[connection signal="hint_changed" from="Layout/Body/Right/Center/Sheet/Left/Editors/Pcb/Left/PcbCanvas" to="Layout/StatusBar/Row/Hint" method="set_text"]
+[connection signal="tab_changed" from="Layout/Body/Right/Center/Sheet/Left/Editors/Tabs" to="." method="_on_tab_changed"]
+[connection signal="picked" from="Report" to="." method="_on_report_picked"]
+[connection signal="said" from="Report" to="." method="say"]
+[connection signal="timeout" from="MessageTimer" to="Layout/StatusBar/Row/Message" method="set_text" binds= [""]]
+[connection signal="pressed" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools/BusEntry" to="." method="run_command" binds= ["Place Bus Entry"]]
+[connection signal="pressed" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools/Junction" to="." method="run_command" binds= ["Place Junction"]]
+[connection signal="pressed" from="Layout/Body/Right/Center/Sheet/Left/ToolStrip/Scroll/Tools/NoConnect" to="." method="run_command" binds= ["Place No Connect"]]
+[connection signal="chosen" from="Number" to="." method="_on_numbering_chosen"]
+[connection signal="said" from="FieldTable" to="." method="say"]
+[connection signal="parts_renamed" from="Layout/Body/Right/Center/Sheet/Left/Editors/Canvas" to="." method="_on_parts_renamed"]
+[connection signal="parts_renamed" from="Layout/Body/Right/Center/Sheet/Left/Editors/Schematic" to="." method="_on_parts_renamed"]
+[connection signal="reference_typed" from="Layout/Body/Right/Center/Sheet/Properties" to="." method="_on_reference_typed"]
+[connection signal="file_selected" from="ExportDialog" to="." method="_export"]
+[connection signal="saved" from="FootprintEditor" to="." method="_on_footprint_saved"]
+[connection signal="footprint_requested" from="Layout/Body/Right/Center/Sheet/Left/Editors/Pcb" to="FootprintEditor" method="edit"]
+[connection signal="said" from="GerberViewer" to="." method="say"]
+[connection signal="said" from="Spice" to="." method="say"]
+[connection signal="said" from="SpiceModel" to="." method="say"]
+[connection signal="accepted" from="FrameEditor" to="." method="_on_frame_accepted"]
+[connection signal="frame_wanted" from="Page" to="." method="drawing_sheet_editor"]
+[connection signal="symbol_made" from="PictureConverter" to="." method="_on_symbol_made"]
+[connection signal="footprint_made" from="PictureConverter" to="." method="_on_footprint_saved"]
+[connection signal="art_made" from="PictureConverter" to="." method="_on_art_made"]
+[connection signal="reference_made" from="PictureConverter" to="." method="_on_reference_made"]
+[connection signal="frame_made" from="PictureConverter" to="." method="_on_frame_made"]
+[connection signal="project_chosen" from="StartPage" to="." method="_open_file"]
+[connection signal="pressed" from="StartPage/Columns/Side/Rows/New" to="." method="new_project"]
+[connection signal="pressed" from="StartPage/Columns/Side/Rows/Open" to="." method="open_project"]
+[connection signal="pressed" from="StartPage/Columns/Side/Rows/Guide" to="." method="user_guide"]
+[connection signal="pressed" from="StartPage/Columns/Side/Rows/Feedback" to="." method="feedback"]
+[connection signal="pressed" from="Layout/TitleBar/Row/Feedback" to="." method="feedback"]

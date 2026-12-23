@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://instruments/decoder_row.gd" id="script"]
+[ext_resource type="Texture2D" path="res://icons/delete.svg" id="delete"]
+
+[node name="DecoderRow" type="VBoxContainer"]
+theme_override_constants/separation = 4
+script = ExtResource("script")
+
+[node name="Head" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Kind" type="OptionButton" parent="Head"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Remove" type="Button" parent="Head"]
+layout_mode = 2
+tooltip_text = "Remove this decoder"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("delete")
+
+[node name="Wires" type="GridContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 2
+
+[node name="L1" type="Label" parent="Wires"]
+layout_mode = 2
+text = ""
+
+[node name="W1" type="OptionButton" parent="Wires"]
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+fit_to_longest_item = false
+
+[node name="L2" type="Label" parent="Wires"]
+layout_mode = 2
+text = ""
+
+[node name="W2" type="OptionButton" parent="Wires"]
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+fit_to_longest_item = false
+
+[node name="L3" type="Label" parent="Wires"]
+layout_mode = 2
+text = ""
+
+[node name="W3" type="OptionButton" parent="Wires"]
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+fit_to_longest_item = false
+
+[node name="L4" type="Label" parent="Wires"]
+layout_mode = 2
+text = ""
+
+[node name="W4" type="OptionButton" parent="Wires"]
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+fit_to_longest_item = false
+
+[node name="SettingRow" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Setting" type="LineEdit" parent="SettingRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Speed and form, like 9600 8N1, or auto for the usual speed that fits the shortest pulse"
+
+[node name="Choices" type="MenuButton" parent="SettingRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "▾"
+
+[connection signal="item_selected" from="Head/Kind" to="." method="_on_kind" unbinds=1]
+[connection signal="pressed" from="Head/Remove" to="." method="_on_remove"]
+[connection signal="item_selected" from="Wires/W1" to="." method="_on_wire"]
+[connection signal="item_selected" from="Wires/W2" to="." method="_on_wire"]
+[connection signal="item_selected" from="Wires/W3" to="." method="_on_wire"]
+[connection signal="item_selected" from="Wires/W4" to="." method="_on_wire"]
+[connection signal="text_submitted" from="SettingRow/Setting" to="." method="_on_setting"]

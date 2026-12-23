@@ -1,0 +1,41 @@
+[gd_resource type="CodeHighlighter" format=3]
+
+[resource]
+number_color = Color(0.541, 0.294, 0, 1)
+symbol_color = Color(0.251, 0.251, 0.251, 1)
+function_color = Color(0, 0.353, 0.471, 1)
+member_variable_color = Color(0.102, 0.102, 0.102, 1)
+keyword_colors = {
+"def": Color(0, 0, 0.753, 1),
+"if": Color(0, 0, 0.753, 1),
+"elif": Color(0, 0, 0.753, 1),
+"else": Color(0, 0, 0.753, 1),
+"for": Color(0, 0, 0.753, 1),
+"while": Color(0, 0, 0.753, 1),
+"return": Color(0, 0, 0.753, 1),
+"import": Color(0, 0, 0.753, 1),
+"from": Color(0, 0, 0.753, 1),
+"as": Color(0, 0, 0.753, 1),
+"in": Color(0, 0, 0.753, 1),
+"is": Color(0, 0, 0.753, 1),
+"not": Color(0, 0, 0.753, 1),
+"and": Color(0, 0, 0.753, 1),
+"or": Color(0, 0, 0.753, 1),
+"True": Color(0, 0, 0.753, 1),
+"False": Color(0, 0, 0.753, 1),
+"None": Color(0, 0, 0.753, 1),
+"pass": Color(0, 0, 0.753, 1),
+"break": Color(0, 0, 0.753, 1),
+"continue": Color(0, 0, 0.753, 1),
+"class": Color(0, 0, 0.753, 1),
+"try": Color(0, 0, 0.753, 1),
+"except": Color(0, 0, 0.753, 1),
+"with": Color(0, 0, 0.753, 1),
+"lambda": Color(0, 0, 0.753, 1),
+"global": Color(0, 0, 0.753, 1)
+}
+color_regions = {
+"#": Color(0.247, 0.435, 0.247, 1),
+"\" \"": Color(0.639, 0.0824, 0.0824, 1),
+"' '": Color(0.639, 0.0824, 0.0824, 1)
+}

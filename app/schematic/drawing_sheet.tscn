@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://schematic/drawing_sheet.gd" id="2_drawing_sheet"]
+[ext_resource type="FontFile" path="res://fonts/Symbol.otf" id="1_Symbol"]
+
+[sub_resource type="StyleBoxFlat" id="frame"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.518, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="block"]
+bg_color = Color(0.961, 0.957, 0.937, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.518, 0, 0, 1)
+
+[node name="DrawingSheet" type="Node2D"]
+script = ExtResource("2_drawing_sheet")
+
+[node name="Outer" type="Panel" parent="."]
+offset_left = -600.0
+offset_top = -420.0
+offset_right = 600.0
+offset_bottom = 420.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("frame")
+
+[node name="Inner" type="Panel" parent="."]
+offset_left = -588.0
+offset_top = -408.0
+offset_right = 588.0
+offset_bottom = 408.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("frame")
+
+[node name="TitleBlock" type="Panel" parent="."]
+offset_left = 348.0
+offset_top = 348.0
+offset_right = 588.0
+offset_bottom = 408.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("block")
+
+[node name="Title" type="Label" parent="."]
+offset_left = 360.0
+offset_top = 354.0
+offset_right = 580.0
+offset_bottom = 372.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.518, 0, 0, 1)
+theme_override_fonts/font = ExtResource("1_Symbol")
+theme_override_font_sizes/font_size = 12
+text = "Sheet 1"
+
+[node name="Note" type="Label" parent="."]
+offset_left = 360.0
+offset_top = 376.0
+offset_right = 580.0
+offset_bottom = 394.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.518, 0, 0, 1)
+theme_override_fonts/font = ExtResource("1_Symbol")
+theme_override_font_sizes/font_size = 8
+text = "Edit this frame in schematic/drawing_sheet.tscn"
+
+[node name="Head" type="Label" parent="."]
+offset_right = 304.0
+offset_bottom = 14.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.518, 0, 0, 1)
+theme_override_fonts/font = ExtResource("1_Symbol")
+theme_override_font_sizes/font_size = 8
+clip_text = true
+
+[node name="Line" type="Label" parent="."]
+offset_right = 304.0
+offset_bottom = 14.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.518, 0, 0, 1)
+theme_override_fonts/font = ExtResource("1_Symbol")
+theme_override_font_sizes/font_size = 8
+clip_text = true

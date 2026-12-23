@@ -1,0 +1,1 @@
+A diode and a capacitor make a direct voltage of an alternating one. Run it and look at the ripple.

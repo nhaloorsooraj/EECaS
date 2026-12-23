@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<title>EECaS</title>
+<defs><linearGradient id="w" x1="52" y1="128" x2="232" y2="128" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFC23C"/><stop offset="1" stop-color="#F0701E"/></linearGradient></defs>
+<path d="M60 20H212V48L192 68H84L76 76V180L84 188H192L212 208V236H60L28 204V52Z" fill="none" stroke="#07263D" stroke-width="16" stroke-linejoin="round"/>
+<path d="M60 20H212V48L192 68H84L76 76V180L84 188H192L212 208V236H60L28 204V52Z" fill="#1E7CC2"/>
+<path d="M60 20H212V48L192 68H84L80 72L44 36Z" fill="#4DB2F0"/>
+<path d="M60 236H212V208L192 188H84L80 184L44 220Z" fill="#0F4C82"/>
+<g fill="#07263D" stroke="#07263D" stroke-linecap="round" stroke-linejoin="round"><path d="M52 128H84A22 22 0 0 1 128 128A22 22 0 0 0 172 128H204" fill="none" stroke-width="32"/><circle cx="204" cy="128" r="36" stroke="none"/></g>
+<g fill="none" stroke="url(#w)" stroke-linecap="round" stroke-linejoin="round"><path d="M52 128H84A22 22 0 0 1 128 128A22 22 0 0 0 172 128H184" stroke-width="16"/><circle cx="204" cy="128" r="20" stroke-width="16"/></g>
+</svg>

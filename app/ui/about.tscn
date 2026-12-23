@@ -1,0 +1,276 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://icons/app.svg" id="logo"]
+[ext_resource type="Script" path="res://ui/about.gd" id="script"]
+[ext_resource type="PackedScene" path="res://ui/pixel_heart.tscn" id="heart"]
+[ext_resource type="Texture2D" path="res://icons/made/claude.svg" id="claude"]
+[ext_resource type="Texture2D" path="res://icons/made/kicad.png" id="kicad"]
+[ext_resource type="Texture2D" path="res://icons/made/godot.svg" id="godot"]
+[ext_resource type="Texture2D" path="res://icons/made/ngspice.png" id="ngspice"]
+[ext_resource type="Texture2D" path="res://icons/made/github.svg" id="github"]
+[ext_resource type="Texture2D" path="res://icons/made/lua.png" id="lua"]
+
+[sub_resource type="StyleBoxFlat" id="head"]
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 20.0
+bg_color = Color(0.027, 0.149, 0.239, 1)
+
+[sub_resource type="StyleBoxFlat" id="card"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8, 0.8, 0.8, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="About" type="AcceptDialog"]
+title = "About EECaS"
+initial_position = 2
+size = Vector2i(720, 500)
+visible = false
+theme = ExtResource("theme")
+ok_button_text = "Close"
+script = ExtResource("script")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 712.0
+offset_bottom = 451.0
+theme_override_constants/separation = 14
+
+[node name="Head" type="PanelContainer" parent="Rows"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("head")
+
+[node name="Row" type="HBoxContainer" parent="Rows/Head"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="Logo" type="TextureRect" parent="Rows/Head/Row"]
+custom_minimum_size = Vector2(112, 112)
+layout_mode = 2
+texture = ExtResource("logo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Names" type="VBoxContainer" parent="Rows/Head/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="Name" type="Label" parent="Rows/Head/Row/Names"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "EECaS"
+
+[node name="Long" type="Label" parent="Rows/Head/Row/Names"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.91, 0.96, 1)
+theme_override_font_sizes/font_size = 15
+text = "Extensible Electrical CAD and Simulator"
+
+[node name="Version" type="Label" parent="Rows/Head/Row/Names"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_colors/font_color = Color(0.62, 0.74, 0.84, 1)
+
+[node name="Author" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="With" type="Label" parent="Rows/Author"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "With"
+
+[node name="Heart" parent="Rows/Author" instance=ExtResource("heart")]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Who" type="Label" parent="Rows/Author"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 18
+text = "Sooraj Nhaloor"
+
+[node name="GitHub" type="TextureButton" parent="Rows/Author"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "https://github.com/nhaloorsooraj"
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("github")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Made" type="Label" parent="Rows"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Made with"
+
+[node name="Cards" type="GridContainer" parent="Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 3
+
+[node name="Claude" type="PanelContainer" parent="Rows/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("card")
+
+[node name="Row" type="HBoxContainer" parent="Rows/Cards/Claude"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Logo" type="TextureRect" parent="Rows/Cards/Claude/Row"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+texture = ExtResource("claude")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Rows/Cards/Claude/Row"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 16
+text = "Claude"
+
+[node name="KiCad" type="PanelContainer" parent="Rows/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("card")
+
+[node name="Row" type="HBoxContainer" parent="Rows/Cards/KiCad"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Logo" type="TextureRect" parent="Rows/Cards/KiCad/Row"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+texture = ExtResource("kicad")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Rows/Cards/KiCad/Row"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 16
+text = "KiCad"
+
+[node name="Godot" type="PanelContainer" parent="Rows/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("card")
+
+[node name="Row" type="HBoxContainer" parent="Rows/Cards/Godot"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Logo" type="TextureRect" parent="Rows/Cards/Godot/Row"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+texture = ExtResource("godot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Rows/Cards/Godot/Row"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 16
+text = "Godot"
+
+[node name="ngspice" type="PanelContainer" parent="Rows/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("card")
+
+[node name="Row" type="HBoxContainer" parent="Rows/Cards/ngspice"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Logo" type="TextureRect" parent="Rows/Cards/ngspice/Row"]
+custom_minimum_size = Vector2(100, 44)
+layout_mode = 2
+texture = ExtResource("ngspice")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="simavr" type="PanelContainer" parent="Rows/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("card")
+
+[node name="Row" type="HBoxContainer" parent="Rows/Cards/simavr"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Name" type="Label" parent="Rows/Cards/simavr/Row"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 16
+text = "simavr"
+
+[node name="Lua" type="PanelContainer" parent="Rows/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("card")
+
+[node name="Row" type="HBoxContainer" parent="Rows/Cards/Lua"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Logo" type="TextureRect" parent="Rows/Cards/Lua/Row"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+texture = ExtResource("lua")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Rows/Cards/Lua/Row"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 16
+text = "Lua"
+
+[node name="More" type="Label" parent="Rows"]
+custom_minimum_size = Vector2(690, 0)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Also: the Arduino core for AVR, avr-libc, and the letters Inter and JetBrains Mono. The logos belong to their owners."
+autowrap_mode = 3
+
+[node name="License" type="Label" parent="Rows"]
+custom_minimum_size = Vector2(690, 0)
+layout_mode = 2
+text = "Free software under the GNU General Public License, version 3. You may use, study, change and share it. It comes without any warranty."
+autowrap_mode = 3

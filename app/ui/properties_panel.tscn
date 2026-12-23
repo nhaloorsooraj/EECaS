@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="1_workbench"]
+[ext_resource type="Script" path="res://ui/properties_panel.gd" id="2_properties_panel"]
+
+[node name="PropertiesPanel" type="PanelContainer"]
+custom_minimum_size = Vector2(250, 160)
+theme = ExtResource("1_workbench")
+script = ExtResource("2_properties_panel")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = "TitleLabel"
+text = "Nothing selected"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Description" type="Label" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = "MutedLabel"
+custom_minimum_size = Vector2(220, 0)
+autowrap_mode = 3
+text = "Click a part or a wire on the sheet."
+
+[node name="Fields" type="GridContainer" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 10
+
+[node name="Pins" type="Tree" parent="Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+columns = 2
+hide_root = true
+focus_mode = 0
+
+[node name="Refresh" type="Timer" parent="."]
+wait_time = 0.15
+autostart = true
+
+[connection signal="timeout" from="Refresh" to="." method="_update_pins"]

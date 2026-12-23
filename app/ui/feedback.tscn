@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://ui/feedback.gd" id="script"]
+
+[node name="Feedback" type="AcceptDialog"]
+title = "Feedback"
+initial_position = 2
+size = Vector2i(560, 420)
+visible = false
+theme = ExtResource("theme")
+ok_button_text = "Close"
+script = ExtResource("script")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 8
+
+[node name="About" type="Label" parent="Rows"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+text = "Found a bug, or is something missing? Every report helps to make EECaS better."
+autowrap_mode = 3
+
+[node name="Line" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+
+[node name="Kind" type="OptionButton" parent="Rows/Line"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Title" type="LineEdit" parent="Rows/Line"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "In a few words"
+
+[node name="Text" type="TextEdit" parent="Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_vertical = 3
+placeholder_text = "What did you do, what did you expect, and what happened?"
+wrap_mode = 1
+
+[node name="Facts" type="Label" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = "MutedLabel"
+
+[node name="Note" type="Label" parent="Rows"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+theme_type_variation = "MutedLabel"
+text = "The report opens in your browser, and you send it there. Nothing is sent before. Reports on GitHub are public and need an account."
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+
+[node name="Send" type="Button" parent="Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Open the report"
+
+[node name="Trouble" type="Label" parent="Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3

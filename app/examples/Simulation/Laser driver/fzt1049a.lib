@@ -1,0 +1,2 @@
+* An NPN transistor for 5 A in the manner of the FZT1049A, written for EECaS. It is not the model of the maker.
+.model FZT1049A NPN IS=1p BF=450 VAF=80 RB=0.1 RE=15m RC=10m CJC=100p CJE=500p TF=0.8n TR=10n

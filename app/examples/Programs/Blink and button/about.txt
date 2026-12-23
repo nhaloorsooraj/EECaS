@@ -1,0 +1,1 @@
+A Raspberry Pi Pico blinks a lamp and reads a button and a switch. Click them while it runs. The program in C is on the right.

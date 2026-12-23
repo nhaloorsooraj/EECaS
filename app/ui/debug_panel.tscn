@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/debug_panel.gd" id="1_debug_panel"]
+[ext_resource type="Texture2D" path="res://icons/play.svg" id="2_play"]
+[ext_resource type="Texture2D" path="res://icons/pause.svg" id="3_pause"]
+[ext_resource type="Texture2D" path="res://icons/step_over.svg" id="4_over"]
+[ext_resource type="Texture2D" path="res://icons/step_into.svg" id="5_into"]
+[ext_resource type="Texture2D" path="res://icons/step_out.svg" id="6_out"]
+[ext_resource type="Texture2D" path="res://icons/no_connect.svg" id="7_close"]
+
+[node name="DebugPanel" type="VBoxContainer"]
+custom_minimum_size = Vector2(0, 240)
+theme_override_constants/separation = 4
+script = ExtResource("1_debug_panel")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Go" type="Button" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Go on to the next breakpoint (F4)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("2_play")
+
+[node name="Hold" type="Button" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Stop at the next line of your code"
+theme_type_variation = "ToolButton"
+icon = ExtResource("3_pause")
+
+[node name="Over" type="Button" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Next line, without going into functions (F12)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("4_over")
+
+[node name="Into" type="Button" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Next line, also in a function that is called (F11)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("5_into")
+
+[node name="Out" type="Button" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "To the end of this function (Shift+F11)"
+theme_type_variation = "ToolButton"
+icon = ExtResource("6_out")
+
+[node name="Where" type="Label" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="Close" type="Button" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "End debugging. The program goes on"
+theme_type_variation = "ToolButton"
+icon = ExtResource("7_close")
+
+[node name="Tree" type="Tree" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 0
+columns = 3
+hide_root = true
+
+[connection signal="pressed" from="Row/Go" to="." method="_on_step" binds= [0]]
+[connection signal="pressed" from="Row/Hold" to="." method="_on_step" binds= [1]]
+[connection signal="pressed" from="Row/Over" to="." method="_on_step" binds= [2]]
+[connection signal="pressed" from="Row/Into" to="." method="_on_step" binds= [1]]
+[connection signal="pressed" from="Row/Out" to="." method="_on_step" binds= [3]]
+[connection signal="pressed" from="Row/Close" to="." method="_on_closed"]
+[connection signal="item_collapsed" from="Tree" to="." method="_on_collapsed"]
+[connection signal="item_selected" from="Tree" to="." method="_on_selected"]

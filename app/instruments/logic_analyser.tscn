@@ -1,0 +1,187 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://instruments/logic_analyser.gd" id="script"]
+[ext_resource type="Script" path="res://instruments/logic_view.gd" id="view"]
+[ext_resource type="Texture2D" path="res://icons/add.svg" id="add"]
+
+[node name="LogicAnalyser" type="Window"]
+title = "Logic Analyser"
+initial_position = 1
+size = Vector2i(1000, 620)
+min_size = Vector2i(720, 440)
+visible = false
+transient = false
+always_on_top = true
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Back" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"StripPanel"
+
+[node name="Body" type="HBoxContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+theme_override_constants/separation = 10
+
+[node name="Left" type="VBoxContainer" parent="Body"]
+layout_mode = 2
+custom_minimum_size = Vector2(210, 0)
+theme_override_constants/separation = 8
+
+[node name="Wires" type="ItemList" parent="Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 110)
+size_flags_vertical = 3
+tooltip_text = "Click wires or pins on the schematic to add them. A double click here removes one"
+
+[node name="Clear" type="Button" parent="Body/Left"]
+layout_mode = 2
+text = "Remove all"
+
+[node name="Fields" type="GridContainer" parent="Body/Left"]
+layout_mode = 2
+columns = 2
+
+[node name="LLength" type="Label" parent="Body/Left/Fields"]
+layout_mode = 2
+text = "Record"
+
+[node name="Length" type="LineEdit" parent="Body/Left/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "20 ms"
+
+[node name="LTrigger" type="Label" parent="Body/Left/Fields"]
+layout_mode = 2
+text = "Trigger"
+
+[node name="Trigger" type="OptionButton" parent="Body/Left/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+fit_to_longest_item = false
+
+[node name="LEdge" type="Label" parent="Body/Left/Fields"]
+layout_mode = 2
+text = "Edge"
+
+[node name="Edge" type="OptionButton" parent="Body/Left/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+item_count = 3
+popup/item_0/text = "Falling"
+popup/item_0/id = 0
+popup/item_1/text = "Rising"
+popup/item_1/id = 1
+popup/item_2/text = "Both"
+popup/item_2/id = 2
+selected = 0
+
+[node name="LLevel" type="Label" parent="Body/Left/Fields"]
+layout_mode = 2
+text = "High from"
+
+[node name="Level" type="LineEdit" parent="Body/Left/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "1.5 V"
+
+[node name="Run" type="Button" parent="Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Record"
+
+[node name="State" type="Label" parent="Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+clip_text = true
+
+[node name="AddDecoder" type="Button" parent="Body/Left"]
+layout_mode = 2
+text = "Add decoder"
+icon = ExtResource("add")
+
+[node name="Scroll" type="ScrollContainer" parent="Body/Left"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 140)
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Decoders" type="VBoxContainer" parent="Body/Left/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Right" type="VSplitContainer" parent="Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Top" type="VBoxContainer" parent="Body/Right"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="View" type="Control" parent="Body/Right/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+clip_contents = true
+script = ExtResource("view")
+
+[node name="Rulers" type="Label" parent="Body/Right/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Click: ruler A   Shift+click: ruler B   Wheel: zoom   Right button: move   Double click: all"
+clip_text = true
+
+[node name="Bottom" type="VBoxContainer" parent="Body/Right"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 170)
+
+[node name="Bar" type="HBoxContainer" parent="Body/Right/Bottom"]
+layout_mode = 2
+
+[node name="Search" type="LineEdit" parent="Body/Right/Bottom/Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Search"
+
+[node name="Copy" type="Button" parent="Body/Right/Bottom/Bar"]
+layout_mode = 2
+tooltip_text = "Puts the list on the clipboard, for a spreadsheet"
+text = "Copy"
+
+[node name="List" type="Tree" parent="Body/Right/Bottom"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+columns = 3
+column_titles_visible = true
+hide_root = true
+
+[connection signal="close_requested" from="." to="." method="hide"]
+[connection signal="window_input" from="." to="." method="_on_window_input"]
+[connection signal="item_activated" from="Body/Left/Wires" to="." method="_on_wire_removed"]
+[connection signal="pressed" from="Body/Left/Clear" to="." method="_on_clear"]
+[connection signal="pressed" from="Body/Left/Run" to="." method="_on_run"]
+[connection signal="pressed" from="Body/Left/AddDecoder" to="." method="add_decoder"]
+[connection signal="ruled" from="Body/Right/Top/View" to="." method="_on_ruled"]
+[connection signal="text_changed" from="Body/Right/Bottom/Bar/Search" to="." method="_fill_list" unbinds=1]
+[connection signal="pressed" from="Body/Right/Bottom/Bar/Copy" to="." method="_on_copy"]
+[connection signal="item_selected" from="Body/Right/Bottom/List" to="." method="_on_item"]

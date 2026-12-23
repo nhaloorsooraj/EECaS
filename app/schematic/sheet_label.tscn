@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://schematic/part_base.tscn" id="base"]
+[ext_resource type="Script" path="res://schematic/sheet_label.gd" id="script"]
+[ext_resource type="Script" path="res://schematic/pin.gd" id="pin"]
+
+[node name="SheetLabel" instance=ExtResource("base")]
+script = ExtResource("script")
+part_name = "Label"
+category = "Power"
+description = "Gives a wire a name. A local name counts on this sheet, a global one everywhere."
+prefix = "LBL"
+
+[node name="1" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+label = ""
+number = ""
+side = 0
+length = 0.0

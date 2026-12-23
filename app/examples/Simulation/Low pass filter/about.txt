@@ -1,0 +1,1 @@
+A Sallen-Key filter with an operational amplifier. Run it to see from which frequency on it holds signals back.

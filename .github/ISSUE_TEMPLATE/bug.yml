@@ -1,0 +1,26 @@
+name: Bug
+description: Something does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      description: Each step, from an empty project or an example
+    validations: { required: true }
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Help > About EECaS > Copy version
+    validations: { required: true }
+  - type: textarea
+    id: files
+    attributes:
+      label: Pictures or project files
+      description: Issues are public. Do not add anything secret.

@@ -1,0 +1,46 @@
+[gd_resource type="CodeHighlighter" format=3]
+
+[resource]
+number_color = Color(0.541, 0.294, 0, 1)
+symbol_color = Color(0.251, 0.251, 0.251, 1)
+function_color = Color(0, 0.353, 0.471, 1)
+member_variable_color = Color(0.102, 0.102, 0.102, 1)
+keyword_colors = {
+"void": Color(0, 0, 0.753, 1),
+"int": Color(0, 0, 0.753, 1),
+"char": Color(0, 0, 0.753, 1),
+"bool": Color(0, 0, 0.753, 1),
+"if": Color(0, 0, 0.753, 1),
+"else": Color(0, 0, 0.753, 1),
+"for": Color(0, 0, 0.753, 1),
+"while": Color(0, 0, 0.753, 1),
+"do": Color(0, 0, 0.753, 1),
+"switch": Color(0, 0, 0.753, 1),
+"case": Color(0, 0, 0.753, 1),
+"break": Color(0, 0, 0.753, 1),
+"continue": Color(0, 0, 0.753, 1),
+"return": Color(0, 0, 0.753, 1),
+"static": Color(0, 0, 0.753, 1),
+"const": Color(0, 0, 0.753, 1),
+"unsigned": Color(0, 0, 0.753, 1),
+"true": Color(0, 0, 0.753, 1),
+"false": Color(0, 0, 0.753, 1),
+"struct": Color(0, 0, 0.753, 1),
+"enum": Color(0, 0, 0.753, 1),
+"typedef": Color(0, 0, 0.753, 1),
+"sizeof": Color(0, 0, 0.753, 1),
+"volatile": Color(0, 0, 0.753, 1),
+"float": Color(0, 0, 0.753, 1),
+"double": Color(0, 0, 0.753, 1),
+"uint8_t": Color(0, 0, 0.753, 1),
+"uint16_t": Color(0, 0, 0.753, 1),
+"uint32_t": Color(0, 0, 0.753, 1),
+"int32_t": Color(0, 0, 0.753, 1),
+"size_t": Color(0, 0, 0.753, 1)
+}
+color_regions = {
+"//": Color(0.247, 0.435, 0.247, 1),
+"\" \"": Color(0.639, 0.0824, 0.0824, 1),
+"/* */": Color(0.247, 0.435, 0.247, 1),
+"#": Color(0.478, 0.184, 0.561, 1)
+}

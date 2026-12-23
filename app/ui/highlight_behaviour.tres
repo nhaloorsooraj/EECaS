@@ -1,0 +1,52 @@
+[gd_resource type="CodeHighlighter" format=3]
+
+[resource]
+number_color = Color(0.541, 0.294, 0, 1)
+symbol_color = Color(0.251, 0.251, 0.251, 1)
+function_color = Color(0, 0.353, 0.471, 1)
+member_variable_color = Color(0.102, 0.102, 0.102, 1)
+keyword_colors = {
+"and": Color(0, 0, 0.753, 1),
+"break": Color(0, 0, 0.753, 1),
+"do": Color(0, 0, 0.753, 1),
+"else": Color(0, 0, 0.753, 1),
+"elseif": Color(0, 0, 0.753, 1),
+"end": Color(0, 0, 0.753, 1),
+"false": Color(0, 0, 0.753, 1),
+"for": Color(0, 0, 0.753, 1),
+"function": Color(0, 0, 0.753, 1),
+"goto": Color(0, 0, 0.753, 1),
+"if": Color(0, 0, 0.753, 1),
+"in": Color(0, 0, 0.753, 1),
+"local": Color(0, 0, 0.753, 1),
+"nil": Color(0, 0, 0.753, 1),
+"not": Color(0, 0, 0.753, 1),
+"or": Color(0, 0, 0.753, 1),
+"repeat": Color(0, 0, 0.753, 1),
+"return": Color(0, 0, 0.753, 1),
+"then": Color(0, 0, 0.753, 1),
+"true": Color(0, 0, 0.753, 1),
+"until": Color(0, 0, 0.753, 1),
+"while": Color(0, 0, 0.753, 1),
+"rises": Color(0.639, 0.0824, 0.0824, 1),
+"falls": Color(0.639, 0.0824, 0.0824, 1),
+"changes": Color(0.639, 0.0824, 0.0824, 1),
+"always": Color(0.639, 0.0824, 0.0824, 1),
+"every": Color(0.639, 0.0824, 0.0824, 1),
+"after": Color(0.639, 0.0824, 0.0824, 1),
+"input": Color(0.639, 0.0824, 0.0824, 1),
+"screen": Color(0.639, 0.0824, 0.0824, 1),
+"i2c": Color(0.639, 0.0824, 0.0824, 1),
+"spi": Color(0.639, 0.0824, 0.0824, 1),
+"uart": Color(0.639, 0.0824, 0.0824, 1),
+"us": Color(0.639, 0.0824, 0.0824, 1),
+"ms": Color(0.639, 0.0824, 0.0824, 1),
+"s": Color(0.639, 0.0824, 0.0824, 1),
+"byte": Color(0, 0.353, 0.471, 1),
+"index": Color(0, 0.353, 0.471, 1)
+}
+color_regions = {
+"--": Color(0.247, 0.435, 0.247, 1),
+"\" \"": Color(0.639, 0.0824, 0.0824, 1),
+"' '": Color(0.639, 0.0824, 0.0824, 1)
+}

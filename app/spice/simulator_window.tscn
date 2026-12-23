@@ -1,0 +1,235 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://spice/simulator_window.gd" id="script"]
+[ext_resource type="Script" path="res://spice/measure_table.gd" id="table"]
+
+[node name="Simulator" type="Window"]
+title = "Simulation"
+initial_position = 1
+size = Vector2i(1180, 760)
+min_size = Vector2i(800, 560)
+visible = false
+transient = false
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Back" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"StripPanel"
+
+[node name="Body" type="HSplitContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+
+[node name="Left" type="VBoxContainer" parent="Body"]
+layout_mode = 2
+custom_minimum_size = Vector2(280, 0)
+theme_override_constants/separation = 8
+
+[node name="Kind" type="OptionButton" parent="Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Fields" type="GridContainer" parent="Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 10
+
+[node name="Step" type="Label" parent="Body/Left"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Once for each value of a part"
+
+[node name="StepRow" type="HBoxContainer" parent="Body/Left"]
+layout_mode = 2
+
+[node name="StepPart" type="LineEdit" parent="Body/Left/StepRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(64, 0)
+placeholder_text = "R1"
+
+[node name="StepValues" type="LineEdit" parent="Body/Left/StepRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "1k 2k 5k"
+
+[node name="TuneRow" type="HBoxContainer" parent="Body/Left"]
+layout_mode = 2
+
+[node name="TuneLabel" type="Label" parent="Body/Left/TuneRow"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Tune"
+
+[node name="Tune" type="HSlider" parent="Body/Left/TuneRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+tooltip_text = "Changes the value of the part above, from a tenth to ten times, and calculates again"
+min_value = -1.0
+max_value = 1.0
+step = 0.01
+
+[node name="TuneValue" type="Label" parent="Body/Left/TuneRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(64, 0)
+horizontal_alignment = 2
+
+[node name="RunRow" type="HBoxContainer" parent="Body/Left"]
+layout_mode = 2
+
+[node name="Run" type="Button" parent="Body/Left/RunRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(90, 0)
+text = "Run"
+
+[node name="Progress" type="Label" parent="Body/Left/RunRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+
+[node name="Title" type="Label" parent="Body/Left"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Signals"
+
+[node name="Filter" type="LineEdit" parent="Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Search"
+clear_button_enabled = true
+
+[node name="Signals" type="Tree" parent="Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+hide_root = true
+
+[node name="Formula" type="LineEdit" parent="Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Add a formula: V(/a)-V(/b)"
+
+[node name="Probe" type="CheckBox" parent="Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Click wires and parts to add them"
+
+[node name="Right" type="VSplitContainer" parent="Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Upper" type="VBoxContainer" parent="Body/Right"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Tools" type="HBoxContainer" parent="Body/Right/Upper"]
+layout_mode = 2
+
+[node name="Rulers" type="CheckBox" parent="Body/Right/Upper/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Rulers"
+
+[node name="Phase" type="CheckBox" parent="Body/Right/Upper/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+button_pressed = true
+text = "Phase"
+
+[node name="Spectrum" type="CheckBox" parent="Body/Right/Upper/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+text = "Spectrum"
+
+[node name="Space" type="Control" parent="Body/Right/Upper/Tools"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Add" type="Button" parent="Body/Right/Upper/Tools"]
+layout_mode = 2
+tooltip_text = "Another plot next to this one, with a command and signals of its own. Click a plot to work with it"
+text = "Add plot"
+
+[node name="Fit" type="Button" parent="Body/Right/Upper/Tools"]
+layout_mode = 2
+text = "Show all"
+
+[node name="Export" type="Button" parent="Body/Right/Upper/Tools"]
+layout_mode = 2
+tooltip_text = "The curves as a table or a picture, or the netlist"
+text = "Export"
+
+[node name="Save" type="Button" parent="Body/Right/Upper/Tools"]
+layout_mode = 2
+tooltip_text = "Keeps the command and the signals next to the project, for KiCad too"
+text = "Save settings"
+
+[node name="Plots" type="GridContainer" parent="Body/Right/Upper"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(200, 200)
+size_flags_vertical = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 6
+
+[node name="Lower" type="HSplitContainer" parent="Body/Right"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 150)
+
+[node name="Values" type="Tree" parent="Body/Right/Lower"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.6
+column_titles_visible = true
+hide_root = true
+script = ExtResource("table")
+
+[node name="Log" type="RichTextLabel" parent="Body/Right/Lower"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+selection_enabled = true
+scroll_following = true
+
+[node name="ExportDialog" type="FileDialog" parent="."]
+title = "Export"
+file_mode = 4
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.csv;Table", "*.png;Picture", "*.cir;SPICE netlist")
+
+[connection signal="close_requested" from="." to="." method="hide"]
+[connection signal="window_input" from="." to="." method="_on_window_input"]
+[connection signal="item_selected" from="Body/Left/Kind" to="." method="_show_fields"]
+[connection signal="pressed" from="Body/Left/RunRow/Run" to="." method="run"]
+[connection signal="text_changed" from="Body/Left/Filter" to="." method="_refresh_plots" unbinds=1]
+[connection signal="item_edited" from="Body/Left/Signals" to="." method="_on_signal_edited"]
+[connection signal="text_submitted" from="Body/Left/Formula" to="." method="_on_formula"]
+[connection signal="toggled" from="Body/Right/Upper/Tools/Rulers" to="." method="toggle_rulers" unbinds=1]
+[connection signal="toggled" from="Body/Right/Upper/Tools/Phase" to="." method="_on_look" unbinds=1]
+[connection signal="toggled" from="Body/Right/Upper/Tools/Spectrum" to="." method="_on_look" unbinds=1]
+[connection signal="pressed" from="Body/Right/Upper/Tools/Fit" to="." method="zoom_to_fit"]
+[connection signal="pressed" from="Body/Right/Upper/Tools/Add" to="." method="add_plot"]
+[connection signal="pressed" from="Body/Right/Upper/Tools/Export" to="ExportDialog" method="popup_centered"]
+[connection signal="pressed" from="Body/Right/Upper/Tools/Save" to="." method="_on_save"]
+[connection signal="file_selected" from="ExportDialog" to="." method="_on_export"]
+[connection signal="value_changed" from="Body/Left/TuneRow/Tune" to="." method="_on_tune"]
+[connection signal="text_changed" from="Body/Left/StepRow/StepPart" to="." method="_on_tuned_part"]

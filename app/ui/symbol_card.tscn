@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="1_workbench"]
+[ext_resource type="Script" path="res://ui/symbol_card.gd" id="2_symbol_card"]
+
+[node name="SymbolCard" type="Button"]
+theme = ExtResource("1_workbench")
+custom_minimum_size = Vector2(0, 58)
+size_flags_horizontal = 3
+theme_type_variation = "CardButton"
+focus_mode = 0
+script = ExtResource("2_symbol_card")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_right = -8.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Preview" type="Control" parent="Row"]
+unique_name_in_owner = true
+clip_contents = true
+custom_minimum_size = Vector2(54, 48)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Text" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Category" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = "SectionLabel"
+theme_override_font_sizes/font_size = 9
+text = "CATEGORY"
+
+[node name="Title" type="Label" parent="Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+clip_text = true
+text_overrun_behavior = 3
+text = "Symbol"

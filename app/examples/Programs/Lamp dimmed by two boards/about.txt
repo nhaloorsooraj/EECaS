@@ -1,0 +1,1 @@
+A Pico reads a knob and sends its place to an Arduino Uno, which dims the lamp. Turn the knob while it runs: two boards with two programs, joined by one wire.

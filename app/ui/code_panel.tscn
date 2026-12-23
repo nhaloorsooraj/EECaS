@@ -1,0 +1,133 @@
+[gd_scene format=3]
+
+[ext_resource type="SyntaxHighlighter" path="res://ui/highlight_python.tres" id="1_highlight_python"]
+[ext_resource type="SyntaxHighlighter" path="res://ui/highlight_c.tres" id="2_highlight_c"]
+[ext_resource type="SyntaxHighlighter" path="res://ui/highlight_arduino.tres" id="3_highlight_arduino"]
+[ext_resource type="SyntaxHighlighter" path="res://ui/highlight_asm.tres" id="4_highlight_asm"]
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="5_workbench"]
+[ext_resource type="Script" path="res://ui/code_panel.gd" id="6_code_panel"]
+[ext_resource type="Texture2D" path="res://icons/build.svg" id="7_build"]
+[ext_resource type="Texture2D" path="res://icons/live.svg" id="8_live"]
+[ext_resource type="Texture2D" path="res://icons/library.svg" id="9_library"]
+[ext_resource type="PackedScene" path="res://ui/library_dialog.tscn" id="10_library_dialog"]
+[ext_resource type="Texture2D" path="res://icons/debug.svg" id="11_debug"]
+[ext_resource type="PackedScene" path="res://ui/debug_panel.tscn" id="12_debug_panel"]
+
+[node name="CodePanel" type="PanelContainer"]
+custom_minimum_size = Vector2(360, 0)
+theme = ExtResource("5_workbench")
+script = ExtResource("6_code_panel")
+highlighters = Array[CodeHighlighter]([ExtResource("1_highlight_python"), ExtResource("2_highlight_c"), ExtResource("3_highlight_arduino"), ExtResource("4_highlight_asm")])
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Tabs" type="TabBar" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+current_tab = 1
+tab_count = 4
+tab_0/title = "MicroPython"
+tab_1/title = "C"
+tab_2/title = "Arduino"
+tab_3/title = "Assembly"
+
+[node name="Actions" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Build" type="Button" parent="Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Compile and start on the Pico (F7)"
+theme_type_variation = "AccentButton"
+text = "Build & Run"
+icon = ExtResource("7_build")
+
+[node name="Debug" type="Button" parent="Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Compile without optimizing, run, and stop at breakpoints (Ctrl+F7). Click left of a line number to set one"
+theme_type_variation = "ToolButton"
+text = "Debug"
+icon = ExtResource("11_debug")
+
+[node name="Live" type="Button" parent="Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Build and run again whenever you stop typing"
+toggle_mode = true
+theme_type_variation = "ToolButton"
+text = "Live"
+icon = ExtResource("8_live")
+
+[node name="Libraries" type="Button" parent="Column/Actions"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = "ToolButton"
+text = "Libraries"
+icon = ExtResource("9_library")
+
+[node name="Status" type="Label" parent="Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+clip_text = true
+
+[node name="Split" type="VSplitContainer" parent="Column"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Code" type="CodeEdit" parent="Column/Split"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+gutters_draw_breakpoints_gutter = true
+gutters_draw_executing_lines = true
+gutters_draw_line_numbers = true
+indent_automatic = true
+indent_use_spaces = true
+auto_brace_completion_enabled = true
+highlight_current_line = true
+
+[node name="Debugger" parent="Column/Split" instance=ExtResource("12_debug_panel")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Log" type="TextEdit" parent="Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(0, 120)
+editable = false
+wrap_mode = 1
+
+[node name="LiveDelay" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 0.7
+one_shot = true
+
+[node name="LibraryDialog" parent="." instance=ExtResource("10_library_dialog")]
+visible = false
+
+[connection signal="tab_changed" from="Column/Tabs" to="." method="_on_tab_changed"]
+[connection signal="pressed" from="Column/Actions/Build" to="." method="build_and_run"]
+[connection signal="pressed" from="Column/Actions/Debug" to="." method="build_and_debug"]
+[connection signal="text_changed" from="Column/Split/Code" to="." method="_on_text_changed"]
+[connection signal="breakpoint_toggled" from="Column/Split/Code" to="." method="_on_breakpoint_toggled"]
+[connection signal="line_shown" from="Column/Split/Debugger" to="." method="_on_line_shown"]
+[connection signal="step_wanted" from="Column/Split/Debugger" to="." method="step"]
+[connection signal="closed" from="Column/Split/Debugger" to="." method="end_debugging"]
+[connection signal="timeout" from="LiveDelay" to="." method="build_and_run"]
+[connection signal="include_chosen" from="LibraryDialog" to="." method="_on_include_chosen"]
+[connection signal="pressed" from="Column/Actions/Live" to="." method="build_and_run"]
+[connection signal="pressed" from="Column/Actions/Libraries" to="LibraryDialog" method="open"]

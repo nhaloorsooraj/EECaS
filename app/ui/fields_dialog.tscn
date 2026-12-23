@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://ui/fields_dialog.gd" id="script"]
+[ext_resource type="PackedScene" path="res://ui/ask_dialog.tscn" id="ask"]
+
+[node name="FieldsDialog" type="AcceptDialog"]
+title = "Fields of all parts"
+initial_position = 1
+size = Vector2i(860, 480)
+visible = false
+ok_button_text = "Close"
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Column" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 8
+
+[node name="List" type="Tree" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+column_titles_visible = true
+hide_root = true
+select_mode = 1
+
+[node name="Actions" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+
+[node name="Group" type="CheckBox" parent="Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Equal parts on one line"
+
+[node name="AddField" type="Button" parent="Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "For symbols that came from a KiCad schematic"
+text = "Add a field"
+
+[node name="Save" type="Button" parent="Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Save as CSV"
+
+[node name="Ask" parent="." instance=ExtResource("ask")]
+unique_name_in_owner = true
+
+[node name="CsvDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Save the table"
+file_mode = 4
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.csv;Table for a spreadsheet")
+
+[connection signal="item_edited" from="Column/List" to="." method="_on_edited"]
+[connection signal="toggled" from="Column/Actions/Group" to="." method="refresh"]
+[connection signal="pressed" from="Column/Actions/AddField" to="." method="_on_add_field"]
+[connection signal="pressed" from="Column/Actions/Save" to="." method="_on_save_pressed"]
+[connection signal="file_selected" from="CsvDialog" to="." method="_on_csv_path"]

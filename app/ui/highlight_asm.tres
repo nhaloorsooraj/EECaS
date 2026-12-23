@@ -1,0 +1,47 @@
+[gd_resource type="CodeHighlighter" format=3]
+
+[resource]
+number_color = Color(0.541, 0.294, 0, 1)
+symbol_color = Color(0.251, 0.251, 0.251, 1)
+function_color = Color(0, 0.353, 0.471, 1)
+member_variable_color = Color(0.102, 0.102, 0.102, 1)
+keyword_colors = {
+"mov": Color(0, 0, 0.753, 1),
+"movs": Color(0, 0, 0.753, 1),
+"ldr": Color(0, 0, 0.753, 1),
+"ldrb": Color(0, 0, 0.753, 1),
+"ldrh": Color(0, 0, 0.753, 1),
+"str": Color(0, 0, 0.753, 1),
+"strb": Color(0, 0, 0.753, 1),
+"strh": Color(0, 0, 0.753, 1),
+"add": Color(0, 0, 0.753, 1),
+"adds": Color(0, 0, 0.753, 1),
+"sub": Color(0, 0, 0.753, 1),
+"subs": Color(0, 0, 0.753, 1),
+"cmp": Color(0, 0, 0.753, 1),
+"and": Color(0, 0, 0.753, 1),
+"orr": Color(0, 0, 0.753, 1),
+"eor": Color(0, 0, 0.753, 1),
+"lsl": Color(0, 0, 0.753, 1),
+"lsr": Color(0, 0, 0.753, 1),
+"b": Color(0, 0, 0.753, 1),
+"bl": Color(0, 0, 0.753, 1),
+"bx": Color(0, 0, 0.753, 1),
+"blx": Color(0, 0, 0.753, 1),
+"beq": Color(0, 0, 0.753, 1),
+"bne": Color(0, 0, 0.753, 1),
+"blt": Color(0, 0, 0.753, 1),
+"bgt": Color(0, 0, 0.753, 1),
+"push": Color(0, 0, 0.753, 1),
+"pop": Color(0, 0, 0.753, 1),
+"nop": Color(0, 0, 0.753, 1),
+"wfi": Color(0, 0, 0.753, 1),
+"svc": Color(0, 0, 0.753, 1),
+"cpsid": Color(0, 0, 0.753, 1),
+"cpsie": Color(0, 0, 0.753, 1)
+}
+color_regions = {
+"@": Color(0.247, 0.435, 0.247, 1),
+";": Color(0.247, 0.435, 0.247, 1),
+"\" \"": Color(0.639, 0.0824, 0.0824, 1)
+}

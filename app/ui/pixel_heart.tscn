@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/pixel_heart.gd" id="script"]
+
+[sub_resource type="Environment" id="air"]
+background_mode = 1
+background_color = Color(0, 0, 0, 0)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.55
+
+[node name="PixelHeart" type="SubViewportContainer"]
+custom_minimum_size = Vector2(34, 34)
+stretch = true
+script = ExtResource("script")
+
+[node name="View" type="SubViewport" parent="."]
+own_world_3d = true
+transparent_bg = true
+handle_input_locally = false
+msaa_3d = 3
+size = Vector2i(34, 34)
+
+[node name="Heart" type="Node3D" parent="View"]
+unique_name_in_owner = true
+
+[node name="Camera" type="Camera3D" parent="View"]
+transform = Transform3D(1, 0, 0, 0, 0.9659, 0.2588, 0, -0.2588, 0.9659, 0, 5.2, 19.3)
+fov = 30.0
+current = true
+environment = SubResource("air")
+
+[node name="Light" type="DirectionalLight3D" parent="View"]
+transform = Transform3D(0.8192, -0.2868, 0.4967, 0, 0.866, 0.5, -0.5736, -0.4096, 0.7094, 0, 0, 0)
+light_energy = 0.9

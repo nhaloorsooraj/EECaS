@@ -1,0 +1,54 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://schematic/part_node.gd" id="part"]
+[ext_resource type="FontFile" path="res://fonts/Symbol.otf" id="font"]
+
+[sub_resource type="StyleBoxFlat" id="selection"]
+bg_color = Color(0, 0.404, 0.753, 0.08)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.404, 0.753, 0.9)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="Part" type="Node2D"]
+script = ExtResource("part")
+
+[node name="Selection" type="Panel" parent="."]
+visible = false
+mouse_filter = 2
+theme_override_styles/panel = SubResource("selection")
+
+[node name="Symbol" type="Node2D" parent="."]
+
+[node name="Pins" type="Node2D" parent="."]
+
+[node name="Reference" type="Label" parent="."]
+offset_left = -15.0
+offset_top = -24.5
+offset_right = 15.0
+offset_bottom = -11.5
+theme_override_colors/font_color = Color(0, 0.392, 0.392, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 10
+text = "REF"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+
+[node name="Value" type="Label" parent="."]
+offset_left = -20.0
+offset_top = 11.5
+offset_right = 20.0
+offset_bottom = 24.5
+theme_override_colors/font_color = Color(0, 0.392, 0.392, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 9
+text = "Value"
+horizontal_alignment = 1
+vertical_alignment = 1
+

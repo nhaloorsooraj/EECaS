@@ -1,0 +1,36 @@
+# Built
+build/
+dist/
+app/bin/
+
+app/.godot/
+engines/icsim/tests/test.exe
+tests/firmware/build/
+*.o
+!app/sdk/lib/sdk.o
+*.vcd
+
+# Written by the tests
+app/tests/log.txt
+app/override.cfg
+app/components/gui_test*.tscn
+
+# Libraries of KiCad, they have their own repositories
+app/libraries/KiCad/
+app/libraries/footprints/KiCad/
+
+# Local
+tools/
+.env
+.vscode/
+
+# Local parts that are not meant for everybody
+app/components/.tscn
+app/components/+3v_3.tscn
+app/components/14529.tscn
+app/components/74aup_1g_58.tscn
+app/components/ina_253.tscn
+app/components/max_14761.tscn
+app/components/mc_6845.tscn
+app/components/ne_555.tscn
+app/libraries/GPU.lib

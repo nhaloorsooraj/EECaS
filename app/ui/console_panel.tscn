@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="1_workbench"]
+[ext_resource type="Script" path="res://ui/console_panel.gd" id="2_console_panel"]
+[ext_resource type="Texture2D" path="res://icons/delete.svg" id="3_delete"]
+
+[node name="ConsolePanel" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 130)
+theme = ExtResource("1_workbench")
+script = ExtResource("2_console_panel")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Header" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Column/Header"]
+layout_mode = 2
+theme_type_variation = "TitleLabel"
+text = "Serial console"
+
+[node name="Hint" type="Label" parent="Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = "MutedLabel"
+text = "click below and type to send"
+clip_text = true
+
+[node name="Clear" type="Button" parent="Column/Header"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Clear the console"
+theme_type_variation = "ToolButton"
+icon = ExtResource("3_delete")
+
+[node name="Output" type="TextEdit" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+editable = false
+wrap_mode = 1
+caret_draw_when_editable_disabled = true
+
+[connection signal="pressed" from="Column/Header/Clear" to="." method="clear"]
+[connection signal="gui_input" from="Column/Output" to="." method="_on_output_gui_input"]

@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://spice/model_window.gd" id="script"]
+
+[node name="ModelWindow" type="Window"]
+title = "Simulation model"
+initial_position = 1
+size = Vector2i(460, 640)
+min_size = Vector2i(380, 420)
+visible = false
+transient = true
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Back" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"StripPanel"
+
+[node name="Body" type="VBoxContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+theme_override_constants/separation = 8
+
+[node name="Kind" type="OptionButton" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Body"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Body/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="FileRow" type="HBoxContainer" parent="Body/Scroll/List"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="File" type="LineEdit" parent="Body/Scroll/List/FileRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Model file of the maker"
+
+[node name="Browse" type="Button" parent="Body/Scroll/List/FileRow"]
+layout_mode = 2
+text = "Browse"
+
+[node name="Model" type="OptionButton" parent="Body/Scroll/List"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Fields" type="GridContainer" parent="Body/Scroll/List"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 10
+
+[node name="Further" type="LineEdit" parent="Body/Scroll/List"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Further values: name=value ..."
+
+[node name="PinsTitle" type="Label" parent="Body/Scroll/List"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Pins"
+
+[node name="Pins" type="GridContainer" parent="Body/Scroll/List"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 10
+
+[node name="LeftOut" type="CheckBox" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Leave this part out of the simulation"
+
+[node name="Preview" type="TextEdit" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 84)
+tooltip_text = "What SPICE gets"
+editable = false
+wrap_mode = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+alignment = 2
+
+[node name="Ok" type="Button" parent="Body/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(80, 0)
+text = "OK"
+
+[node name="Cancel" type="Button" parent="Body/Buttons"]
+layout_mode = 2
+custom_minimum_size = Vector2(80, 0)
+text = "Cancel"
+
+[node name="FileDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Model file"
+file_mode = 0
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.ibs,*.lib,*.mod,*.sub,*.cir,*.spi,*.spice,*.ckt,*.inc,*.txt;SPICE models", "*;All files")
+
+[connection signal="close_requested" from="." to="." method="hide"]
+[connection signal="window_input" from="." to="." method="_on_window_input"]
+[connection signal="item_selected" from="Body/Kind" to="." method="_on_kind_chosen"]
+[connection signal="text_submitted" from="Body/Scroll/List/FileRow/File" to="." method="_on_file_typed" unbinds=1]
+[connection signal="pressed" from="Body/Scroll/List/FileRow/Browse" to="." method="_on_browse"]
+[connection signal="item_selected" from="Body/Scroll/List/Model" to="." method="_on_model_chosen" unbinds=1]
+[connection signal="text_changed" from="Body/Scroll/List/Further" to="." method="_on_further"]
+[connection signal="toggled" from="Body/LeftOut" to="." method="_preview" unbinds=1]
+[connection signal="pressed" from="Body/Buttons/Ok" to="." method="_on_ok"]
+[connection signal="pressed" from="Body/Buttons/Cancel" to="." method="hide"]
+[connection signal="file_selected" from="FileDialog" to="." method="_on_file"]

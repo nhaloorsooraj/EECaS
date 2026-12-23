@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/try_bench.gd" id="script"]
+[ext_resource type="Texture2D" path="res://icons/restart.svg" id="restart"]
+
+[node name="TryBench" type="VBoxContainer"]
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+script = ExtResource("script")
+
+[node name="Header" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Header"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Try it"
+
+[node name="Hint" type="Label" parent="Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+text = "click a pin to connect it"
+clip_text = true
+
+[node name="Restart" type="Button" parent="Header"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Switch the part off and on again"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("restart")
+
+[node name="Error" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.753, 0, 0, 1)
+autowrap_mode = 3
+
+[node name="Inputs" type="GridContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 10
+columns = 2
+
+[node name="Pins" type="Tree" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 120)
+columns = 3
+hide_root = true
+focus_mode = 0
+
+[connection signal="pressed" from="Header/Restart" to="." method="restart"]
+[connection signal="item_mouse_selected" from="Pins" to="." method="_on_pin_clicked"]

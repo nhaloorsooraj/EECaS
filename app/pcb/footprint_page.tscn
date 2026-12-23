@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://pcb/footprint_page.gd" id="script"]
+[ext_resource type="PackedScene" path="res://pcb/pcb_editor.tscn" id="editor"]
+
+[node name="FootprintPage" type="VBoxContainer"]
+theme_override_constants/separation = 8
+script = ExtResource("script")
+
+[node name="Top" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NameLabel" type="Label" parent="Top"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Name"
+
+[node name="FootprintName" type="LineEdit" parent="Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+
+[node name="AboutLabel" type="Label" parent="Top"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Description"
+
+[node name="About" type="LineEdit" parent="Top"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Kind" type="OptionButton" parent="Top"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "How the part is soldered"
+
+[node name="Open" type="Button" parent="Top"]
+layout_mode = 2
+text = "Open"
+tooltip_text = "Open a .kicad_mod file"
+
+[node name="Maker" type="HFlowContainer" parent="."]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+
+[node name="PackageLabel" type="Label" parent="Maker"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Package"
+
+[node name="Package" type="OptionButton" parent="Maker"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Makes all pads and the outline from the measures in the datasheet"
+
+[node name="PinsLabel" type="Label" parent="Maker"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Pins"
+
+[node name="Pins" type="SpinBox" parent="Maker"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "How many pads, without the one under the chip"
+max_value = 400.0
+step = 1.0
+
+[node name="PitchLabel" type="Label" parent="Maker"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Pitch"
+
+[node name="Pitch" type="SpinBox" parent="Maker"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "From one pad to the next, mm"
+max_value = 20.0
+step = 0.001
+
+[node name="RowDistanceLabel" type="Label" parent="Maker"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Rows"
+
+[node name="RowDistance" type="SpinBox" parent="Maker"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "From the middle of the pads on one side to those on the other side, mm"
+max_value = 100.0
+step = 0.001
+
+[node name="PadWidthLabel" type="Label" parent="Maker"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Pad"
+
+[node name="PadWidth" type="SpinBox" parent="Maker"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Width of a pad, along the row, mm"
+max_value = 20.0
+step = 0.001
+
+[node name="PadLengthLabel" type="Label" parent="Maker"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "×"
+
+[node name="PadLength" type="SpinBox" parent="Maker"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Length of a pad, across the row, mm"
+max_value = 20.0
+step = 0.001
+
+[node name="HoleLabel" type="Label" parent="Maker"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Hole"
+
+[node name="Hole" type="SpinBox" parent="Maker"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Diameter of the holes, mm. 0: the part lies on the surface"
+max_value = 20.0
+step = 0.001
+
+[node name="MiddleLabel" type="Label" parent="Maker"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Middle pad"
+
+[node name="Middle" type="SpinBox" parent="Maker"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Side of the pad under the chip, mm. 0: there is none"
+max_value = 40.0
+step = 0.001
+
+[node name="MakePads" type="Button" parent="Maker"]
+layout_mode = 2
+tooltip_text = "Replaces the pads and the drawing. Ctrl+Z brings them back"
+text = "Make pads"
+
+[node name="Editor" parent="." instance=ExtResource("editor")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+for_footprint = true
+
+[node name="Problem" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0, 0, 1)
+
+[node name="OpenDialog" type="FileDialog" parent="."]
+title = "Open a footprint"
+size = Vector2i(800, 500)
+initial_position = 2
+file_mode = 0
+access = 2
+filters = PackedStringArray("*.kicad_mod ; KiCad footprint")
+use_native_dialog = true
+
+[connection signal="pressed" from="Top/Open" to="OpenDialog" method="popup_centered"]
+[connection signal="file_selected" from="OpenDialog" to="." method="open_file"]
+[connection signal="item_selected" from="Maker/Package" to="." method="_on_package_chosen"]
+[connection signal="pressed" from="Maker/MakePads" to="." method="_on_make_pads"]

@@ -1,0 +1,37 @@
+[gd_resource type="CodeHighlighter" format=3]
+
+[resource]
+number_color = Color(0.541, 0.294, 0, 1)
+symbol_color = Color(0.251, 0.251, 0.251, 1)
+function_color = Color(0, 0.353, 0.471, 1)
+member_variable_color = Color(0.102, 0.102, 0.102, 1)
+keyword_colors = {
+"subckt": Color(0, 0, 0.753, 1),
+"ends": Color(0, 0, 0.753, 1),
+"model": Color(0, 0, 0.753, 1),
+"param": Color(0, 0, 0.753, 1),
+"include": Color(0, 0, 0.753, 1),
+"lib": Color(0, 0, 0.753, 1),
+"func": Color(0, 0, 0.753, 1),
+"params": Color(0, 0, 0.753, 1),
+"PULSE": Color(0.639, 0.0824, 0.0824, 1),
+"SIN": Color(0.639, 0.0824, 0.0824, 1),
+"PWL": Color(0.639, 0.0824, 0.0824, 1),
+"D": Color(0.639, 0.0824, 0.0824, 1),
+"NPN": Color(0.639, 0.0824, 0.0824, 1),
+"PNP": Color(0.639, 0.0824, 0.0824, 1),
+"NMOS": Color(0.639, 0.0824, 0.0824, 1),
+"PMOS": Color(0.639, 0.0824, 0.0824, 1),
+"VDMOS": Color(0.639, 0.0824, 0.0824, 1),
+"NCHAN": Color(0.639, 0.0824, 0.0824, 1),
+"PCHAN": Color(0.639, 0.0824, 0.0824, 1),
+"NJF": Color(0.639, 0.0824, 0.0824, 1),
+"PJF": Color(0.639, 0.0824, 0.0824, 1),
+"SW": Color(0.639, 0.0824, 0.0824, 1),
+"DC": Color(0.639, 0.0824, 0.0824, 1),
+"AC": Color(0.639, 0.0824, 0.0824, 1)
+}
+color_regions = {
+"* ": Color(0.247, 0.435, 0.247, 1),
+";": Color(0.247, 0.435, 0.247, 1)
+}

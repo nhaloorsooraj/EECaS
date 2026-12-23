@@ -1,0 +1,169 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://schematic/custom_part.tscn" id="base"]
+[ext_resource type="Script" path="res://schematic/pin.gd" id="pin"]
+
+[node name="74hc20" instance=ExtResource("base")]
+part_name = "74HC20"
+category = "Logic"
+description = "2 NAND gates with 4 inputs"
+prefix = "U"
+behaviour = "Simulation model"
+body_color = Color(1, 1, 0.7607843, 1)
+color = Color(1, 0.3019608, 0.3019608, 1)
+screen_size = Vector2i(128, 64)
+controller = "SSD1306"
+address = "0x3C"
+voltage = 1.65
+ohms = "1k"
+min_size = Vector2(0, 0)
+box = true
+program = ""
+model = "74HC20"
+model_map = []
+spice = ""
+params = {}
+art = []
+free_layout = false
+label_at = {}
+footprint = ""
+datasheet = ""
+keywords = ""
+roles = {
+"1A": "Signal",
+"1B": "Signal",
+"1C": "Signal",
+"1D": "Signal",
+"1Y": "Signal",
+"2A": "Signal",
+"2B": "Signal",
+"2C": "Signal",
+"2D": "Signal",
+"2Y": "Signal",
+"GND": "Ground",
+"VCC": "Supply"
+}
+part_size = Vector2(120, 160)
+
+[node name="Title" parent="Symbol"]
+offset_left = -100.0
+offset_top = -8.0
+offset_right = 100.0
+offset_bottom = 6.0
+
+[node name="Screen" parent="Symbol"]
+offset_left = 0.0
+offset_top = 7.0
+offset_right = 0.0
+offset_bottom = 7.0
+
+[node name="Light" parent="Symbol"]
+position = Vector2(0, 8)
+
+[node name="1A" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(-80, -40)
+label = "1A"
+number = "1"
+side = 0
+length = 20.0
+
+[node name="1B" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(-80, -20)
+label = "1B"
+number = "2"
+side = 0
+length = 20.0
+
+[node name="1C" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(-80, 0)
+label = "1C"
+number = "4"
+side = 0
+length = 20.0
+
+[node name="1D" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(-80, 20)
+label = "1D"
+number = "5"
+side = 0
+length = 20.0
+
+[node name="1Y" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(-80, 40)
+label = "1Y"
+number = "6"
+side = 0
+length = 20.0
+
+[node name="GND" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(-80, 60)
+label = "GND"
+number = "7"
+side = 0
+length = 20.0
+
+[node name="VCC" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(80, -40)
+label = "VCC"
+number = "14"
+side = 1
+length = 20.0
+
+[node name="2D" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(80, -20)
+label = "2D"
+number = "13"
+side = 1
+length = 20.0
+
+[node name="2C" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(80, 0)
+label = "2C"
+number = "12"
+side = 1
+length = 20.0
+
+[node name="2B" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(80, 20)
+label = "2B"
+number = "10"
+side = 1
+length = 20.0
+
+[node name="2A" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(80, 40)
+label = "2A"
+number = "9"
+side = 1
+length = 20.0
+
+[node name="2Y" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(80, 60)
+label = "2Y"
+number = "8"
+side = 1
+length = 20.0
+
+[node name="Reference" parent="."]
+offset_left = -28.0
+offset_top = -98.0
+offset_right = 28.0
+offset_bottom = -85.708336
+
+[node name="Value" parent="."]
+offset_left = -0.5
+offset_top = 86.0
+offset_right = 0.5
+offset_bottom = 98.0

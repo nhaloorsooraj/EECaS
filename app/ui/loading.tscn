@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/loading.gd" id="1"]
+
+[node name="Loading" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.941, 0.941, 0.941, 0.85)
+script = ExtResource("1")
+
+[node name="Middle" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Box" type="PanelContainer" parent="Middle"]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Middle/Box"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="Rows" type="VBoxContainer" parent="Middle/Box/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Middle/Box/Margin/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Opening"
+text_overrun_behavior = 3
+
+[node name="Bar" type="ProgressBar" parent="Middle/Box/Margin/Rows"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+show_percentage = false
+indeterminate = true
+
+[node name="Step" type="Label" parent="Middle/Box/Margin/Rows"]
+unique_name_in_owner = true
+layout_mode = 2

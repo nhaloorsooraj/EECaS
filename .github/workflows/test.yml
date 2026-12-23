@@ -1,0 +1,19 @@
+# Builds the engines on both systems and runs their tests. Runs only when it is started by hand: Actions > Test > Run workflow.
+name: Test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  engines:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, generator: Unix Makefiles }
+          - { os: windows-2022, generator: MinGW Makefiles }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -G "${{ matrix.generator }}" -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build -j 4
+      - run: ctest --test-dir build --output-on-failure

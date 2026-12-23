@@ -1,0 +1,372 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://gerber/gerber_viewer.gd" id="script"]
+[ext_resource type="Script" path="res://gerber/gerber_canvas.gd" id="canvas"]
+[ext_resource type="Script" path="res://ui/ribbon_button.gd" id="ribbon"]
+[ext_resource type="Script" path="res://ui/ribbon.gd" id="strip"]
+[ext_resource type="Texture2D" path="res://icons/cursor.svg" id="i_cursor"]
+[ext_resource type="Texture2D" path="res://icons/measure.svg" id="i_measure"]
+[ext_resource type="Texture2D" path="res://icons/chip.svg" id="i_board"]
+[ext_resource type="Texture2D" path="res://icons/open.svg" id="i_open"]
+[ext_resource type="Texture2D" path="res://icons/reload.svg" id="i_reload"]
+[ext_resource type="Texture2D" path="res://icons/delete.svg" id="i_delete"]
+[ext_resource type="Texture2D" path="res://icons/fit.svg" id="i_fit"]
+[ext_resource type="Texture2D" path="res://icons/flip_3d.svg" id="i_flip"]
+[ext_resource type="Texture2D" path="res://icons/layer_front.svg" id="i_layers"]
+[ext_resource type="Texture2D" path="res://icons/compare.svg" id="i_compare"]
+[ext_resource type="Texture2D" path="res://icons/grid.svg" id="i_grid"]
+[ext_resource type="Texture2D" path="res://icons/code.svg" id="i_list"]
+[ext_resource type="Texture2D" path="res://icons/export.svg" id="i_export"]
+
+[node name="GerberViewer" type="Window"]
+title = "Gerber viewer"
+initial_position = 1
+size = Vector2i(1200, 780)
+min_size = Vector2i(800, 560)
+visible = false
+transient = false
+theme = ExtResource("theme")
+msaa_2d = 2
+script = ExtResource("script")
+
+[node name="Back" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"StripPanel"
+
+[node name="Rows" type="VBoxContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/separation = 0
+
+[node name="Body" type="HSplitContainer" parent="Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Left" type="HBoxContainer" parent="Rows/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Canvas" type="Control" parent="Rows/Body/Left"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 2
+script = ExtResource("canvas")
+
+[node name="World" type="Node2D" parent="Rows/Body/Left/Canvas"]
+unique_name_in_owner = true
+
+[node name="Over" type="Control" parent="Rows/Body/Left/Canvas"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Ribbon" type="PanelContainer" parent="Rows/Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StripPanel"
+script = ExtResource("strip")
+
+[node name="Tools" type="VBoxContainer" parent="Rows/Body/Left/Ribbon"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Select" type="Button" parent="Rows/Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Choose"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_cursor")
+script = ExtResource("ribbon")
+
+[node name="Measure" type="Button" parent="Rows/Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Measure between two points"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_measure")
+script = ExtResource("ribbon")
+
+[node name="Separator1" type="HSeparator" parent="Rows/Body/Left/Ribbon/Tools"]
+layout_mode = 2
+
+[node name="Own" type="Button" parent="Rows/Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "The files of the board in this project"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_board")
+script = ExtResource("ribbon")
+
+[node name="Open" type="Button" parent="Rows/Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Open Gerber, drill, zip or job files"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_open")
+script = ExtResource("ribbon")
+
+[node name="Reload" type="Button" parent="Rows/Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Read the files again"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_reload")
+script = ExtResource("ribbon")
+
+[node name="Clear" type="Button" parent="Rows/Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Close all files"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_delete")
+script = ExtResource("ribbon")
+
+[node name="Separator2" type="HSeparator" parent="Rows/Body/Left/Ribbon/Tools"]
+layout_mode = 2
+
+[node name="Fit" type="Button" parent="Rows/Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "See everything"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_fit")
+script = ExtResource("ribbon")
+
+[node name="Flip" type="Button" parent="Rows/Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "From the other side"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_flip")
+script = ExtResource("ribbon")
+
+[node name="Look" type="Button" parent="Rows/Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "What is shown"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_layers")
+script = ExtResource("ribbon")
+title = "Show"
+choices = PackedStringArray("Only outlines", "D codes", "What takes away", "Dim the other layers")
+
+[node name="Compare" type="Button" parent="Rows/Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Compare the shown layers"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_compare")
+script = ExtResource("ribbon")
+
+[node name="Grid" type="Button" parent="Rows/Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Grid"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_grid")
+script = ExtResource("ribbon")
+title = "Grid"
+choices = PackedStringArray("No grid", "1 mm", "2.54 mm", "5 mm", "10 mm")
+
+[node name="Separator3" type="HSeparator" parent="Rows/Body/Left/Ribbon/Tools"]
+layout_mode = 2
+
+[node name="Apertures" type="Button" parent="Rows/Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Apertures and text of the file"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_list")
+script = ExtResource("ribbon")
+
+[node name="Board" type="Button" parent="Rows/Body/Left/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Make a KiCad board of it"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_export")
+script = ExtResource("ribbon")
+
+[node name="Panel" type="MarginContainer" parent="Rows/Body"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="List" type="VBoxContainer" parent="Rows/Body/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Rows/Body/Panel/List"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Layers"
+
+[node name="Layers" type="Tree" parent="Rows/Body/Panel/List"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+columns = 3
+hide_root = true
+select_mode = 0
+
+[node name="Buttons" type="HBoxContainer" parent="Rows/Body/Panel/List"]
+layout_mode = 2
+
+[node name="All" type="Button" parent="Rows/Body/Panel/List/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "All"
+
+[node name="None" type="Button" parent="Rows/Body/Panel/List/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "None"
+
+[node name="Up" type="Button" parent="Rows/Body/Panel/List/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Up"
+
+[node name="Down" type="Button" parent="Rows/Body/Panel/List/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Down"
+
+[node name="Remove" type="Button" parent="Rows/Body/Panel/List/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Close"
+
+[node name="LitTitle" type="Label" parent="Rows/Body/Panel/List"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Highlight"
+
+[node name="Lit" type="HBoxContainer" parent="Rows/Body/Panel/List"]
+layout_mode = 2
+
+[node name="What" type="OptionButton" parent="Rows/Body/Panel/List/Lit"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+
+[node name="Which" type="OptionButton" parent="Rows/Body/Panel/List/Lit"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+fit_to_longest_item = false
+
+[node name="Facts" type="Label" parent="Rows/Body/Panel/List"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 130)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Open the files, drop them here, or look at the ones of your board."
+autowrap_mode = 3
+
+[node name="Status" type="MarginContainer" parent="Rows"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_top = 3
+theme_override_constants/margin_bottom = 3
+
+[node name="Row" type="HBoxContainer" parent="Rows/Status"]
+layout_mode = 2
+
+[node name="Problem" type="Label" parent="Rows/Status/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"MutedLabel"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Where" type="Label" parent="Rows/Status/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MonoLabel"
+
+[node name="OpenDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Open Gerber files"
+file_mode = 1
+access = 2
+use_native_dialog = true
+
+[node name="BoardDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Save as a KiCad board"
+file_mode = 4
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.kicad_pcb;KiCad board")
+
+[node name="ColorPopup" type="PopupPanel" parent="."]
+unique_name_in_owner = true
+
+[node name="Color" type="ColorPicker" parent="ColorPopup"]
+unique_name_in_owner = true
+edit_alpha = false
+presets_visible = false
+
+[node name="ApertureDialog" type="AcceptDialog" parent="."]
+unique_name_in_owner = true
+size = Vector2i(760, 560)
+initial_position = 1
+
+[node name="Tabs" type="TabContainer" parent="ApertureDialog"]
+
+[node name="ApertureList" type="Tree" parent="ApertureDialog/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 4
+column_titles_visible = true
+hide_root = true
+metadata/_tab_name = "Apertures"
+
+[node name="Source" type="TextEdit" parent="ApertureDialog/Tabs"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+editable = false
+metadata/_tab_name = "Text of the file"
+
+[connection signal="close_requested" from="." to="." method="hide"]
+[connection signal="window_input" from="." to="." method="_on_window_input"]
+[connection signal="cursor_moved" from="Rows/Body/Left/Canvas" to="." method="_on_cursor"]
+[connection signal="picked" from="Rows/Body/Left/Canvas" to="." method="_on_picked"]
+[connection signal="draw" from="Rows/Body/Left/Canvas/Over" to="Rows/Body/Left/Canvas" method="_draw_over"]
+[connection signal="used" from="Rows/Body/Left/Ribbon" to="." method="_on_ribbon"]
+[connection signal="chosen" from="Rows/Body/Left/Ribbon" to="." method="_on_chosen"]
+[connection signal="item_edited" from="Rows/Body/Panel/List/Layers" to="." method="_on_layer_edited"]
+[connection signal="item_selected" from="Rows/Body/Panel/List/Layers" to="." method="_on_layer_selected"]
+[connection signal="item_mouse_selected" from="Rows/Body/Panel/List/Layers" to="." method="_on_layer_clicked"]
+[connection signal="pressed" from="Rows/Body/Panel/List/Buttons/All" to="." method="_on_all" binds= [true]]
+[connection signal="pressed" from="Rows/Body/Panel/List/Buttons/None" to="." method="_on_all" binds= [false]]
+[connection signal="pressed" from="Rows/Body/Panel/List/Buttons/Up" to="." method="_on_up" binds= [-1]]
+[connection signal="pressed" from="Rows/Body/Panel/List/Buttons/Down" to="." method="_on_up" binds= [1]]
+[connection signal="pressed" from="Rows/Body/Panel/List/Buttons/Remove" to="." method="_on_remove"]
+[connection signal="item_selected" from="Rows/Body/Panel/List/Lit/What" to="." method="_on_what"]
+[connection signal="item_selected" from="Rows/Body/Panel/List/Lit/Which" to="." method="_on_which"]
+[connection signal="files_selected" from="OpenDialog" to="." method="open_files"]
+[connection signal="file_selected" from="BoardDialog" to="." method="_on_board"]
+[connection signal="color_changed" from="ColorPopup/Color" to="." method="_on_color"]

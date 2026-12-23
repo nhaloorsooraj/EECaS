@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://schematic/custom_part.tscn" id="base"]
+[ext_resource type="Script" path="res://schematic/pin.gd" id="pin"]
+
+[node name="NpnTransistor" instance=ExtResource("base")]
+part_name = "NPN transistor"
+category = "Transistors"
+description = "NPN transistor"
+prefix = "Q"
+behaviour = "Simulation model"
+body_color = Color(1, 1, 0.7607843, 1)
+color = Color(1, 0.3019608, 0.3019608, 1)
+screen_size = Vector2i(128, 64)
+controller = "SSD1306"
+address = "0x3C"
+voltage = 1.65
+ohms = "1k"
+min_size = Vector2(0, 0)
+box = true
+program = ""
+model = "NPN"
+params = {}
+art = [{
+"color": Color(0.5176471, 0, 0, 1),
+"fill": Color(1, 1, 1, 0),
+"kind": "circle",
+"rect": Rect2(-20, -20, 40, 40),
+"text": "",
+"width": 1.6
+}, {
+"color": Color(0.5176471, 0, 0, 1),
+"fill": Color(1, 1, 1, 0),
+"kind": "line",
+&"points": PackedVector2Array(-20, 0, -8, 0),
+"text": "",
+"width": 1.6
+}, {
+"color": Color(0.5176471, 0, 0, 1),
+"fill": Color(1, 1, 1, 0),
+"kind": "line",
+&"points": PackedVector2Array(-8, -12, -8, 12),
+"text": "",
+"width": 1.6
+}, {
+"color": Color(0.5176471, 0, 0, 1),
+"fill": Color(1, 1, 1, 0),
+"kind": "line",
+&"points": PackedVector2Array(-8, -5.6, 0, -12, 0, -20),
+"text": "",
+"width": 1.6
+}, {
+"color": Color(0.5176471, 0, 0, 1),
+"fill": Color(1, 1, 1, 0),
+"kind": "line",
+&"points": PackedVector2Array(-8, 5.6, 0, 12, 0, 20),
+"text": "",
+"width": 1.6
+}, {
+"color": Color(0.5176471, 0, 0, 1),
+"fill": Color(0.5176471, 0, 0, 1),
+"kind": "line",
+&"points": PackedVector2Array(0, 12, -7, 11, -3, 6, 0, 12),
+"text": "",
+"width": 1.6
+}]
+free_layout = true
+label_at = {}
+footprint = ""
+datasheet = ""
+keywords = ""
+roles = {
+"B": "Signal",
+"C": "Signal",
+"E": "Signal"
+}
+part_size = Vector2(40, 40)
+
+[node name="Title" parent="Symbol"]
+offset_left = -100.0
+offset_top = -8.0
+offset_right = 100.0
+offset_bottom = 6.0
+
+[node name="Screen" parent="Symbol"]
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Light" parent="Symbol"]
+position = Vector2(0, 0)
+
+[node name="B" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(-40, 0)
+label = ""
+number = "1"
+side = 0
+length = 20.0
+
+[node name="C" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(0, -40)
+label = ""
+number = "2"
+side = 2
+length = 20.0
+
+[node name="E" type="Marker2D" parent="Pins"]
+script = ExtResource("pin")
+position = Vector2(0, 40)
+label = ""
+number = "3"
+side = 3
+length = 20.0
+
+[node name="Reference" parent="."]
+offset_left = -28.0
+offset_top = -64.0
+offset_right = 28.0
+offset_bottom = -51.708332
+
+[node name="Value" parent="."]
+offset_left = -8.5
+offset_top = 52.0
+offset_right = 8.5
+offset_bottom = 63.0625

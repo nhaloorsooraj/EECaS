@@ -1,0 +1,1151 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://ui/part_editor.gd" id="script"]
+[ext_resource type="PackedScene" path="res://ui/part_canvas.tscn" id="canvas"]
+[ext_resource type="PackedScene" path="res://ui/try_bench.tscn" id="bench"]
+[ext_resource type="SyntaxHighlighter" path="res://ui/highlight_behaviour.tres" id="highlight"]
+[ext_resource type="FontFile" path="res://fonts/JetBrainsMono-Regular.ttf" id="mono"]
+[ext_resource type="Texture2D" path="res://icons/add.svg" id="add"]
+[ext_resource type="Texture2D" path="res://icons/open.svg" id="open"]
+[ext_resource type="Texture2D" path="res://icons/library.svg" id="library"]
+[ext_resource type="Texture2D" path="res://icons/undo.svg" id="undo"]
+[ext_resource type="Texture2D" path="res://icons/redo.svg" id="redo"]
+[ext_resource type="Texture2D" path="res://icons/fit.svg" id="fit"]
+[ext_resource type="Texture2D" path="res://icons/cursor.svg" id="cursor"]
+[ext_resource type="Texture2D" path="res://icons/delete.svg" id="delete"]
+[ext_resource type="Texture2D" path="res://icons/line.svg" id="line"]
+[ext_resource type="Texture2D" path="res://icons/pin.svg" id="tool_pin"]
+[ext_resource type="Texture2D" path="res://icons/polygon.svg" id="tool_polygon"]
+[ext_resource type="Texture2D" path="res://icons/arc.svg" id="tool_arc"]
+[ext_resource type="Texture2D" path="res://icons/curve.svg" id="tool_curve"]
+[ext_resource type="Texture2D" path="res://icons/anchor.svg" id="tool_anchor"]
+[ext_resource type="Texture2D" path="res://icons/box.svg" id="box"]
+[ext_resource type="Texture2D" path="res://icons/circle.svg" id="circle"]
+[ext_resource type="Texture2D" path="res://icons/text.svg" id="text"]
+[ext_resource type="Texture2D" path="res://icons/screen.svg" id="screen"]
+[ext_resource type="Texture2D" path="res://icons/shaft.svg" id="shaft"]
+[ext_resource type="Texture2D" path="res://icons/lamp.svg" id="lamp"]
+[ext_resource type="Texture2D" path="res://icons/readout.svg" id="readout"]
+[ext_resource type="Texture2D" path="res://icons/push.svg" id="push"]
+[ext_resource type="Script" path="res://ui/ribbon.gd" id="ribbon"]
+[ext_resource type="Script" path="res://ui/ribbon_button.gd" id="ribbon_button"]
+[ext_resource type="PackedScene" path="res://ui/behavior_manual.tscn" id="manual"]
+[ext_resource type="Texture2D" path="res://icons/rotate_left.svg" id="left"]
+[ext_resource type="Texture2D" path="res://icons/rotate_right.svg" id="right"]
+[ext_resource type="Texture2D" path="res://icons/mirror_h.svg" id="mx"]
+[ext_resource type="Texture2D" path="res://icons/mirror_v.svg" id="my"]
+[ext_resource type="Texture2D" path="res://icons/copy.svg" id="copy"]
+[ext_resource type="Texture2D" path="res://icons/text_box.svg" id="text_box"]
+[ext_resource type="Script" path="res://ui/footprint_view.gd" id="look"]
+
+[ext_resource type="PackedScene" path="res://spice/spice_editor.tscn" id="spice_editor"]
+[ext_resource type="PackedScene" path="res://pcb/footprint_page.tscn" id="footprint_page"]
+
+[node name="PartEditor" type="ConfirmationDialog"]
+title = "New part"
+initial_position = 1
+size = Vector2i(1360, 820)
+min_size = Vector2i(1000, 560)
+exclusive = false
+dialog_close_on_escape = false
+ok_button_text = "Save part"
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Layout" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 8
+
+[node name="Top" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Steps" type="TabBar" parent="Layout/Top"]
+clip_tabs = false
+unique_name_in_owner = true
+layout_mode = 2
+current_tab = 0
+tab_count = 3
+tab_0/title = "Symbol"
+tab_1/title = "Behavior"
+tab_2/title = "Footprint"
+
+[node name="NameLabel" type="Label" parent="Layout/Top"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Name"
+
+[node name="PartName" type="LineEdit" parent="Layout/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(200, 0)
+size_flags_horizontal = 3
+placeholder_text = "Give the part a name"
+
+[node name="FromLibrary" type="Button" parent="Layout/Top"]
+layout_mode = 2
+tooltip_text = "Take pins and drawing from a KiCad or Eagle library"
+text = "Start from a library symbol"
+icon = ExtResource("library")
+
+[node name="FootprintSide" type="VBoxContainer" parent="Layout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Row" type="HBoxContainer" parent="Layout/FootprintSide"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Choose" type="Button" parent="Layout/FootprintSide/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Start from a footprint of the library"
+text = "Choose in the library"
+icon = ExtResource("library")
+
+[node name="New" type="Button" parent="Layout/FootprintSide/Row"]
+layout_mode = 2
+focus_mode = 0
+text = "New footprint"
+icon = ExtResource("add")
+
+[node name="PadCheck" type="Label" parent="Layout/FootprintSide/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text_overrun_behavior = 3
+
+[node name="Save" type="Button" parent="Layout/FootprintSide/Row"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Keeps it in the library and gives it to this part"
+text = "Save footprint"
+
+[node name="Footprints" parent="Layout/FootprintSide" instance=ExtResource("footprint_page")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Columns" type="HBoxContainer" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+size_flags_vertical = 3
+
+[node name="Pages" type="VBoxContainer" parent="Layout/Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SymbolPage" type="VBoxContainer" parent="Layout/Columns/Pages"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(424, 0)
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Layout/Columns/Pages/SymbolPage"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Layout/Columns/Pages/SymbolPage/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "Pins"
+
+[node name="Arrange" type="OptionButton" parent="Layout/Columns/Pages/SymbolPage/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Put all pins on these sides, with a body around them"
+selected = 0
+item_count = 6
+popup/item_0/text = "Arrange"
+popup/item_0/id = 0
+popup/item_1/text = "Both sides"
+popup/item_1/id = 1
+popup/item_2/text = "Left"
+popup/item_2/id = 2
+popup/item_3/text = "Right"
+popup/item_3/id = 3
+popup/item_4/text = "Top"
+popup/item_4/id = 4
+popup/item_5/text = "Bottom"
+popup/item_5/id = 5
+
+[node name="Paste" type="Button" parent="Layout/Columns/Pages/SymbolPage/Header"]
+layout_mode = 2
+tooltip_text = "Many pins at once, from the table of a datasheet or a file"
+text = "Paste pins"
+
+[node name="Add" type="Button" parent="Layout/Columns/Pages/SymbolPage/Header"]
+layout_mode = 2
+text = "Add pin"
+icon = ExtResource("add")
+
+[node name="Scroll" type="ScrollContainer" parent="Layout/Columns/Pages/SymbolPage"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Columns/Pages/SymbolPage/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="BehaviorPage" type="VBoxContainer" parent="Layout/Columns/Pages"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Grid" type="GridContainer" parent="Layout/Columns/Pages/BehaviorPage"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="BehaviourLabel" type="Label" parent="Layout/Columns/Pages/BehaviorPage/Grid"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Behavior"
+
+[node name="Behaviour" type="OptionButton" parent="Layout/Columns/Pages/BehaviorPage/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "What the part does while the circuit runs"
+
+[node name="ScreenLabel" type="Label" parent="Layout/Columns/Pages/BehaviorPage/Grid" groups=["setting_screen"]]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Pixels"
+
+[node name="Screen" type="HBoxContainer" parent="Layout/Columns/Pages/BehaviorPage/Grid" groups=["setting_screen"]]
+layout_mode = 2
+
+[node name="ScreenWidth" type="SpinBox" parent="Layout/Columns/Pages/BehaviorPage/Grid/Screen"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 1.0
+max_value = 128.0
+value = 128.0
+
+[node name="ScreenHeight" type="SpinBox" parent="Layout/Columns/Pages/BehaviorPage/Grid/Screen"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 1.0
+max_value = 64.0
+value = 64.0
+
+[node name="ControllerLabel" type="Label" parent="Layout/Columns/Pages/BehaviorPage/Grid" groups=["setting_controller"]]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Controller"
+
+[node name="Controller" type="OptionButton" parent="Layout/Columns/Pages/BehaviorPage/Grid" groups=["setting_controller"]]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+selected = 0
+item_count = 2
+popup/item_0/text = "SSD1306"
+popup/item_0/id = 0
+popup/item_1/text = "SH1106"
+popup/item_1/id = 1
+
+[node name="AddressLabel" type="Label" parent="Layout/Columns/Pages/BehaviorPage/Grid" groups=["setting_address"]]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "I2C address"
+
+[node name="Address" type="LineEdit" parent="Layout/Columns/Pages/BehaviorPage/Grid" groups=["setting_address"]]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ColorLabel" type="Label" parent="Layout/Columns/Pages/BehaviorPage/Grid" groups=["setting_color"]]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Light color"
+
+[node name="Color" type="ColorPickerButton" parent="Layout/Columns/Pages/BehaviorPage/Grid" groups=["setting_color"]]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 28)
+edit_alpha = false
+
+[node name="VoltageLabel" type="Label" parent="Layout/Columns/Pages/BehaviorPage/Grid" groups=["setting_voltage"]]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Output voltage"
+
+[node name="Voltage" type="SpinBox" parent="Layout/Columns/Pages/BehaviorPage/Grid" groups=["setting_voltage"]]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 24.0
+step = 0.01
+suffix = "V"
+
+[node name="ModelLabel" type="Label" parent="Layout/Columns/Pages/BehaviorPage/Grid" groups=["setting_model"]]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Model"
+
+[node name="Model" type="OptionButton" parent="Layout/Columns/Pages/BehaviorPage/Grid" groups=["setting_model"]]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+tooltip_text = "The chip that this part works like"
+
+[node name="OhmsLabel" type="Label" parent="Layout/Columns/Pages/BehaviorPage/Grid" groups=["setting_ohms"]]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Ohms"
+
+[node name="Ohms" type="LineEdit" parent="Layout/Columns/Pages/BehaviorPage/Grid" groups=["setting_ohms"]]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "As 330, 4k7 or 1M"
+
+[node name="SpiceLabel" type="Label" parent="Layout/Columns/Pages/BehaviorPage/Grid"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "In SPICE"
+
+[node name="SpiceRow" type="HBoxContainer" parent="Layout/Columns/Pages/BehaviorPage/Grid"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Spice" type="Button" parent="Layout/Columns/Pages/BehaviorPage/Grid/SpiceRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "What the part does in the SPICE simulation, as ngspice text"
+text = "Edit SPICE model"
+
+[node name="SpiceState" type="Label" parent="Layout/Columns/Pages/BehaviorPage/Grid/SpiceRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+
+[node name="BoardPins" type="Label" parent="Layout/Columns/Pages/BehaviorPage"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+
+[node name="Helpers" type="HBoxContainer" parent="Layout/Columns/Pages/BehaviorPage" groups=["setting_program"]]
+layout_mode = 2
+
+[node name="Examples" type="OptionButton" parent="Layout/Columns/Pages/BehaviorPage/Helpers"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Replaces the program with an example that uses your pin names"
+selected = 0
+item_count = 1
+popup/item_0/text = "Start from an example"
+popup/item_0/id = 0
+
+[node name="InsertPin" type="MenuButton" parent="Layout/Columns/Pages/BehaviorPage/Helpers"]
+unique_name_in_owner = true
+layout_mode = 2
+flat = false
+text = "Insert pin"
+
+[node name="Help" type="Button" parent="Layout/Columns/Pages/BehaviorPage/Helpers"]
+layout_mode = 2
+text = "Language help"
+
+[node name="CodeProblem" type="Label" parent="Layout/Columns/Pages/BehaviorPage/Helpers"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+text_overrun_behavior = 3
+mouse_filter = 0
+
+[node name="Split" type="VSplitContainer" parent="Layout/Columns/Pages/BehaviorPage" groups=["setting_program"]]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Code" type="CodeEdit" parent="Layout/Columns/Pages/BehaviorPage/Split"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.4
+theme_override_fonts/font = ExtResource("mono")
+syntax_highlighter = ExtResource("highlight")
+placeholder_text = "Write what the part does, as its datasheet describes it. For example:
+
+rises(CLK, function()
+    Q:set(D:high())
+end)
+
+Or start from an example. The part is only a symbol while this is empty."
+gutters_draw_line_numbers = true
+indent_use_spaces = true
+indent_automatic = true
+delimiter_comments = PackedStringArray("--")
+auto_brace_completion_enabled = true
+
+
+[node name="Right" type="VBoxContainer" parent="Layout/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Split" type="VSplitContainer" parent="Layout/Columns/Right"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Drawing" type="HBoxContainer" parent="Layout/Columns/Right/Split"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 0
+
+[node name="Canvas" parent="Layout/Columns/Right/Split/Drawing" instance=ExtResource("canvas")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Ribbon" type="PanelContainer" parent="Layout/Columns/Right/Split/Drawing"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StripPanel"
+script = ExtResource("ribbon")
+
+[node name="Tools" type="VFlowContainer" parent="Layout/Columns/Right/Split/Drawing/Ribbon"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 2
+theme_override_constants/v_separation = 1
+
+[node name="Select" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Select and move"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("cursor")
+script = ExtResource("ribbon_button")
+
+[node name="Pin" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Place pins"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("tool_pin")
+script = ExtResource("ribbon_button")
+
+[node name="Line" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Draw a line"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("line")
+script = ExtResource("ribbon_button")
+
+[node name="Polygon" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Draw lines or an area: click each corner, double click ends"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("tool_polygon")
+script = ExtResource("ribbon_button")
+
+[node name="Arc" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Draw an arc: click its start, its end, and a point on it"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("tool_arc")
+script = ExtResource("ribbon_button")
+
+[node name="Curve" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Draw a curve: click its start, its end, and two points that pull it"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("tool_curve")
+script = ExtResource("ribbon_button")
+
+[node name="Box" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Draw a box"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("box")
+script = ExtResource("ribbon_button")
+
+[node name="Circle" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Draw a circle"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("circle")
+script = ExtResource("ribbon_button")
+
+[node name="Text" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Place a text"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("text")
+script = ExtResource("ribbon_button")
+
+[node name="TextBox" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Draw a box with text in it"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("text_box")
+script = ExtResource("ribbon_button")
+
+[node name="Separator" type="HSeparator" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+
+[node name="Screen" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Screen: where the program draws pixels"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("screen")
+script = ExtResource("ribbon_button")
+
+[node name="Shaft" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Shaft: turns with spin() and turn()"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("shaft")
+script = ExtResource("ribbon_button")
+
+[node name="Lamp" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Lamp: shines with light()"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("lamp")
+script = ExtResource("ribbon_button")
+
+[node name="Readout" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Readout: shows the text of show()"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("readout")
+script = ExtResource("ribbon_button")
+
+[node name="Button" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Button: presses an input of the program"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("push")
+script = ExtResource("ribbon_button")
+
+[node name="Anchor" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Click the point where the part is held"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("tool_anchor")
+script = ExtResource("ribbon_button")
+
+[node name="Delete" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Delete the selected pin or shape (Del)"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("delete")
+script = ExtResource("ribbon_button")
+
+[node name="Separator2" type="HSeparator" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+
+[node name="Undo" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Undo a change of pins or drawing"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("undo")
+script = ExtResource("ribbon_button")
+
+[node name="Redo" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Redo"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("redo")
+script = ExtResource("ribbon_button")
+
+[node name="Fit" type="Button" parent="Layout/Columns/Right/Split/Drawing/Ribbon/Tools"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Zoom to fit"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("fit")
+script = ExtResource("ribbon_button")
+
+[node name="TryBench" parent="Layout/Columns/Right/Split" instance=ExtResource("bench")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Inspector" type="ScrollContainer" parent="Layout/Columns"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(330, 0)
+vertical_scroll_mode = 4
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Layout/Columns/Inspector"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="PartSettings" type="VBoxContainer" parent="Layout/Columns/Inspector/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Layout/Columns/Inspector/Rows/PartSettings"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Part"
+
+[node name="Grid" type="GridContainer" parent="Layout/Columns/Inspector/Rows/PartSettings"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="DescriptionLabel" type="Label" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Description"
+
+[node name="Description" type="TextEdit" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 56)
+wrap_mode = 1
+
+[node name="CategoryLabel" type="Label" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Category"
+
+[node name="Category" type="LineEdit" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PrefixLabel" type="Label" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Reference"
+
+[node name="Prefix" type="LineEdit" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "U gives U1, U2, ..."
+
+[node name="KeywordsLabel" type="Label" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Keywords"
+
+[node name="Keywords" type="LineEdit" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "More words that find the part in the library"
+
+[node name="DatasheetLabel" type="Label" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Datasheet"
+
+[node name="Datasheet" type="LineEdit" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "https://"
+
+[node name="FootprintLabel" type="Label" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Footprint"
+
+[node name="FootprintRow" type="HBoxContainer" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Footprint" type="LineEdit" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid/FootprintRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "The usual one"
+clear_button_enabled = true
+
+[node name="ChooseFootprint" type="Button" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid/FootprintRow"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Choose it in the library"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("library")
+
+[node name="HasBoxLabel" type="Label" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid" groups=["automatic_body"]]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Box"
+
+[node name="HasBox" type="CheckBox" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid" groups=["automatic_body"]]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Draw a box around the part"
+
+[node name="BodyColorLabel" type="Label" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid" groups=["automatic_body", "body_box"]]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Body color"
+
+[node name="BodyColor" type="ColorPickerButton" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid" groups=["automatic_body", "body_box"]]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 28)
+edit_alpha = false
+
+[node name="SizeLabel" type="Label" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid" groups=["automatic_body"]]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Smallest body"
+
+[node name="Size" type="HBoxContainer" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid" groups=["automatic_body"]]
+layout_mode = 2
+
+[node name="Width" type="SpinBox" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid/Size"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "0 makes the body just large enough"
+max_value = 1000.0
+step = 20.0
+
+[node name="Height" type="SpinBox" parent="Layout/Columns/Inspector/Rows/PartSettings/Grid/Size"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "0 makes the body just large enough"
+max_value = 1000.0
+step = 20.0
+
+[node name="Look" type="Control" parent="Layout/Columns/Inspector/Rows/PartSettings"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 150)
+script = ExtResource("look")
+
+[node name="PinSettings" type="VBoxContainer" parent="Layout/Columns/Inspector/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Layout/Columns/Inspector/Rows/PinSettings"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Pin"
+
+[node name="Grid" type="GridContainer" parent="Layout/Columns/Inspector/Rows/PinSettings"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="PinNumberLabel" type="Label" parent="Layout/Columns/Inspector/Rows/PinSettings/Grid"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Number"
+
+[node name="PinNumber" type="LineEdit" parent="Layout/Columns/Inspector/Rows/PinSettings/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PinLabelLabel" type="Label" parent="Layout/Columns/Inspector/Rows/PinSettings/Grid"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Name"
+
+[node name="PinLabel" type="LineEdit" parent="Layout/Columns/Inspector/Rows/PinSettings/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PinRoleLabel" type="Label" parent="Layout/Columns/Inspector/Rows/PinSettings/Grid"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Function"
+
+[node name="PinRole" type="OptionButton" parent="Layout/Columns/Inspector/Rows/PinSettings/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="PinSideLabel" type="Label" parent="Layout/Columns/Inspector/Rows/PinSettings/Grid"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Side"
+
+[node name="PinSide" type="OptionButton" parent="Layout/Columns/Inspector/Rows/PinSettings/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+selected = 0
+item_count = 4
+popup/item_0/text = "Left"
+popup/item_0/id = 0
+popup/item_1/text = "Right"
+popup/item_1/id = 1
+popup/item_2/text = "Top"
+popup/item_2/id = 2
+popup/item_3/text = "Bottom"
+popup/item_3/id = 3
+
+[node name="PinLengthLabel" type="Label" parent="Layout/Columns/Inspector/Rows/PinSettings/Grid"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Length"
+
+[node name="PinLength" type="SpinBox" parent="Layout/Columns/Inspector/Rows/PinSettings/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 200.0
+step = 5.0
+
+[node name="PinShownLabel" type="Label" parent="Layout/Columns/Inspector/Rows/PinSettings/Grid"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Name"
+
+[node name="PinShown" type="CheckBox" parent="Layout/Columns/Inspector/Rows/PinSettings/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Shown on the symbol"
+
+[node name="ShapeSettings" type="VBoxContainer" parent="Layout/Columns/Inspector/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ShapeTitle" type="Label" parent="Layout/Columns/Inspector/Rows/ShapeSettings"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+
+[node name="Grid" type="GridContainer" parent="Layout/Columns/Inspector/Rows/ShapeSettings"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="ShapeTextLabel" type="Label" parent="Layout/Columns/Inspector/Rows/ShapeSettings/Grid" groups=["shape_text"]]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Text"
+
+[node name="ShapeText" type="LineEdit" parent="Layout/Columns/Inspector/Rows/ShapeSettings/Grid" groups=["shape_text"]]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ColorLabel" type="Label" parent="Layout/Columns/Inspector/Rows/ShapeSettings/Grid"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Color"
+
+[node name="ShapeColor" type="ColorPickerButton" parent="Layout/Columns/Inspector/Rows/ShapeSettings/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 28)
+edit_alpha = false
+
+[node name="FillLabel" type="Label" parent="Layout/Columns/Inspector/Rows/ShapeSettings/Grid" groups=["shape_line"]]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Fill"
+
+[node name="ShapeFill" type="ColorPickerButton" parent="Layout/Columns/Inspector/Rows/ShapeSettings/Grid" groups=["shape_line"]]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 28)
+edit_alpha = true
+
+[node name="WidthLabel" type="Label" parent="Layout/Columns/Inspector/Rows/ShapeSettings/Grid" groups=["shape_line"]]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Line width"
+
+[node name="ShapeWidth" type="SpinBox" parent="Layout/Columns/Inspector/Rows/ShapeSettings/Grid" groups=["shape_line"]]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.5
+max_value = 20.0
+step = 0.1
+
+[node name="Order" type="HBoxContainer" parent="Layout/Columns/Inspector/Rows/ShapeSettings"]
+layout_mode = 2
+
+[node name="Front" type="Button" parent="Layout/Columns/Inspector/Rows/ShapeSettings/Order"]
+layout_mode = 2
+text = "To front"
+
+[node name="Back" type="Button" parent="Layout/Columns/Inspector/Rows/ShapeSettings/Order"]
+layout_mode = 2
+text = "To back"
+
+[node name="Delete" type="Button" parent="Layout/Columns/Inspector/Rows/ShapeSettings/Order"]
+layout_mode = 2
+text = "Delete"
+
+[node name="GroupSettings" type="VBoxContainer" parent="Layout/Columns/Inspector/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+theme_override_constants/separation = 8
+
+[node name="GroupTitle" type="Label" parent="Layout/Columns/Inspector/Rows/GroupSettings"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+
+[node name="Change" type="HBoxContainer" parent="Layout/Columns/Inspector/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+
+[node name="TurnLeft" type="Button" parent="Layout/Columns/Inspector/Rows/Change"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Turn left"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("left")
+
+[node name="TurnRight" type="Button" parent="Layout/Columns/Inspector/Rows/Change"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Turn right (R)"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("right")
+
+[node name="MirrorX" type="Button" parent="Layout/Columns/Inspector/Rows/Change"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Mirror left and right (X)"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("mx")
+
+[node name="MirrorY" type="Button" parent="Layout/Columns/Inspector/Rows/Change"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Mirror up and down (Y)"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("my")
+
+[node name="Duplicate" type="Button" parent="Layout/Columns/Inspector/Rows/Change"]
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Make a copy (Ctrl+D)"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("copy")
+
+[node name="Hint" type="Label" parent="Layout/Columns/Inspector/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+text = "Click a pin or a shape to change it. Drag over several, or hold Shift. Screen, shaft, lamp, readout and button move while the circuit runs."
+
+[node name="Problem" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 22)
+theme_override_colors/font_color = Color(0, 0.392, 0.392, 1)
+autowrap_mode = 3
+
+[node name="FileDialog" type="FileDialog" parent="."]
+title = "Open a pin table"
+ok_button_text = "Open"
+file_mode = 0
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.csv, *.txt, *.tsv;Pin tables")
+
+[node name="Manual" parent="." instance=ExtResource("manual")]
+
+[node name="Discard" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "Discard changes?"
+ok_button_text = "Discard"
+cancel_button_text = "Keep editing"
+dialog_text = "The changes of this part are not saved."
+
+[node name="PinWindow" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "Paste pins"
+initial_position = 1
+size = Vector2i(560, 440)
+visible = false
+ok_button_text = "Replace all pins"
+
+[node name="Rows" type="VBoxContainer" parent="PinWindow"]
+theme_override_constants/separation = 8
+
+[node name="About" type="Label" parent="PinWindow/Rows"]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+text = "One pin per line: number, name, description. Ranges work too: 7-14 D0-D7"
+
+[node name="Table" type="TextEdit" parent="PinWindow/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+placeholder_text = "Copy the pin table from the datasheet and paste it here, one pin per line:
+
+1  GND  Ground
+2  VCC  Supply voltage
+3  SCL  Serial clock
+4  SDA  Serial data"
+
+[node name="OpenFile" type="Button" parent="PinWindow/Rows"]
+layout_mode = 2
+tooltip_text = "Read the pins from a .csv or .txt file"
+size_flags_horizontal = 0
+text = "Open file"
+icon = ExtResource("open")
+
+[node name="SpiceEditor" parent="." instance=ExtResource("spice_editor")]
+unique_name_in_owner = true
+
+[connection signal="pressed" from="Layout/FootprintSide/Row/Choose" to="." method="emit_signal" binds= [&"footprint_requested"]]
+[connection signal="pressed" from="Layout/FootprintSide/Row/New" to="." method="_on_new_footprint"]
+[connection signal="pressed" from="Layout/FootprintSide/Row/Save" to="Layout/FootprintSide/Footprints" method="save"]
+[connection signal="saved" from="Layout/FootprintSide/Footprints" to="." method="_on_footprint_saved"]
+[connection signal="tab_changed" from="Layout/Top/Steps" to="." method="_on_step_changed"]
+[connection signal="pressed" from="Layout/Top/FromLibrary" to="." method="emit_signal" binds= [&"library_requested"]]
+[connection signal="text_changed" from="Layout/Top/PartName" to="." method="_update" unbinds=1]
+[connection signal="text_changed" from="Layout/Columns/Inspector/Rows/PartSettings/Grid/Category" to="." method="_update" unbinds=1]
+[connection signal="text_changed" from="Layout/Columns/Inspector/Rows/PartSettings/Grid/Prefix" to="." method="_update" unbinds=1]
+[connection signal="text_changed" from="Layout/Columns/Inspector/Rows/PartSettings/Grid/Description" to="." method="_update"]
+[connection signal="color_changed" from="Layout/Columns/Inspector/Rows/PartSettings/Grid/BodyColor" to="." method="_update" unbinds=1]
+[connection signal="value_changed" from="Layout/Columns/Inspector/Rows/PartSettings/Grid/Size/Width" to="." method="_update" unbinds=1]
+[connection signal="value_changed" from="Layout/Columns/Inspector/Rows/PartSettings/Grid/Size/Height" to="." method="_update" unbinds=1]
+[connection signal="item_selected" from="Layout/Columns/Pages/BehaviorPage/Grid/Behaviour" to="." method="_on_behaviour_chosen"]
+[connection signal="value_changed" from="Layout/Columns/Pages/BehaviorPage/Grid/Screen/ScreenWidth" to="." method="_update" unbinds=1]
+[connection signal="value_changed" from="Layout/Columns/Pages/BehaviorPage/Grid/Screen/ScreenHeight" to="." method="_update" unbinds=1]
+[connection signal="item_selected" from="Layout/Columns/Pages/BehaviorPage/Grid/Controller" to="." method="_update" unbinds=1]
+[connection signal="item_selected" from="Layout/Columns/Pages/BehaviorPage/Grid/Model" to="." method="_update" unbinds=1]
+[connection signal="text_changed" from="Layout/Columns/Pages/BehaviorPage/Grid/Address" to="." method="_update" unbinds=1]
+[connection signal="text_changed" from="Layout/Columns/Pages/BehaviorPage/Grid/Ohms" to="." method="_update" unbinds=1]
+[connection signal="color_changed" from="Layout/Columns/Pages/BehaviorPage/Grid/Color" to="." method="_update" unbinds=1]
+[connection signal="pressed" from="Layout/Columns/Pages/BehaviorPage/Grid/SpiceRow/Spice" to="." method="_on_spice"]
+[connection signal="value_changed" from="Layout/Columns/Pages/BehaviorPage/Grid/Voltage" to="." method="_update" unbinds=1]
+[connection signal="item_selected" from="Layout/Columns/Pages/SymbolPage/Header/Arrange" to="." method="_on_arrange_chosen"]
+[connection signal="pressed" from="Layout/Columns/Pages/SymbolPage/Header/Add" to="." method="_on_add_pin"]
+[connection signal="pressed" from="PinWindow/Rows/OpenFile" to="FileDialog" method="popup_centered"]
+[connection signal="text_changed" from="Layout/Columns/Inspector/Rows/ShapeSettings/Grid/ShapeText" to="." method="_on_shape_edited" unbinds=1]
+[connection signal="color_changed" from="Layout/Columns/Inspector/Rows/ShapeSettings/Grid/ShapeColor" to="." method="_on_shape_edited" unbinds=1]
+[connection signal="color_changed" from="Layout/Columns/Inspector/Rows/ShapeSettings/Grid/ShapeFill" to="." method="_on_shape_edited" unbinds=1]
+[connection signal="value_changed" from="Layout/Columns/Inspector/Rows/ShapeSettings/Grid/ShapeWidth" to="." method="_on_shape_edited" unbinds=1]
+[connection signal="pressed" from="Layout/Columns/Inspector/Rows/ShapeSettings/Order/Front" to="." method="_move_shape" binds= [true]]
+[connection signal="pressed" from="Layout/Columns/Inspector/Rows/ShapeSettings/Order/Back" to="." method="_move_shape" binds= [false]]
+[connection signal="pressed" from="Layout/Columns/Inspector/Rows/ShapeSettings/Order/Delete" to="Layout/Columns/Right/Split/Drawing/Canvas" method="delete_selected"]
+[connection signal="item_selected" from="Layout/Columns/Pages/BehaviorPage/Helpers/Examples" to="." method="_on_example_chosen"]
+[connection signal="pressed" from="Layout/Columns/Pages/BehaviorPage/Helpers/Help" to="Manual" method="open"]
+[connection signal="example_chosen" from="Manual" to="." method="_use_example"]
+[connection signal="toggled" from="Layout/Columns/Inspector/Rows/PartSettings/Grid/HasBox" to="." method="_update" unbinds=1]
+[connection signal="text_changed" from="Layout/Columns/Pages/BehaviorPage/Split/Code" to="." method="_on_code_changed"]
+[connection signal="pressed" from="Layout/Columns/Right/Split/Drawing/Ribbon/Tools/Undo" to="." method="undo"]
+[connection signal="pressed" from="Layout/Columns/Right/Split/Drawing/Ribbon/Tools/Redo" to="." method="redo"]
+[connection signal="pressed" from="Layout/Columns/Right/Split/Drawing/Ribbon/Tools/Fit" to="Layout/Columns/Right/Split/Drawing/Canvas" method="fit"]
+[connection signal="changed" from="Layout/Columns/Right/Split/Drawing/Canvas" to="." method="_on_drawn"]
+[connection signal="selection_changed" from="Layout/Columns/Right/Split/Drawing/Canvas" to="." method="_on_shape_selected"]
+[connection signal="tool_ended" from="Layout/Columns/Right/Split/Drawing/Canvas" to="." method="_on_tool_ended"]
+[connection signal="prefix_typed" from="Layout/Columns/Right/Split/Drawing/Canvas" to="." method="_on_prefix_typed"]
+[connection signal="pin_typed" from="Layout/Columns/Right/Split/Drawing/Canvas" to="." method="_on_pin_typed"]
+[connection signal="undo_pressed" from="Layout/Columns/Right/Split/Drawing/Canvas" to="." method="undo"]
+[connection signal="redo_pressed" from="Layout/Columns/Right/Split/Drawing/Canvas" to="." method="redo"]
+[connection signal="file_selected" from="FileDialog" to="." method="_on_file_chosen"]
+[connection signal="confirmed" from="." to="." method="_on_save"]
+[connection signal="canceled" from="." to="." method="_on_canceled"]
+[connection signal="confirmed" from="Discard" to="." method="hide"]
+[connection signal="used" from="Layout/Columns/Right/Split/Drawing/Ribbon" to="." method="_on_ribbon"]
+[connection signal="pin_placed" from="Layout/Columns/Right/Split/Drawing/Canvas" to="." method="_on_pin_placed"]
+[connection signal="pins_removed" from="Layout/Columns/Right/Split/Drawing/Canvas" to="." method="_on_pins_removed"]
+
+[connection signal="pressed" from="Layout/Columns/Pages/SymbolPage/Header/Paste" to="." method="_on_paste_pins"]
+[connection signal="confirmed" from="PinWindow" to="." method="_on_pins_pasted"]
+[connection signal="text_changed" from="Layout/Columns/Inspector/Rows/PartSettings/Grid/Keywords" to="." method="_update" unbinds=1]
+[connection signal="text_changed" from="Layout/Columns/Inspector/Rows/PartSettings/Grid/Datasheet" to="." method="_update" unbinds=1]
+[connection signal="text_changed" from="Layout/Columns/Inspector/Rows/PartSettings/Grid/FootprintRow/Footprint" to="." method="_update" unbinds=1]
+[connection signal="pressed" from="Layout/Columns/Inspector/Rows/PartSettings/Grid/FootprintRow/ChooseFootprint" to="." method="emit_signal" binds= [&"footprint_requested"]]
+[connection signal="text_changed" from="Layout/Columns/Inspector/Rows/PinSettings/Grid/PinNumber" to="." method="_on_pin_edited" unbinds=1 binds= ["PinNumber"]]
+[connection signal="text_changed" from="Layout/Columns/Inspector/Rows/PinSettings/Grid/PinLabel" to="." method="_on_pin_edited" unbinds=1 binds= ["PinLabel"]]
+[connection signal="item_selected" from="Layout/Columns/Inspector/Rows/PinSettings/Grid/PinRole" to="." method="_on_pin_edited" unbinds=1 binds= ["PinRole"]]
+[connection signal="item_selected" from="Layout/Columns/Inspector/Rows/PinSettings/Grid/PinSide" to="." method="_on_pin_edited" unbinds=1 binds= ["PinSide"]]
+[connection signal="value_changed" from="Layout/Columns/Inspector/Rows/PinSettings/Grid/PinLength" to="." method="_on_pin_edited" unbinds=1 binds= ["PinLength"]]
+[connection signal="toggled" from="Layout/Columns/Inspector/Rows/PinSettings/Grid/PinShown" to="." method="_on_pin_edited" unbinds=1 binds= ["PinShown"]]
+[connection signal="pressed" from="Layout/Columns/Inspector/Rows/Change/TurnLeft" to="Layout/Columns/Right/Split/Drawing/Canvas" method="turn_left"]
+[connection signal="pressed" from="Layout/Columns/Inspector/Rows/Change/TurnRight" to="Layout/Columns/Right/Split/Drawing/Canvas" method="turn_right"]
+[connection signal="pressed" from="Layout/Columns/Inspector/Rows/Change/MirrorX" to="Layout/Columns/Right/Split/Drawing/Canvas" method="mirror_x"]
+[connection signal="pressed" from="Layout/Columns/Inspector/Rows/Change/MirrorY" to="Layout/Columns/Right/Split/Drawing/Canvas" method="mirror_y"]
+[connection signal="pressed" from="Layout/Columns/Inspector/Rows/Change/Duplicate" to="Layout/Columns/Right/Split/Drawing/Canvas" method="duplicate_chosen"]
+[connection signal="window_input" from="." to="." method="_on_window_input"]
+[connection signal="custom_action" from="." to="." method="_on_copy"]
+[connection signal="pins_added" from="Layout/Columns/Right/Split/Drawing/Canvas" to="." method="_on_pins_added"]

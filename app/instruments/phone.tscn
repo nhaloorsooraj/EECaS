@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://instruments/phone.gd" id="script"]
+
+[node name="Phone" type="Window"]
+title = "Phone"
+initial_position = 1
+size = Vector2i(360, 520)
+min_size = Vector2i(300, 320)
+visible = false
+transient = false
+always_on_top = true
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Back" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"StripPanel"
+
+[node name="Body" type="VBoxContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+theme_override_constants/separation = 8
+
+[node name="Head" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+
+[node name="Module" type="OptionButton" parent="Body/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "The Bluetooth module that the phone talks to"
+
+[node name="Clear" type="Button" parent="Body/Head"]
+layout_mode = 2
+text = "Clear"
+
+[node name="State" type="Label" parent="Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+
+[node name="Chat" type="TextEdit" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+editable = false
+wrap_mode = 1
+
+[node name="Foot" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+
+[node name="Text" type="LineEdit" parent="Body/Foot"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Text to send"
+keep_editing_on_text_submit = true
+
+[node name="Ending" type="OptionButton" parent="Body/Foot"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "What goes behind each text"
+selected = 1
+item_count = 3
+popup/item_0/text = "nothing"
+popup/item_0/id = 0
+popup/item_1/text = "new line"
+popup/item_1/id = 1
+popup/item_2/text = "CR + LF"
+popup/item_2/id = 2
+
+[node name="Send" type="Button" parent="Body/Foot"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Send"
+
+[connection signal="close_requested" from="." to="." method="hide"]
+[connection signal="window_input" from="." to="." method="_on_window_input"]
+[connection signal="item_selected" from="Body/Head/Module" to="." method="_show"]
+[connection signal="pressed" from="Body/Head/Clear" to="." method="_on_clear"]
+[connection signal="text_submitted" from="Body/Foot/Text" to="." method="_on_send"]
+[connection signal="pressed" from="Body/Foot/Send" to="." method="_on_send"]

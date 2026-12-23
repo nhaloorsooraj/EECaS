@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://spice/plot_pane.gd" id="pane"]
+[ext_resource type="Script" path="res://spice/plot_view.gd" id="plot"]
+[ext_resource type="Texture2D" path="res://theme/close.svg" id="close"]
+
+[node name="PlotPane" type="VBoxContainer"]
+custom_minimum_size = Vector2(200, 160)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("pane")
+
+[node name="Head" type="HBoxContainer" parent="."]
+visible = false
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+text_overrun_behavior = 3
+
+[node name="Close" type="Button" parent="Head"]
+layout_mode = 2
+tooltip_text = "Close this plot"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("close")
+
+[node name="Plot" type="Control" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 2
+script = ExtResource("plot")
+
+[connection signal="pressed" from="Head/Close" to="." method="emit_signal" binds= [&"closed"]]

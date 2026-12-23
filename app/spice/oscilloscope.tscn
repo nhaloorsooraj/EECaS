@@ -1,0 +1,198 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://spice/oscilloscope.gd" id="script"]
+[ext_resource type="Script" path="res://spice/plot_view.gd" id="plot"]
+[ext_resource type="Script" path="res://spice/measure_table.gd" id="table"]
+
+[node name="Oscilloscope" type="Window"]
+title = "Oscilloscope"
+initial_position = 1
+size = Vector2i(860, 560)
+min_size = Vector2i(640, 400)
+visible = false
+transient = false
+always_on_top = true
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Back" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"StripPanel"
+
+[node name="Body" type="HBoxContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+theme_override_constants/separation = 10
+
+[node name="Left" type="VBoxContainer" parent="Body"]
+layout_mode = 2
+custom_minimum_size = Vector2(200, 0)
+theme_override_constants/separation = 8
+
+[node name="Probes" type="VBoxContainer" parent="Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="P1" type="Button" parent="Body/Left/Probes"]
+layout_mode = 2
+toggle_mode = true
+alignment = 0
+clip_text = true
+tooltip_text = "The next click on the schematic measures with this channel"
+text = "1"
+
+[node name="P2" type="Button" parent="Body/Left/Probes"]
+layout_mode = 2
+toggle_mode = true
+alignment = 0
+clip_text = true
+tooltip_text = "The next click on the schematic measures with this channel"
+text = "2"
+
+[node name="P3" type="Button" parent="Body/Left/Probes"]
+layout_mode = 2
+toggle_mode = true
+alignment = 0
+clip_text = true
+tooltip_text = "The next click on the schematic measures with this channel"
+text = "3"
+
+[node name="P4" type="Button" parent="Body/Left/Probes"]
+layout_mode = 2
+toggle_mode = true
+alignment = 0
+clip_text = true
+tooltip_text = "The next click on the schematic measures with this channel"
+text = "4"
+
+[node name="Clear" type="Button" parent="Body/Left"]
+layout_mode = 2
+text = "Remove all"
+
+[node name="Fields" type="GridContainer" parent="Body/Left"]
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 10
+
+[node name="L1" type="Label" parent="Body/Left/Fields"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Width"
+
+[node name="Span" type="OptionButton" parent="Body/Left/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="L2" type="Label" parent="Body/Left/Fields"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Trigger"
+
+[node name="Trigger" type="OptionButton" parent="Body/Left/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="L3" type="Label" parent="Body/Left/Fields"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Edge"
+
+[node name="Edge" type="OptionButton" parent="Body/Left/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+item_count = 3
+size_flags_horizontal = 3
+popup/item_0/text = "Rising"
+popup/item_1/text = "Falling"
+popup/item_2/text = "Both"
+popup/item_0/id = 0
+popup/item_1/id = 1
+popup/item_2/id = 2
+selected = 0
+
+[node name="L4" type="Label" parent="Body/Left/Fields"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Level"
+
+[node name="Level" type="LineEdit" parent="Body/Left/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "1.65 V"
+
+[node name="L5" type="Label" parent="Body/Left/Fields"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Mode"
+
+[node name="Mode" type="OptionButton" parent="Body/Left/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+item_count = 3
+size_flags_horizontal = 3
+popup/item_0/text = "Auto"
+popup/item_1/text = "Only with trigger"
+popup/item_2/text = "Once"
+popup/item_0/id = 0
+popup/item_1/id = 1
+popup/item_2/id = 2
+selected = 0
+
+[node name="Run" type="Button" parent="Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Stop"
+
+[node name="State" type="Label" parent="Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+
+[node name="Space" type="Control" parent="Body/Left"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Rulers" type="CheckBox" parent="Body/Left"]
+layout_mode = 2
+text = "Rulers"
+
+[node name="Right" type="VBoxContainer" parent="Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Plot" type="Control" parent="Body/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 2
+script = ExtResource("plot")
+
+[node name="Values" type="Tree" parent="Body/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 140)
+column_titles_visible = true
+hide_root = true
+script = ExtResource("table")
+
+[connection signal="close_requested" from="." to="." method="hide"]
+[connection signal="window_input" from="." to="." method="_on_window_input"]
+[connection signal="pressed" from="Body/Left/Clear" to="." method="_on_clear"]
+[connection signal="pressed" from="Body/Left/Run" to="." method="_on_run"]
+[connection signal="item_selected" from="Body/Left/Fields/Span" to="." method="_changed" unbinds=1]
+[connection signal="item_selected" from="Body/Left/Fields/Trigger" to="." method="_changed" unbinds=1]
+[connection signal="item_selected" from="Body/Left/Fields/Edge" to="." method="_changed" unbinds=1]
+[connection signal="item_selected" from="Body/Left/Fields/Mode" to="." method="_changed" unbinds=1]
+[connection signal="text_submitted" from="Body/Left/Fields/Level" to="." method="_changed" unbinds=1]
+[connection signal="toggled" from="Body/Left/Rulers" to="Body/Right/Plot" method="toggle_rulers" unbinds=1]
+[connection signal="rulers_moved" from="Body/Right/Plot" to="Body/Right/Values" method="show_curves"]

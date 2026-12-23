@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://ui/find_dialog.gd" id="script"]
+
+[node name="FindDialog" type="AcceptDialog"]
+title = "Find and replace"
+initial_position = 1
+size = Vector2i(560, 360)
+exclusive = false
+visible = false
+ok_button_text = "Close"
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Column" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 8
+
+[node name="Grid" type="GridContainer" parent="Column"]
+layout_mode = 2
+columns = 2
+
+[node name="WhatLabel" type="Label" parent="Column/Grid"]
+layout_mode = 2
+text = "Find"
+
+[node name="What" type="LineEdit" parent="Column/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="WithLabel" type="Label" parent="Column/Grid"]
+layout_mode = 2
+text = "Replace with"
+
+[node name="With" type="LineEdit" parent="Column/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Options" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+
+[node name="Case" type="CheckBox" parent="Column/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Match case"
+
+[node name="Whole" type="CheckBox" parent="Column/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Whole words"
+
+[node name="Pins" type="CheckBox" parent="Column/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Pins too"
+
+[node name="List" type="Tree" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+columns = 3
+hide_root = true
+select_mode = 1
+
+[node name="Actions" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+
+[node name="Status" type="Label" parent="Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = "MutedLabel"
+
+[node name="Replace" type="Button" parent="Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Replace"
+
+[node name="ReplaceAll" type="Button" parent="Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Replace all"
+
+[connection signal="text_changed" from="Column/Grid/What" to="." method="search"]
+[connection signal="toggled" from="Column/Options/Case" to="." method="search"]
+[connection signal="toggled" from="Column/Options/Whole" to="." method="search"]
+[connection signal="toggled" from="Column/Options/Pins" to="." method="search"]
+[connection signal="item_selected" from="Column/List" to="." method="_on_selected"]
+[connection signal="pressed" from="Column/Actions/Replace" to="." method="_on_replace"]
+[connection signal="pressed" from="Column/Actions/ReplaceAll" to="." method="_on_replace_all"]

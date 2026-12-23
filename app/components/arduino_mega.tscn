@@ -1,0 +1,962 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://schematic/part_base.tscn" id="base"]
+[ext_resource type="Script" path="res://components/board_part.gd" id="script"]
+[ext_resource type="Script" path="res://schematic/pin.gd" id="pin"]
+[ext_resource type="FontFile" path="res://fonts/Symbol.otf" id="font"]
+
+[sub_resource type="Gradient" id="glow"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 0.95, 1, 1, 1, 0.35, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="glow_texture"]
+gradient = SubResource("glow")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+
+[sub_resource type="StyleBoxFlat" id="pcb"]
+bg_color = Color(0, 0.38, 0.42, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.1, 0.55, 0.6, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+shadow_color = Color(0, 0, 0, 0.12)
+shadow_size = 5
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="metal"]
+bg_color = Color(0.72, 0.75, 0.8, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.9, 0.92, 0.95, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="dark"]
+bg_color = Color(0.075, 0.086, 0.106, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.23, 0.28, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="white"]
+bg_color = Color(0.87, 0.89, 0.92, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="led"]
+bg_color = Color(0.16, 0.33, 0.22, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[node name="ArduinoMega" instance=ExtResource("base")]
+script = ExtResource("script")
+part_name = "Arduino Mega 2560"
+category = "Boards"
+description = "An emulated Arduino Mega 2560 (ATmega2560) that runs real Arduino sketches, C and assembly. Select it to edit and run its code."
+part_size = Vector2(200, 966)
+dark_body = true
+symbol = "res://schematic/symbols/arduino_mega_symbol.tscn"
+chip = "atmega2560"
+model = "mega"
+languages = PackedStringArray("c", "arduino", "asm")
+language = "arduino"
+logic = 5.0
+gpio = {"D0": 0, "D1": 1, "D2": 2, "D3": 3, "D4": 4, "D5": 5, "D6": 6, "D7": 7, "D8": 8, "D9": 9, "D10": 10, "D11": 11, "D12": 12, "D13": 13, "D14": 14, "D15": 15, "D16": 16, "D17": 17, "D18": 18, "D19": 19, "D20": 20, "D21": 21, "D22": 22, "D23": 23, "D24": 24, "D25": 25, "D26": 26, "D27": 27, "D28": 28, "D29": 29, "D30": 30, "D31": 31, "D32": 32, "D33": 33, "D34": 34, "D35": 35, "D36": 36, "D37": 37, "D38": 38, "D39": 39, "D40": 40, "D41": 41, "D42": 42, "D43": 43, "D44": 44, "D45": 45, "D46": 46, "D47": 47, "D48": 48, "D49": 49, "D50": 50, "D51": 51, "D52": 52, "D53": 53, "A0": 54, "A1": 55, "A2": 56, "A3": 57, "A4": 58, "A5": 59, "A6": 60, "A7": 61, "A8": 62, "A9": 63, "A10": 64, "A11": 65, "A12": 66, "A13": 67, "A14": 68, "A15": 69}
+analog = {"A0": 0, "A1": 1, "A2": 2, "A3": 3, "A4": 4, "A5": 5, "A6": 6, "A7": 7, "A8": 8, "A9": 9, "A10": 10, "A11": 11, "A12": 12, "A13": 13, "A14": 14, "A15": 15}
+power = {"3V3": 3.3, "5V": 5.0, "IOREF": 5.0, "5V_2": 5.0, "5V_3": 5.0}
+reset_pin = "RESET"
+led = 13
+joined = [["D20", "SDA"], ["D21", "SCL"]]
+
+[node name="Board" type="Panel" parent="Symbol"]
+offset_left = -82.0
+offset_top = -470.0
+offset_right = 82.0
+offset_bottom = 470.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("pcb")
+
+[node name="USB" type="Panel" parent="Symbol"]
+offset_left = -22.0
+offset_top = -483.0
+offset_right = 22.0
+offset_bottom = -452.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("metal")
+
+[node name="Jack" type="Panel" parent="Symbol"]
+offset_left = 28.0
+offset_top = -476.0
+offset_right = 52.0
+offset_bottom = -446.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("dark")
+
+[node name="LED" type="Panel" parent="Symbol"]
+offset_left = -5.0
+offset_top = -72.0
+offset_right = 5.0
+offset_bottom = -66.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("led")
+
+[node name="LEDGlow" type="Sprite2D" parent="Symbol"]
+visible = false
+modulate = Color(1, 0.75, 0.25, 1)
+material = SubResource("add")
+position = Vector2(0, -69)
+scale = Vector2(0.9, 0.9)
+texture = SubResource("glow_texture")
+
+[node name="LEDText" type="Label" parent="Symbol"]
+offset_left = -10.0
+offset_top = -63.5
+offset_right = 10.0
+offset_bottom = -54.5
+theme_override_colors/font_color = Color(0.85, 0.95, 0.97, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 6
+text = "L"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Chip" type="Panel" parent="Symbol"]
+offset_left = -12.0
+offset_top = -40.0
+offset_right = 12.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("dark")
+
+[node name="ChipText" type="Label" parent="Symbol"]
+offset_left = -20.0
+offset_top = 9.0
+offset_right = 20.0
+offset_bottom = 21.0
+theme_override_colors/font_color = Color(0.79, 0.83, 0.91, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 6
+text = "ATmega\n328P"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Reset" type="Panel" parent="Symbol"]
+offset_left = -7.0
+offset_top = -100.0
+offset_right = 7.0
+offset_bottom = -86.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("white")
+
+[node name="Brand" type="Label" parent="Symbol"]
+offset_left = -30.0
+offset_top = 436.0
+offset_right = 30.0
+offset_bottom = 460.0
+theme_override_colors/font_color = Color(0.85, 0.95, 0.97, 1)
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 8
+text = "ARDUINO\nUNO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="IOREF" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -440)
+script = ExtResource("pin")
+label = "IOREF"
+number = "2"
+side = 0
+length = 18
+pad = true
+
+[node name="RESET" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -420)
+script = ExtResource("pin")
+label = "RESET"
+number = "3"
+side = 0
+length = 18
+pad = true
+
+[node name="3V3" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -400)
+script = ExtResource("pin")
+label = "3V3"
+number = "4"
+side = 0
+length = 18
+pad = true
+
+[node name="5V" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -380)
+script = ExtResource("pin")
+label = "5V"
+number = "5"
+side = 0
+length = 18
+pad = true
+
+[node name="GND1" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -360)
+script = ExtResource("pin")
+label = "GND"
+number = "6"
+side = 0
+length = 18
+pad = true
+
+[node name="GND2" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -340)
+script = ExtResource("pin")
+label = "GND"
+number = "7"
+side = 0
+length = 18
+pad = true
+
+[node name="VIN" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -320)
+script = ExtResource("pin")
+label = "VIN"
+number = "8"
+side = 0
+length = 18
+pad = true
+
+[node name="A0" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -280)
+script = ExtResource("pin")
+label = "A0"
+number = "9"
+side = 0
+length = 18
+pad = true
+
+[node name="A1" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -260)
+script = ExtResource("pin")
+label = "A1"
+number = "10"
+side = 0
+length = 18
+pad = true
+
+[node name="A2" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -240)
+script = ExtResource("pin")
+label = "A2"
+number = "11"
+side = 0
+length = 18
+pad = true
+
+[node name="A3" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -220)
+script = ExtResource("pin")
+label = "A3"
+number = "12"
+side = 0
+length = 18
+pad = true
+
+[node name="A4" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -200)
+script = ExtResource("pin")
+label = "A4"
+number = "13"
+side = 0
+length = 18
+pad = true
+
+[node name="A5" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -180)
+script = ExtResource("pin")
+label = "A5"
+number = "14"
+side = 0
+length = 18
+pad = true
+
+[node name="A6" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -160)
+script = ExtResource("pin")
+label = "A6"
+number = "15"
+side = 0
+length = 18
+pad = true
+
+[node name="A7" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -140)
+script = ExtResource("pin")
+label = "A7"
+number = "16"
+side = 0
+length = 18
+pad = true
+
+[node name="A8" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -120)
+script = ExtResource("pin")
+label = "A8"
+number = "17"
+side = 0
+length = 18
+pad = true
+
+[node name="A9" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -100)
+script = ExtResource("pin")
+label = "A9"
+number = "18"
+side = 0
+length = 18
+pad = true
+
+[node name="A10" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -80)
+script = ExtResource("pin")
+label = "A10"
+number = "19"
+side = 0
+length = 18
+pad = true
+
+[node name="A11" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -60)
+script = ExtResource("pin")
+label = "A11"
+number = "20"
+side = 0
+length = 18
+pad = true
+
+[node name="A12" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -40)
+script = ExtResource("pin")
+label = "A12"
+number = "21"
+side = 0
+length = 18
+pad = true
+
+[node name="A13" type="Marker2D" parent="Pins"]
+position = Vector2(-100, -20)
+script = ExtResource("pin")
+label = "A13"
+number = "22"
+side = 0
+length = 18
+pad = true
+
+[node name="A14" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 0)
+script = ExtResource("pin")
+label = "A14"
+number = "23"
+side = 0
+length = 18
+pad = true
+
+[node name="A15" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 20)
+script = ExtResource("pin")
+label = "A15"
+number = "24"
+side = 0
+length = 18
+pad = true
+
+[node name="5V_2" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 60)
+script = ExtResource("pin")
+label = "5V"
+number = "51"
+side = 0
+length = 18
+pad = true
+
+[node name="D22" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 80)
+script = ExtResource("pin")
+label = "D22"
+number = "53"
+side = 0
+length = 18
+pad = true
+
+[node name="D24" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 100)
+script = ExtResource("pin")
+label = "D24"
+number = "55"
+side = 0
+length = 18
+pad = true
+
+[node name="D26" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 120)
+script = ExtResource("pin")
+label = "D26"
+number = "57"
+side = 0
+length = 18
+pad = true
+
+[node name="D28" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 140)
+script = ExtResource("pin")
+label = "D28"
+number = "59"
+side = 0
+length = 18
+pad = true
+
+[node name="D30" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 160)
+script = ExtResource("pin")
+label = "D30"
+number = "61"
+side = 0
+length = 18
+pad = true
+
+[node name="D32" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 180)
+script = ExtResource("pin")
+label = "D32"
+number = "63"
+side = 0
+length = 18
+pad = true
+
+[node name="D34" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 200)
+script = ExtResource("pin")
+label = "D34"
+number = "65"
+side = 0
+length = 18
+pad = true
+
+[node name="D36" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 220)
+script = ExtResource("pin")
+label = "D36"
+number = "67"
+side = 0
+length = 18
+pad = true
+
+[node name="D38" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 240)
+script = ExtResource("pin")
+label = "D38"
+number = "69"
+side = 0
+length = 18
+pad = true
+
+[node name="D40" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 260)
+script = ExtResource("pin")
+label = "D40"
+number = "71"
+side = 0
+length = 18
+pad = true
+
+[node name="D42" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 280)
+script = ExtResource("pin")
+label = "D42"
+number = "73"
+side = 0
+length = 18
+pad = true
+
+[node name="D44" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 300)
+script = ExtResource("pin")
+label = "D44"
+number = "75"
+side = 0
+length = 18
+pad = true
+
+[node name="D46" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 320)
+script = ExtResource("pin")
+label = "D46"
+number = "77"
+side = 0
+length = 18
+pad = true
+
+[node name="D48" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 340)
+script = ExtResource("pin")
+label = "D48"
+number = "79"
+side = 0
+length = 18
+pad = true
+
+[node name="D50" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 360)
+script = ExtResource("pin")
+label = "D50/MISO"
+number = "81"
+side = 0
+length = 18
+pad = true
+
+[node name="D52" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 380)
+script = ExtResource("pin")
+label = "D52/SCK"
+number = "83"
+side = 0
+length = 18
+pad = true
+
+[node name="GND4" type="Marker2D" parent="Pins"]
+position = Vector2(-100, 400)
+script = ExtResource("pin")
+label = "GND"
+number = "85"
+side = 0
+length = 18
+pad = true
+
+[node name="SCL" type="Marker2D" parent="Pins"]
+position = Vector2(100, -440)
+script = ExtResource("pin")
+label = "SCL"
+number = "50"
+side = 1
+length = 18
+pad = true
+
+[node name="SDA" type="Marker2D" parent="Pins"]
+position = Vector2(100, -420)
+script = ExtResource("pin")
+label = "SDA"
+number = "49"
+side = 1
+length = 18
+pad = true
+
+[node name="AREF" type="Marker2D" parent="Pins"]
+position = Vector2(100, -400)
+script = ExtResource("pin")
+label = "AREF"
+number = "48"
+side = 1
+length = 18
+pad = true
+
+[node name="GND3" type="Marker2D" parent="Pins"]
+position = Vector2(100, -380)
+script = ExtResource("pin")
+label = "GND"
+number = "47"
+side = 1
+length = 18
+pad = true
+
+[node name="D13" type="Marker2D" parent="Pins"]
+position = Vector2(100, -360)
+script = ExtResource("pin")
+label = "D13"
+number = "46"
+side = 1
+length = 18
+pad = true
+
+[node name="D12" type="Marker2D" parent="Pins"]
+position = Vector2(100, -340)
+script = ExtResource("pin")
+label = "D12"
+number = "45"
+side = 1
+length = 18
+pad = true
+
+[node name="D11" type="Marker2D" parent="Pins"]
+position = Vector2(100, -320)
+script = ExtResource("pin")
+label = "D11"
+number = "44"
+side = 1
+length = 18
+pad = true
+
+[node name="D10" type="Marker2D" parent="Pins"]
+position = Vector2(100, -300)
+script = ExtResource("pin")
+label = "D10"
+number = "43"
+side = 1
+length = 18
+pad = true
+
+[node name="D9" type="Marker2D" parent="Pins"]
+position = Vector2(100, -280)
+script = ExtResource("pin")
+label = "D9"
+number = "42"
+side = 1
+length = 18
+pad = true
+
+[node name="D8" type="Marker2D" parent="Pins"]
+position = Vector2(100, -260)
+script = ExtResource("pin")
+label = "D8"
+number = "41"
+side = 1
+length = 18
+pad = true
+
+[node name="D7" type="Marker2D" parent="Pins"]
+position = Vector2(100, -240)
+script = ExtResource("pin")
+label = "D7"
+number = "40"
+side = 1
+length = 18
+pad = true
+
+[node name="D6" type="Marker2D" parent="Pins"]
+position = Vector2(100, -220)
+script = ExtResource("pin")
+label = "D6"
+number = "39"
+side = 1
+length = 18
+pad = true
+
+[node name="D5" type="Marker2D" parent="Pins"]
+position = Vector2(100, -200)
+script = ExtResource("pin")
+label = "D5"
+number = "38"
+side = 1
+length = 18
+pad = true
+
+[node name="D4" type="Marker2D" parent="Pins"]
+position = Vector2(100, -180)
+script = ExtResource("pin")
+label = "D4"
+number = "37"
+side = 1
+length = 18
+pad = true
+
+[node name="D3" type="Marker2D" parent="Pins"]
+position = Vector2(100, -160)
+script = ExtResource("pin")
+label = "D3"
+number = "36"
+side = 1
+length = 18
+pad = true
+
+[node name="D2" type="Marker2D" parent="Pins"]
+position = Vector2(100, -140)
+script = ExtResource("pin")
+label = "D2"
+number = "35"
+side = 1
+length = 18
+pad = true
+
+[node name="D1" type="Marker2D" parent="Pins"]
+position = Vector2(100, -120)
+script = ExtResource("pin")
+label = "D1/TX"
+number = "34"
+side = 1
+length = 18
+pad = true
+
+[node name="D0" type="Marker2D" parent="Pins"]
+position = Vector2(100, -100)
+script = ExtResource("pin")
+label = "D0/RX"
+number = "33"
+side = 1
+length = 18
+pad = true
+
+[node name="D14" type="Marker2D" parent="Pins"]
+position = Vector2(100, -80)
+script = ExtResource("pin")
+label = "D14/TX3"
+number = "32"
+side = 1
+length = 18
+pad = true
+
+[node name="D15" type="Marker2D" parent="Pins"]
+position = Vector2(100, -60)
+script = ExtResource("pin")
+label = "D15/RX3"
+number = "31"
+side = 1
+length = 18
+pad = true
+
+[node name="D16" type="Marker2D" parent="Pins"]
+position = Vector2(100, -40)
+script = ExtResource("pin")
+label = "D16/TX2"
+number = "30"
+side = 1
+length = 18
+pad = true
+
+[node name="D17" type="Marker2D" parent="Pins"]
+position = Vector2(100, -20)
+script = ExtResource("pin")
+label = "D17/RX2"
+number = "29"
+side = 1
+length = 18
+pad = true
+
+[node name="D18" type="Marker2D" parent="Pins"]
+position = Vector2(100, 0)
+script = ExtResource("pin")
+label = "D18/TX1"
+number = "28"
+side = 1
+length = 18
+pad = true
+
+[node name="D19" type="Marker2D" parent="Pins"]
+position = Vector2(100, 20)
+script = ExtResource("pin")
+label = "D19/RX1"
+number = "27"
+side = 1
+length = 18
+pad = true
+
+[node name="D20" type="Marker2D" parent="Pins"]
+position = Vector2(100, 40)
+script = ExtResource("pin")
+label = "D20/SDA"
+number = "26"
+side = 1
+length = 18
+pad = true
+
+[node name="D21" type="Marker2D" parent="Pins"]
+position = Vector2(100, 60)
+script = ExtResource("pin")
+label = "D21/SCL"
+number = "25"
+side = 1
+length = 18
+pad = true
+
+[node name="5V_3" type="Marker2D" parent="Pins"]
+position = Vector2(100, 100)
+script = ExtResource("pin")
+label = "5V"
+number = "52"
+side = 1
+length = 18
+pad = true
+
+[node name="D23" type="Marker2D" parent="Pins"]
+position = Vector2(100, 120)
+script = ExtResource("pin")
+label = "D23"
+number = "54"
+side = 1
+length = 18
+pad = true
+
+[node name="D25" type="Marker2D" parent="Pins"]
+position = Vector2(100, 140)
+script = ExtResource("pin")
+label = "D25"
+number = "56"
+side = 1
+length = 18
+pad = true
+
+[node name="D27" type="Marker2D" parent="Pins"]
+position = Vector2(100, 160)
+script = ExtResource("pin")
+label = "D27"
+number = "58"
+side = 1
+length = 18
+pad = true
+
+[node name="D29" type="Marker2D" parent="Pins"]
+position = Vector2(100, 180)
+script = ExtResource("pin")
+label = "D29"
+number = "60"
+side = 1
+length = 18
+pad = true
+
+[node name="D31" type="Marker2D" parent="Pins"]
+position = Vector2(100, 200)
+script = ExtResource("pin")
+label = "D31"
+number = "62"
+side = 1
+length = 18
+pad = true
+
+[node name="D33" type="Marker2D" parent="Pins"]
+position = Vector2(100, 220)
+script = ExtResource("pin")
+label = "D33"
+number = "64"
+side = 1
+length = 18
+pad = true
+
+[node name="D35" type="Marker2D" parent="Pins"]
+position = Vector2(100, 240)
+script = ExtResource("pin")
+label = "D35"
+number = "66"
+side = 1
+length = 18
+pad = true
+
+[node name="D37" type="Marker2D" parent="Pins"]
+position = Vector2(100, 260)
+script = ExtResource("pin")
+label = "D37"
+number = "68"
+side = 1
+length = 18
+pad = true
+
+[node name="D39" type="Marker2D" parent="Pins"]
+position = Vector2(100, 280)
+script = ExtResource("pin")
+label = "D39"
+number = "70"
+side = 1
+length = 18
+pad = true
+
+[node name="D41" type="Marker2D" parent="Pins"]
+position = Vector2(100, 300)
+script = ExtResource("pin")
+label = "D41"
+number = "72"
+side = 1
+length = 18
+pad = true
+
+[node name="D43" type="Marker2D" parent="Pins"]
+position = Vector2(100, 320)
+script = ExtResource("pin")
+label = "D43"
+number = "74"
+side = 1
+length = 18
+pad = true
+
+[node name="D45" type="Marker2D" parent="Pins"]
+position = Vector2(100, 340)
+script = ExtResource("pin")
+label = "D45"
+number = "76"
+side = 1
+length = 18
+pad = true
+
+[node name="D47" type="Marker2D" parent="Pins"]
+position = Vector2(100, 360)
+script = ExtResource("pin")
+label = "D47"
+number = "78"
+side = 1
+length = 18
+pad = true
+
+[node name="D49" type="Marker2D" parent="Pins"]
+position = Vector2(100, 380)
+script = ExtResource("pin")
+label = "D49"
+number = "80"
+side = 1
+length = 18
+pad = true
+
+[node name="D51" type="Marker2D" parent="Pins"]
+position = Vector2(100, 400)
+script = ExtResource("pin")
+label = "D51/MOSI"
+number = "82"
+side = 1
+length = 18
+pad = true
+
+[node name="D53" type="Marker2D" parent="Pins"]
+position = Vector2(100, 420)
+script = ExtResource("pin")
+label = "D53/SS"
+number = "84"
+side = 1
+length = 18
+pad = true
+
+[node name="GND5" type="Marker2D" parent="Pins"]
+position = Vector2(100, 440)
+script = ExtResource("pin")
+label = "GND"
+number = "86"
+side = 1
+length = 18
+pad = true
+
+[node name="Reference" parent="."]
+offset_left = -15.0
+offset_top = -500.0
+offset_right = 15.0
+offset_bottom = -487.0
+
+[node name="Value" parent="."]
+visible = false
+offset_left = -20.0
+offset_top = 484.0
+offset_right = 20.0
+offset_bottom = 497.0

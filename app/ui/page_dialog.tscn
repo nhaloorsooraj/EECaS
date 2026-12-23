@@ -1,0 +1,200 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://ui/page_dialog.gd" id="script"]
+
+[node name="PageDialog" type="ConfirmationDialog"]
+title = "Page settings"
+initial_position = 1
+size = Vector2i(460, 430)
+visible = false
+ok_button_text = "OK"
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 8
+
+[node name="Grid" type="GridContainer" parent="Rows"]
+layout_mode = 2
+columns = 2
+
+[node name="PaperLabel" type="Label" parent="Rows/Grid"]
+layout_mode = 2
+text = "Paper"
+
+[node name="PaperRow" type="HBoxContainer" parent="Rows/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Paper" type="OptionButton" parent="Rows/Grid/PaperRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Upright" type="CheckBox" parent="Rows/Grid/PaperRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Upright"
+
+[node name="TitleLabel" type="Label" parent="Rows/Grid"]
+layout_mode = 2
+text = "Title"
+
+[node name="Title" type="LineEdit" parent="Rows/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DateLabel" type="Label" parent="Rows/Grid"]
+layout_mode = 2
+text = "Date"
+
+[node name="DateRow" type="HBoxContainer" parent="Rows/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Date" type="LineEdit" parent="Rows/Grid/DateRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Today" type="Button" parent="Rows/Grid/DateRow"]
+layout_mode = 2
+text = "Today"
+
+[node name="RevLabel" type="Label" parent="Rows/Grid"]
+layout_mode = 2
+text = "Revision"
+
+[node name="Rev" type="LineEdit" parent="Rows/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CompanyLabel" type="Label" parent="Rows/Grid"]
+layout_mode = 2
+text = "Company"
+
+[node name="Company" type="LineEdit" parent="Rows/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Comment1Label" type="Label" parent="Rows/Grid"]
+layout_mode = 2
+text = "Comment 1"
+
+[node name="Comment1" type="LineEdit" parent="Rows/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Comment2Label" type="Label" parent="Rows/Grid"]
+layout_mode = 2
+text = "Comment 2"
+
+[node name="Comment2" type="LineEdit" parent="Rows/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Comment3Label" type="Label" parent="Rows/Grid"]
+layout_mode = 2
+text = "Comment 3"
+
+[node name="Comment3" type="LineEdit" parent="Rows/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Comment4Label" type="Label" parent="Rows/Grid"]
+layout_mode = 2
+text = "Comment 4"
+
+[node name="Comment4" type="LineEdit" parent="Rows/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Comment5Label" type="Label" parent="Rows/Grid"]
+layout_mode = 2
+text = "Comment 5"
+
+[node name="Comment5" type="LineEdit" parent="Rows/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Comment6Label" type="Label" parent="Rows/Grid"]
+layout_mode = 2
+text = "Comment 6"
+
+[node name="Comment6" type="LineEdit" parent="Rows/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Comment7Label" type="Label" parent="Rows/Grid"]
+layout_mode = 2
+text = "Comment 7"
+
+[node name="Comment7" type="LineEdit" parent="Rows/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Comment8Label" type="Label" parent="Rows/Grid"]
+layout_mode = 2
+text = "Comment 8"
+
+[node name="Comment8" type="LineEdit" parent="Rows/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Comment9Label" type="Label" parent="Rows/Grid"]
+layout_mode = 2
+text = "Comment 9"
+
+[node name="Comment9" type="LineEdit" parent="Rows/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="FrameLabel" type="Label" parent="Rows/Grid"]
+layout_mode = 2
+text = "Frame"
+
+[node name="FrameRow" type="HBoxContainer" parent="Rows/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Frame" type="OptionButton" parent="Rows/Grid/FrameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="EditFrame" type="Button" parent="Rows/Grid/FrameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Change"
+
+[node name="All" type="CheckBox" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "The same on all sheets, but for the title"
+
+[node name="FrameDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Open a drawing sheet"
+file_mode = 0
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.kicad_wks;KiCad drawing sheet")
+
+[connection signal="item_selected" from="Rows/Grid/FrameRow/Frame" to="." method="_on_frame"]
+[connection signal="pressed" from="Rows/Grid/FrameRow/EditFrame" to="." method="_on_edit_frame"]
+[connection signal="file_selected" from="FrameDialog" to="." method="_on_frame_file"]
+[connection signal="confirmed" from="." to="." method="_on_confirmed"]
+[connection signal="pressed" from="Rows/Grid/DateRow/Today" to="." method="_on_today"]

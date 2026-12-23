@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="1_workbench"]
+[ext_resource type="Script" path="res://ui/report_dialog.gd" id="2_report_dialog"]
+
+[node name="ReportDialog" type="AcceptDialog"]
+title = "Electrical check"
+initial_position = 1
+size = Vector2i(680, 300)
+exclusive = false
+ok_button_text = "Close"
+theme = ExtResource("1_workbench")
+script = ExtResource("2_report_dialog")
+
+[node name="Column" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 8
+
+[node name="List" type="Tree" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+hide_root = true
+select_mode = 1
+
+[node name="Actions" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+
+[node name="Status" type="Label" parent="Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = "MutedLabel"
+
+[node name="Save" type="Button" parent="Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Save as CSV"
+
+[node name="CsvDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Save the parts list"
+file_mode = 4
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.csv;Table for a spreadsheet")
+
+[connection signal="item_selected" from="Column/List" to="." method="_on_selected"]
+[connection signal="pressed" from="Column/Actions/Save" to="." method="_on_save_pressed"]
+[connection signal="file_selected" from="CsvDialog" to="." method="_on_csv_path"]

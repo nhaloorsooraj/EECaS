@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="1_workbench"]
+[ext_resource type="Script" path="res://ui/library_dialog.gd" id="2_library_dialog"]
+[ext_resource type="Texture2D" path="res://icons/search.svg" id="3_search"]
+
+[node name="LibraryDialog" type="AcceptDialog"]
+title = "Arduino libraries"
+initial_position = 1
+size = Vector2i(620, 460)
+ok_button_text = "Close"
+theme = ExtResource("1_workbench")
+script = ExtResource("2_library_dialog")
+
+[node name="Column" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 8
+
+[node name="SearchRow" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+
+[node name="Search" type="LineEdit" parent="Column/SearchRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Name to search, owner/repo, or .zip address"
+
+[node name="Find" type="Button" parent="Column/SearchRow"]
+layout_mode = 2
+text = "Search"
+icon = ExtResource("3_search")
+
+[node name="List" type="Tree" parent="Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+columns = 2
+hide_root = true
+
+[node name="Actions" type="HBoxContainer" parent="Column"]
+layout_mode = 2
+
+[node name="Status" type="Label" parent="Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+theme_type_variation = "MutedLabel"
+text = "Libraries are downloaded from GitHub."
+
+[node name="Remove" type="Button" parent="Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+text = "Remove"
+
+[node name="Use" type="Button" parent="Column/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+theme_type_variation = "AccentButton"
+text = "Install"
+
+[connection signal="text_submitted" from="Column/SearchRow/Search" to="." method="_on_search_pressed" unbinds=1]
+[connection signal="pressed" from="Column/SearchRow/Find" to="." method="_on_search_pressed"]
+[connection signal="item_selected" from="Column/List" to="." method="_on_selected"]
+[connection signal="pressed" from="Column/Actions/Remove" to="." method="_on_remove_pressed"]
+[connection signal="pressed" from="Column/Actions/Use" to="." method="_on_use_pressed"]

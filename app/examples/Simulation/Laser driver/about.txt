@@ -1,0 +1,1 @@
+A fast amplifier drives a laser diode with short pulses. The models were written for this example.

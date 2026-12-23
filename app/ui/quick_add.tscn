@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/quick_add.gd" id="script"]
+[ext_resource type="Texture2D" path="res://icons/search.svg" id="search"]
+
+[node name="QuickAdd" type="PopupPanel"]
+size = Vector2i(380, 440)
+script = ExtResource("script")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 6
+
+[node name="Search" type="LineEdit" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Search in all libraries"
+clear_button_enabled = true
+right_icon = ExtResource("search")
+
+[node name="Parts" type="ItemList" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+select_mode = 1
+allow_reselect = true
+
+[node name="Buttons" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Place" type="Button" parent="Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"AccentButton"
+tooltip_text = "A double click does it too. Hold Ctrl to choose several"
+text = "Place"
+
+[node name="Library" type="Button" parent="Rows/Buttons"]
+layout_mode = 2
+text = "Open the library"
+
+[node name="Holder" type="Node2D" parent="."]
+unique_name_in_owner = true
+visible = false
+
+[node name="SearchTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 0.2
+one_shot = true
+
+[connection signal="text_changed" from="Rows/Search" to="." method="_on_search_changed"]
+[connection signal="text_submitted" from="Rows/Search" to="." method="_on_search_submitted"]
+[connection signal="gui_input" from="Rows/Search" to="." method="_on_search_key"]
+[connection signal="multi_selected" from="Rows/Parts" to="." method="_on_selected" unbinds=2]
+[connection signal="item_activated" from="Rows/Parts" to="." method="_on_place" unbinds=1]
+[connection signal="pressed" from="Rows/Buttons/Place" to="." method="_on_place"]
+[connection signal="pressed" from="Rows/Buttons/Library" to="." method="_on_library"]
+[connection signal="timeout" from="SearchTimer" to="." method="_list"]

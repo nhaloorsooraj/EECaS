@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/part_canvas.gd" id="script"]
+[ext_resource type="Shader" path="res://schematic/grid.gdshader" id="grid"]
+
+[sub_resource type="ShaderMaterial" id="paper"]
+resource_local_to_scene = true
+shader = ExtResource("grid")
+shader_parameter/background = Color(0.961, 0.957, 0.937, 1)
+shader_parameter/dots = Color(0.812, 0.812, 0.792, 1)
+shader_parameter/major_dots = Color(0.627, 0.627, 0.604, 1)
+shader_parameter/grid = 10.0
+shader_parameter/show_grid = true
+shader_parameter/origin = Vector2(0, 0)
+shader_parameter/zoom = 1.0
+shader_parameter/canvas_size = Vector2(400, 600)
+
+[node name="PartCanvas" type="ColorRect"]
+clip_contents = true
+focus_mode = 2
+material = SubResource("paper")
+custom_minimum_size = Vector2(240, 160)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("script")
+
+[node name="Holder" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Overlay" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Typing" type="LineEdit" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+alignment = 1
+
+[connection signal="text_submitted" from="Typing" to="." method="_on_typed"]
+[connection signal="focus_exited" from="Typing" to="." method="_on_typed"]
+[connection signal="gui_input" from="Typing" to="." method="_on_typing_key"]
+[connection signal="resized" from="." to="." method="_on_resized"]
+[connection signal="draw" from="Overlay" to="." method="_draw_overlay"]

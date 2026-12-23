@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://schematic/part_base.tscn" id="base"]
+[ext_resource type="Script" path="res://components/led_part.gd" id="script"]
+[ext_resource type="Script" path="res://schematic/pin.gd" id="pin"]
+[ext_resource type="FontFile" path="res://fonts/Symbol.otf" id="font"]
+
+[sub_resource type="Gradient" id="glow"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 0.95, 1, 1, 1, 0.35, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="glow_texture"]
+gradient = SubResource("glow")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+
+[node name="LED" instance=ExtResource("base")]
+script = ExtResource("script")
+part_name = "LED"
+category = "Output"
+description = "Light-emitting diode. Lights when A is at least 1.8 V above K."
+prefix = "D"
+part_size = Vector2(52, 80)
+
+
+[node name="Glow" type="Sprite2D" parent="Symbol"]
+visible = false
+modulate = Color(1, 0.25, 0.25, 1)
+material = SubResource("add")
+position = Vector2(0, 0)
+scale = Vector2(1.6, 1.6)
+texture = SubResource("glow_texture")
+
+[node name="Body" type="Polygon2D" parent="Symbol"]
+color = Color(1, 1, 0.761, 1)
+polygon = PackedVector2Array(-12, -12, 12, -12, 0, 12)
+
+[node name="Outline" type="Line2D" parent="Symbol"]
+points = PackedVector2Array(-12, -12, 12, -12, 0, 12)
+closed = true
+width = 1.8
+default_color = Color(0.518, 0, 0, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Cathode" type="Line2D" parent="Symbol"]
+points = PackedVector2Array(-12, 12, 12, 12)
+width = 2.4
+default_color = Color(0.518, 0, 0, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Ray1" type="Line2D" parent="Symbol"]
+points = PackedVector2Array(16, -2, 24, -10)
+width = 1.4
+default_color = Color(0.518, 0, 0, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Ray1Tip" type="Line2D" parent="Symbol"]
+points = PackedVector2Array(19, -10, 24, -10, 24, -5)
+width = 1.4
+default_color = Color(0.518, 0, 0, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Ray2" type="Line2D" parent="Symbol"]
+points = PackedVector2Array(16, 7, 24, -1)
+width = 1.4
+default_color = Color(0.518, 0, 0, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="Ray2Tip" type="Line2D" parent="Symbol"]
+points = PackedVector2Array(19, -1, 24, -1, 24, 4)
+width = 1.4
+default_color = Color(0.518, 0, 0, 1)
+joint_mode = 2
+begin_cap_mode = 2
+end_cap_mode = 2
+
+[node name="A" type="Marker2D" parent="Pins"]
+position = Vector2(0, -40)
+script = ExtResource("pin")
+label = ""
+number = "A"
+side = 2
+length = 28
+
+[node name="K" type="Marker2D" parent="Pins"]
+position = Vector2(0, 40)
+script = ExtResource("pin")
+label = ""
+number = "K"
+side = 3
+length = 28
+
+[node name="Reference" parent="."]
+offset_left = -45.0
+offset_top = -6.5
+offset_right = -15.0
+offset_bottom = 6.5
+
+[node name="Value" parent="."]
+offset_left = 31.0
+offset_top = -6.5
+offset_right = 71.0
+offset_bottom = 6.5

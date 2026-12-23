@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://calculator/calculator.gd" id="script"]
+
+[node name="Calculator" type="Window"]
+title = "Calculator"
+initial_position = 1
+size = Vector2i(980, 700)
+min_size = Vector2i(760, 480)
+visible = false
+transient = false
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Back" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"StripPanel"
+
+[node name="Body" type="HSplitContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+
+[node name="Pages" type="ItemList" parent="Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+
+[node name="Page" type="VBoxContainer" parent="Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="PageTitle" type="Label" parent="Body/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+
+[node name="About" type="Label" parent="Body/Page"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+
+[node name="Fields" type="GridContainer" parent="Body/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 10
+columns = 3
+
+[node name="Note" type="Label" parent="Body/Page"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0, 0, 1)
+autowrap_mode = 3
+
+[node name="Result" type="Tree" parent="Body/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+hide_root = true
+
+[node name="Buttons" type="HBoxContainer" parent="Body/Page"]
+layout_mode = 2
+alignment = 2
+
+[node name="Defaults" type="Button" parent="Body/Page/Buttons"]
+layout_mode = 2
+text = "Start values"
+
+[node name="Copy" type="Button" parent="Body/Page/Buttons"]
+layout_mode = 2
+text = "Copy"
+
+[node name="Close" type="Button" parent="Body/Page/Buttons"]
+layout_mode = 2
+text = "Close"
+
+[connection signal="close_requested" from="." to="." method="_on_close"]
+[connection signal="window_input" from="." to="." method="_on_window_input"]
+[connection signal="item_selected" from="Body/Pages" to="." method="_on_page"]
+[connection signal="pressed" from="Body/Page/Buttons/Defaults" to="." method="_on_defaults"]
+[connection signal="pressed" from="Body/Page/Buttons/Copy" to="." method="_on_copy"]
+[connection signal="pressed" from="Body/Page/Buttons/Close" to="." method="_on_close"]

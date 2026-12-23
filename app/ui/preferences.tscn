@@ -1,0 +1,245 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+[ext_resource type="Script" path="res://ui/preferences.gd" id="script"]
+
+[node name="Preferences" type="Window"]
+title = "Preferences"
+initial_position = 2
+size = Vector2i(720, 560)
+min_size = Vector2i(560, 380)
+visible = false
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Back" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"StripPanel"
+
+[node name="Pages" type="TabContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+
+[node name="General" type="VBoxContainer" parent="Pages"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Grid" type="GridContainer" parent="Pages/General"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="SizeLabel" type="Label" parent="Pages/General/Grid"]
+layout_mode = 2
+text = "Size of the interface"
+
+[node name="Size" type="OptionButton" parent="Pages/General/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+item_count = 9
+popup/item_0/text = "As the screen asks"
+popup/item_0/id = 0
+popup/item_1/text = "75 %"
+popup/item_1/id = 75
+popup/item_2/text = "90 %"
+popup/item_2/id = 90
+popup/item_3/text = "100 %"
+popup/item_3/id = 100
+popup/item_4/text = "110 %"
+popup/item_4/id = 110
+popup/item_5/text = "125 %"
+popup/item_5/id = 125
+popup/item_6/text = "150 %"
+popup/item_6/id = 150
+popup/item_7/text = "175 %"
+popup/item_7/id = 175
+popup/item_8/text = "200 %"
+popup/item_8/id = 200
+
+[node name="CodeSizeLabel" type="Label" parent="Pages/General/Grid"]
+layout_mode = 2
+text = "Size of the text in code"
+
+[node name="CodeSize" type="SpinBox" parent="Pages/General/Grid" groups=["setting"]]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(130, 0)
+min_value = 8.0
+max_value = 32.0
+step = 1.0
+value = 8.0
+suffix = "px"
+metadata/key = "interface/code_size"
+
+[node name="WheelStepLabel" type="Label" parent="Pages/General/Grid"]
+layout_mode = 2
+text = "Zoom for one step of the wheel"
+
+[node name="WheelStep" type="SpinBox" parent="Pages/General/Grid" groups=["setting"]]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(130, 0)
+min_value = 5.0
+max_value = 60.0
+step = 5.0
+value = 5.0
+suffix = "%"
+metadata/key = "mouse/step"
+
+[node name="ReversedLabel" type="Label" parent="Pages/General/Grid"]
+layout_mode = 2
+text = "Direction of the wheel"
+
+[node name="Reversed" type="CheckBox" parent="Pages/General/Grid" groups=["setting"]]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Turning it up zooms out"
+metadata/key = "mouse/reversed"
+
+[node name="RouteSecondsLabel" type="Label" parent="Pages/General/Grid"]
+layout_mode = 2
+text = "The auto router works at most"
+
+[node name="RouteSeconds" type="SpinBox" parent="Pages/General/Grid" groups=["setting"]]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(130, 0)
+tooltip_text = "The x beside its bar ends it sooner. What it has found stays"
+min_value = 10.0
+max_value = 3600.0
+step = 10.0
+value = 10.0
+suffix = "s"
+metadata/key = "pcb/route_seconds"
+
+[node name="CommandsLabel" type="Label" parent="Pages/General/Grid"]
+layout_mode = 2
+text = "Commands in SPICE circuits"
+
+[node name="Commands" type="CheckBox" parent="Pages/General/Grid" groups=["setting"]]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Blocks with .control can start programs and write files on this computer. Only switch this on for circuits that you trust"
+text = "Run them"
+metadata/key = "spice/commands"
+
+[node name="StartPageLabel" type="Label" parent="Pages/General/Grid"]
+layout_mode = 2
+text = "When EECaS starts"
+
+[node name="StartPage" type="CheckBox" parent="Pages/General/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Show the last projects"
+
+[node name="ModelsLabel" type="Label" parent="Pages/General/Grid"]
+layout_mode = 2
+text = "Folder of KiCad's 3D models"
+
+[node name="Folder" type="HBoxContainer" parent="Pages/General/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Models" type="LineEdit" parent="Pages/General/Grid/Folder"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Found by itself if KiCad is installed"
+editable = false
+
+[node name="Browse" type="Button" parent="Pages/General/Grid/Folder"]
+layout_mode = 2
+text = "Choose"
+
+[node name="UsualValues" type="Button" parent="Pages/General"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Usual values"
+
+[node name="Shortcuts" type="VBoxContainer" parent="Pages"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Search" type="LineEdit" parent="Pages/Shortcuts"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Search a command or a key"
+clear_button_enabled = true
+
+[node name="Keys" type="Tree" parent="Pages/Shortcuts"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Double-click a command to change its key"
+size_flags_vertical = 3
+columns = 2
+hide_root = true
+select_mode = 1
+
+[node name="Said" type="Label" parent="Pages/Shortcuts"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 40)
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Pages/Shortcuts"]
+layout_mode = 2
+
+[node name="Change" type="Button" parent="Pages/Shortcuts/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Change key"
+
+[node name="NoKey" type="Button" parent="Pages/Shortcuts/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "No key"
+
+[node name="Usual" type="Button" parent="Pages/Shortcuts/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Usual key"
+
+[node name="AllUsual" type="Button" parent="Pages/Shortcuts/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 10
+text = "Usual keys for all"
+
+[node name="ModelFolder" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Folder of the 3D models"
+ok_button_text = "Select Current Folder"
+file_mode = 2
+access = 2
+use_native_dialog = true
+
+[connection signal="close_requested" from="." to="." method="hide"]
+[connection signal="window_input" from="." to="." method="_on_window_input"]
+[connection signal="tab_changed" from="Pages" to="." method="_on_page"]
+[connection signal="item_selected" from="Pages/General/Grid/Size" to="." method="_on_size"]
+[connection signal="toggled" from="Pages/General/Grid/StartPage" to="." method="_on_start_page"]
+[connection signal="pressed" from="Pages/General/Grid/Folder/Browse" to="." method="_on_browse"]
+[connection signal="dir_selected" from="ModelFolder" to="." method="_on_models"]
+[connection signal="pressed" from="Pages/General/UsualValues" to="." method="_on_usual_values"]
+[connection signal="text_changed" from="Pages/Shortcuts/Search" to="." method="_on_search"]
+[connection signal="item_selected" from="Pages/Shortcuts/Keys" to="." method="_on_selected"]
+[connection signal="item_activated" from="Pages/Shortcuts/Keys" to="." method="_on_change"]
+[connection signal="pressed" from="Pages/Shortcuts/Buttons/Change" to="." method="_on_change"]
+[connection signal="pressed" from="Pages/Shortcuts/Buttons/NoKey" to="." method="_on_no_key"]
+[connection signal="pressed" from="Pages/Shortcuts/Buttons/Usual" to="." method="_on_usual"]
+[connection signal="pressed" from="Pages/Shortcuts/Buttons/AllUsual" to="." method="_on_all_usual"]

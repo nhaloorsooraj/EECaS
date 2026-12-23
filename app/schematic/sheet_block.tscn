@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://schematic/part_base.tscn" id="base"]
+[ext_resource type="Script" path="res://schematic/sheet_block.gd" id="script"]
+
+[node name="SheetBlock" instance=ExtResource("base")]
+script = ExtResource("script")
+part_name = "Sheet"
+category = "Other"
+description = "Another sheet of this drawing. Double-click opens it."
+prefix = "SHEET"

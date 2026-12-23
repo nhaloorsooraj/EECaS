@@ -1,0 +1,1411 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://pcb/factory_dialog.tscn" id="factory"]
+[ext_resource type="Script" path="res://pcb/pcb_editor.gd" id="editor"]
+[ext_resource type="Script" path="res://pcb/pcb_canvas.gd" id="canvas"]
+[ext_resource type="Script" path="res://pcb/layer_panel.gd" id="layers"]
+[ext_resource type="Script" path="res://ui/ribbon_button.gd" id="ribbon"]
+[ext_resource type="Script" path="res://ui/ribbon.gd" id="strip"]
+[ext_resource type="Texture2D" path="res://icons/constraint.svg" id="i_constraint"]
+[ext_resource type="Texture2D" path="res://icons/cursor.svg" id="i_cursor"]
+[ext_resource type="Texture2D" path="res://icons/wire.svg" id="i_wire"]
+[ext_resource type="Texture2D" path="res://icons/via.svg" id="i_via"]
+[ext_resource type="Texture2D" path="res://icons/area.svg" id="i_area"]
+[ext_resource type="Texture2D" path="res://icons/outline.svg" id="i_outline"]
+[ext_resource type="Texture2D" path="res://icons/route.svg" id="i_route"]
+[ext_resource type="Texture2D" path="res://icons/place.svg" id="i_place"]
+[ext_resource type="Texture2D" path="res://icons/lasso.svg" id="i_lasso"]
+[ext_resource type="Texture2D" path="res://icons/layer_front.svg" id="i_layer_front"]
+[ext_resource type="Texture2D" path="res://icons/grid.svg" id="i_grid"]
+[ext_resource type="Texture2D" path="res://icons/check.svg" id="i_check"]
+[ext_resource type="Texture2D" path="res://icons/export.svg" id="i_export"]
+[ext_resource type="Texture2D" path="res://icons/pair.svg" id="i_pair"]
+[ext_resource type="Texture2D" path="res://icons/length.svg" id="i_length"]
+[ext_resource type="Texture2D" path="res://icons/draw.svg" id="i_draw"]
+[ext_resource type="Texture2D" path="res://icons/text.svg" id="i_text"]
+[ext_resource type="Texture2D" path="res://icons/dimension.svg" id="i_dimension"]
+[ext_resource type="Texture2D" path="res://icons/delete.svg" id="i_delete"]
+[ext_resource type="Texture2D" path="res://icons/highlight.svg" id="i_highlight"]
+[ext_resource type="Texture2D" path="res://icons/measure.svg" id="i_measure"]
+[ext_resource type="Texture2D" path="res://icons/origin.svg" id="i_origin"]
+[ext_resource type="PackedScene" path="res://ui/ask_dialog.tscn" id="ask"]
+[ext_resource type="PackedScene" path="res://ui/progress.tscn" id="progress"]
+[ext_resource type="Texture2D" path="res://icons/arrange.svg" id="i_arrange"]
+[ext_resource type="Texture2D" path="res://icons/arc.svg" id="i_arc"]
+[ext_resource type="Texture2D" path="res://icons/pad.svg" id="i_pad"]
+[ext_resource type="Script" path="res://pcb/net_list.gd" id="nets"]
+
+[node name="Pcb" type="HSplitContainer"]
+script = ExtResource("editor")
+
+[node name="Left" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="PcbCanvas" type="Control" parent="Left"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+clip_contents = true
+focus_mode = 1
+script = ExtResource("canvas")
+
+[node name="World" type="Node2D" parent="Left/PcbCanvas"]
+unique_name_in_owner = true
+
+[node name="Over" type="Node2D" parent="Left/PcbCanvas"]
+unique_name_in_owner = true
+
+[node name="Ask" parent="Left/PcbCanvas" instance=ExtResource("ask")]
+unique_name_in_owner = true
+
+[node name="Progress" parent="Left/PcbCanvas" instance=ExtResource("progress")]
+unique_name_in_owner = true
+
+[node name="Ribbon" type="PanelContainer" parent="Left"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"StripPanel"
+script = ExtResource("strip")
+
+[node name="Scroll" type="ScrollContainer" parent="Left/Ribbon"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="Tools" type="VBoxContainer" parent="Left/Ribbon/Scroll"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Select" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Select and move (Esc)"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_cursor")
+script = ExtResource("ribbon")
+
+[node name="Lasso" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Select with a lasso. Clockwise: what is inside. The other way: what it touches"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_lasso")
+script = ExtResource("ribbon")
+
+[node name="Pad" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Pads"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_pad")
+script = ExtResource("ribbon")
+title = "Pads"
+choices = PackedStringArray("Place pads", "Make one pad of the selected drawings", "Turn the selected pads into drawings")
+
+[node name="Track" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Draw tracks (W)"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_wire")
+script = ExtResource("ribbon")
+title = "Track width"
+choices = PackedStringArray("0.2 mm", "0.3 mm", "0.5 mm", "0.8 mm", "1.0 mm", "1.5 mm", "2.0 mm")
+
+[node name="Pair" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Draw a differential pair"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_pair")
+script = ExtResource("ribbon")
+
+[node name="Length" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Give a track its length"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_length")
+script = ExtResource("ribbon")
+title = "Match the length of"
+choices = PackedStringArray("One track", "A differential pair", "The two tracks of a pair to each other")
+
+[node name="Via" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Place vias (V)"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_via")
+script = ExtResource("ribbon")
+title = "Via size"
+choices = PackedStringArray("0.6 mm, hole 0.3 mm", "0.8 mm, hole 0.4 mm", "1.0 mm, hole 0.5 mm", "1.2 mm, hole 0.6 mm")
+
+[node name="Area" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Copper area"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_area")
+script = ExtResource("ribbon")
+title = "Copper area"
+choices = PackedStringArray("Fill this side with GND", "Draw an area: click a pad, then corners", "Draw a keep-out area: click its corners", "Draw an area with its own track width and distance: click its corners", "Fill all areas again (B)")
+
+[node name="Outline" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Edge of the board"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_outline")
+script = ExtResource("ribbon")
+title = "Board outline"
+choices = PackedStringArray("Drag a rectangle", "Fit around the parts")
+
+[node name="Draw" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Lines and shapes"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_draw")
+script = ExtResource("ribbon")
+title = "Draw"
+choices = PackedStringArray("Line", "Rectangle", "Circle", "Arc", "Polygon", "Curve", "Point")
+
+[node name="Text" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Text"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_text")
+script = ExtResource("ribbon")
+title = "Text"
+choices = PackedStringArray("Text", "Text box", "Table", "Barcode")
+
+[node name="Dimension" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Dimensions"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_dimension")
+script = ExtResource("ribbon")
+title = "Dimension"
+choices = PackedStringArray("Across or up and down", "Along two points", "Middle of a circle", "Radius", "Pointer with a text")
+
+[node name="Delete" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Delete what is clicked"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_delete")
+script = ExtResource("ribbon")
+
+[node name="Separator1" type="HSeparator" parent="Left/Ribbon/Scroll/Tools"]
+layout_mode = 2
+
+[node name="AutoPlace" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Auto place parts"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_place")
+script = ExtResource("ribbon")
+title = "Auto place"
+choices = PackedStringArray("Place parts that are not on the board", "Place the selected parts", "Clear tracks and place everything")
+
+[node name="AutoRoute" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Auto route"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_route")
+script = ExtResource("ribbon")
+title = "Auto route"
+choices = PackedStringArray("Draw what is missing", "Clear and route everything", "Clear all tracks", "Open a routed session")
+
+[node name="Separator2" type="HSeparator" parent="Left/Ribbon/Scroll/Tools"]
+layout_mode = 2
+
+[node name="Arrange" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Arrange what is selected"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_arrange")
+script = ExtResource("ribbon")
+title = "Arrange"
+choices = PackedStringArray("Left edges in line", "Middles in line", "Right edges in line", "Top edges in line", "Middles in a row", "Bottom edges in line", "Spread evenly across", "Spread evenly down", "Group", "Ungroup", "Lock", "Unlock", "Move by ...", "Put in a grid ...", "Put in a circle ...")
+
+[node name="Constrain" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Constraints between drawings"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_constraint")
+script = ExtResource("ribbon")
+title = "Constraints"
+choices = PackedStringArray("Horizontal", "Vertical", "Parallel", "Square to each other", "On one line", "Same size", "Ends joined", "Same middle", "Touching", "Middle on the line", "Middle halfway along the line", "Keep this length or radius", "Keep this angle", "Keep this place", "Remove from the selection")
+
+[node name="Corners" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Round corners and teardrops"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_arc")
+script = ExtResource("ribbon")
+title = "Tracks"
+choices = PackedStringArray("Round corners 0.5 mm", "Round corners 1 mm", "Round corners 2 mm", "Teardrops at pads and vias", "No teardrops")
+
+[node name="Layer" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Side to draw on: front (PageUp, PageDown)"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_layer_front")
+script = ExtResource("ribbon")
+title = "Draw on"
+choices = PackedStringArray("Front copper", "Back copper")
+
+[node name="Grid" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Grid"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_grid")
+script = ExtResource("ribbon")
+title = "Grid"
+choices = PackedStringArray("2.54 mm", "1.27 mm", "1.0 mm", "0.5 mm", "0.25 mm", "0.1 mm")
+
+[node name="Light" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Light up a net (`)"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_highlight")
+script = ExtResource("ribbon")
+
+[node name="Measure" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Measure"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_measure")
+script = ExtResource("ribbon")
+
+[node name="Origin" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Place of 0, 0"
+theme_type_variation = &"ToolButton"
+toggle_mode = true
+icon = ExtResource("i_origin")
+script = ExtResource("ribbon")
+title = "Place of 0, 0"
+choices = PackedStringArray("For the factory files", "For the grid", "Both back to the corner of the page")
+
+[node name="Separator3" type="HSeparator" parent="Left/Ribbon/Scroll/Tools"]
+layout_mode = 2
+
+[node name="Check" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Rule check"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_check")
+script = ExtResource("ribbon")
+
+[node name="Gerber" type="Button" parent="Left/Ribbon/Scroll/Tools"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Files for the factory: Gerber, PDF, DXF and more"
+theme_type_variation = &"ToolButton"
+icon = ExtResource("i_export")
+script = ExtResource("ribbon")
+
+[node name="Panel" type="MarginContainer" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(270, 0)
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Tabs" type="TabContainer" parent="Panel"]
+layout_mode = 2
+
+[node name="Board" type="ScrollContainer" parent="Panel/Tabs"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="List" type="VBoxContainer" parent="Panel/Tabs/Board"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Head" type="VBoxContainer" parent="Panel/Tabs/Board/List"]
+layout_mode = 2
+unique_name_in_owner = true
+theme_override_constants/separation = 8
+
+[node name="Left" type="Label" parent="Panel/Tabs/Board/List/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+
+[node name="Shorts" type="Label" parent="Panel/Tabs/Board/List/Head"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0, 0, 1)
+autowrap_mode = 3
+
+[node name="Changes" type="VBoxContainer" parent="Panel/Tabs/Board/List/Head"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Head" type="HBoxContainer" parent="Panel/Tabs/Board/List/Head/Changes"]
+layout_mode = 2
+
+[node name="ChangesTitle" type="Label" parent="Panel/Tabs/Board/List/Head/Changes/Head"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+text = "Changed by the schematic"
+
+[node name="Seen" type="Button" parent="Panel/Tabs/Board/List/Head/Changes/Head"]
+layout_mode = 2
+text = "OK"
+
+[node name="ChangeList" type="ItemList" parent="Panel/Tabs/Board/List/Head/Changes"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+
+[node name="PartHint" type="Label" parent="Panel/Tabs/Board/List/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Click a part to choose its footprint."
+autowrap_mode = 3
+
+[node name="Part" type="VBoxContainer" parent="Panel/Tabs/Board/List/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+visible = false
+
+[node name="PartTitle" type="Label" parent="Panel/Tabs/Board/List/Head/Part"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+
+[node name="Footprint" type="OptionButton" parent="Panel/Tabs/Board/List/Head/Part"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Footprint"
+clip_text = true
+
+[node name="Import" type="Button" parent="Panel/Tabs/Board/List/Head/Part"]
+layout_mode = 2
+text = "Import KiCad footprint"
+tooltip_text = "A .kicad_mod file for this part"
+
+[node name="EditFootprint" type="Button" parent="Panel/Tabs/Board/List/Head/Part"]
+layout_mode = 2
+text = "Edit footprint"
+
+[node name="Where" type="GridContainer" parent="Panel/Tabs/Board/List/Head/Part"]
+layout_mode = 2
+columns = 2
+
+[node name="XLabel" type="Label" parent="Panel/Tabs/Board/List/Head/Part/Where"]
+layout_mode = 2
+text = "X"
+theme_type_variation = &"MutedLabel"
+
+[node name="X" type="SpinBox" parent="Panel/Tabs/Board/List/Head/Part/Where"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -1000
+max_value = 1000
+step = 0.01
+suffix = "mm"
+
+[node name="YLabel" type="Label" parent="Panel/Tabs/Board/List/Head/Part/Where"]
+layout_mode = 2
+text = "Y"
+theme_type_variation = &"MutedLabel"
+
+[node name="Y" type="SpinBox" parent="Panel/Tabs/Board/List/Head/Part/Where"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -1000
+max_value = 1000
+step = 0.01
+suffix = "mm"
+
+[node name="AngleLabel" type="Label" parent="Panel/Tabs/Board/List/Head/Part/Where"]
+layout_mode = 2
+text = "Turned"
+theme_type_variation = &"MutedLabel"
+
+[node name="Angle" type="SpinBox" parent="Panel/Tabs/Board/List/Head/Part/Where"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0
+max_value = 359.9
+step = 0.1
+suffix = "°"
+
+[node name="BackLabel" type="Label" parent="Panel/Tabs/Board/List/Head/Part/Where"]
+layout_mode = 2
+text = "Side"
+theme_type_variation = &"MutedLabel"
+
+[node name="Back" type="CheckBox" parent="Panel/Tabs/Board/List/Head/Part/Where"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "On the back"
+
+[node name="Zone" type="VBoxContainer" parent="Panel/Tabs/Board/List/Head"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ZoneTitle" type="Label" parent="Panel/Tabs/Board/List/Head/Zone"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+
+[node name="ZoneLayers" type="OptionButton" parent="Panel/Tabs/Board/List/Head/Zone"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Where the area is"
+selected = 0
+item_count = 2
+popup/item_0/text = "On one layer"
+popup/item_0/id = 0
+popup/item_1/text = "On all copper layers"
+popup/item_1/id = 1
+
+[node name="Fill" type="GridContainer" parent="Panel/Tabs/Board/List/Head/Zone"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 2
+
+[node name="JoinLabel" type="Label" parent="Panel/Tabs/Board/List/Head/Zone/Fill"]
+layout_mode = 2
+text = "Pads"
+theme_type_variation = &"MutedLabel"
+
+[node name="ZoneConnect" type="OptionButton" parent="Panel/Tabs/Board/List/Head/Zone/Fill"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "How the area is joined to pads of its net"
+selected = 0
+item_count = 4
+popup/item_0/text = "Joined by four bars"
+popup/item_0/id = 0
+popup/item_1/text = "Bars for holes only"
+popup/item_1/id = 1
+popup/item_2/text = "Joined solid"
+popup/item_2/id = 2
+popup/item_3/text = "Not joined"
+popup/item_3/id = 3
+
+[node name="PriorityLabel" type="Label" parent="Panel/Tabs/Board/List/Head/Zone/Fill"]
+layout_mode = 2
+text = "Priority"
+theme_type_variation = &"MutedLabel"
+
+[node name="ZonePriority" type="SpinBox" parent="Panel/Tabs/Board/List/Head/Zone/Fill"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "The higher one wins where two areas overlap"
+min_value = 0
+max_value = 100
+step = 1
+
+[node name="GapLabel" type="Label" parent="Panel/Tabs/Board/List/Head/Zone/Fill"]
+layout_mode = 2
+text = "Distance"
+theme_type_variation = &"MutedLabel"
+
+[node name="ZoneClearance" type="SpinBox" parent="Panel/Tabs/Board/List/Head/Zone/Fill"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Distance to copper of other nets"
+min_value = 0.05
+max_value = 10
+step = 0.01
+suffix = "mm"
+
+[node name="LeastLabel" type="Label" parent="Panel/Tabs/Board/List/Head/Zone/Fill"]
+layout_mode = 2
+text = "Least width"
+theme_type_variation = &"MutedLabel"
+
+[node name="ZoneLeast" type="SpinBox" parent="Panel/Tabs/Board/List/Head/Zone/Fill"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Thinner parts of the area are left out"
+min_value = 0.05
+max_value = 5
+step = 0.01
+suffix = "mm"
+
+[node name="Keep" type="VBoxContainer" parent="Panel/Tabs/Board/List/Head/Zone"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="KeepTracks" type="CheckBox" parent="Panel/Tabs/Board/List/Head/Zone/Keep"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "No tracks"
+
+[node name="KeepVias" type="CheckBox" parent="Panel/Tabs/Board/List/Head/Zone/Keep"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "No vias"
+
+[node name="KeepFill" type="CheckBox" parent="Panel/Tabs/Board/List/Head/Zone/Keep"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "No copper areas"
+
+[node name="KeepPads" type="CheckBox" parent="Panel/Tabs/Board/List/Head/Zone/Keep"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "No pads"
+
+[node name="KeepParts" type="CheckBox" parent="Panel/Tabs/Board/List/Head/Zone/Keep"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "No parts"
+
+[node name="Sizes" type="GridContainer" parent="Panel/Tabs/Board/List/Head/Zone"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 2
+
+[node name="NameLabel" type="Label" parent="Panel/Tabs/Board/List/Head/Zone/Sizes"]
+layout_mode = 2
+text = "Name"
+theme_type_variation = &"MutedLabel"
+
+[node name="AreaName" type="LineEdit" parent="Panel/Tabs/Board/List/Head/Zone/Sizes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ClearanceLabel" type="Label" parent="Panel/Tabs/Board/List/Head/Zone/Sizes"]
+layout_mode = 2
+text = "Distance"
+theme_type_variation = &"MutedLabel"
+
+[node name="AreaClearance" type="SpinBox" parent="Panel/Tabs/Board/List/Head/Zone/Sizes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "In this area only. 0: as on the rest of the board"
+min_value = 0.0
+max_value = 5
+step = 0.01
+suffix = "mm"
+
+[node name="TrackLabel" type="Label" parent="Panel/Tabs/Board/List/Head/Zone/Sizes"]
+layout_mode = 2
+text = "Track width"
+theme_type_variation = &"MutedLabel"
+
+[node name="AreaTrack" type="SpinBox" parent="Panel/Tabs/Board/List/Head/Zone/Sizes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "In this area only. 0: as on the rest of the board"
+min_value = 0.0
+max_value = 5
+step = 0.01
+suffix = "mm"
+
+[node name="ViaLabel" type="Label" parent="Panel/Tabs/Board/List/Head/Zone/Sizes"]
+layout_mode = 2
+text = "Via size"
+theme_type_variation = &"MutedLabel"
+
+[node name="AreaVia" type="SpinBox" parent="Panel/Tabs/Board/List/Head/Zone/Sizes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "In this area only. 0: as on the rest of the board"
+min_value = 0.0
+max_value = 5
+step = 0.01
+suffix = "mm"
+
+[node name="DrillLabel" type="Label" parent="Panel/Tabs/Board/List/Head/Zone/Sizes"]
+layout_mode = 2
+text = "Via hole"
+theme_type_variation = &"MutedLabel"
+
+[node name="AreaDrill" type="SpinBox" parent="Panel/Tabs/Board/List/Head/Zone/Sizes"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "In this area only. 0: as on the rest of the board"
+min_value = 0.0
+max_value = 5
+step = 0.01
+suffix = "mm"
+
+[node name="StitchLabel" type="Label" parent="Panel/Tabs/Board/List/Head/Zone/Fill"]
+layout_mode = 2
+text = "Vias every"
+theme_type_variation = &"MutedLabel"
+
+[node name="StitchRow" type="HBoxContainer" parent="Panel/Tabs/Board/List/Head/Zone/Fill"]
+layout_mode = 2
+
+[node name="StitchStep" type="SpinBox" parent="Panel/Tabs/Board/List/Head/Zone/Fill/StitchRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.5
+max_value = 50
+step = 0.1
+value = 5
+suffix = "mm"
+
+[node name="StitchAdd" type="Button" parent="Panel/Tabs/Board/List/Head/Zone/Fill/StitchRow"]
+layout_mode = 2
+text = "Add"
+tooltip_text = "Vias that join this area to the same net on other layers"
+
+[node name="Drawing" type="VBoxContainer" parent="Panel/Tabs/Board/List"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="DrawingTitle" type="Label" parent="Panel/Tabs/Board/List/Drawing"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+
+[node name="DrawingFields" type="GridContainer" parent="Panel/Tabs/Board/List/Drawing"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 2
+
+[node name="Rest" type="VBoxContainer" parent="Panel/Tabs/Board/List"]
+layout_mode = 2
+unique_name_in_owner = true
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Line2" type="HSeparator" parent="Panel/Tabs/Board/List/Rest"]
+layout_mode = 2
+
+[node name="BoardTitle" type="Label" parent="Panel/Tabs/Board/List/Rest"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Board"
+
+[node name="Sides" type="OptionButton" parent="Panel/Tabs/Board/List/Rest"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Copper layers"
+selected = 0
+item_count = 0
+
+[node name="RulesTitle" type="Label" parent="Panel/Tabs/Board/List/Rest"]
+layout_mode = 2
+text = "New tracks and rules"
+theme_type_variation = &"TitleLabel"
+
+[node name="Rules" type="GridContainer" parent="Panel/Tabs/Board/List/Rest"]
+layout_mode = 2
+columns = 2
+
+[node name="TrackLabel" type="Label" parent="Panel/Tabs/Board/List/Rest/Rules"]
+layout_mode = 2
+text = "Track width"
+theme_type_variation = &"MutedLabel"
+
+[node name="RuleTrack" type="SpinBox" parent="Panel/Tabs/Board/List/Rest/Rules"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.1
+max_value = 10
+step = 0.01
+suffix = "mm"
+
+[node name="PowerLabel" type="Label" parent="Panel/Tabs/Board/List/Rest/Rules"]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Power tracks"
+
+[node name="RulePower" type="SpinBox" parent="Panel/Tabs/Board/List/Rest/Rules"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Auto route uses this width for GND, 3V3 and other supplies, and goes thinner where there is no room"
+min_value = 0.1
+max_value = 10
+step = 0.01
+suffix = "mm"
+
+[node name="ClearanceLabel" type="Label" parent="Panel/Tabs/Board/List/Rest/Rules"]
+layout_mode = 2
+text = "Least distance"
+theme_type_variation = &"MutedLabel"
+
+[node name="RuleClearance" type="SpinBox" parent="Panel/Tabs/Board/List/Rest/Rules"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.1
+max_value = 5
+step = 0.01
+suffix = "mm"
+
+[node name="ViaLabel" type="Label" parent="Panel/Tabs/Board/List/Rest/Rules"]
+layout_mode = 2
+text = "Via size"
+theme_type_variation = &"MutedLabel"
+
+[node name="RuleVia" type="SpinBox" parent="Panel/Tabs/Board/List/Rest/Rules"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.4
+max_value = 5
+step = 0.01
+suffix = "mm"
+
+[node name="DrillLabel" type="Label" parent="Panel/Tabs/Board/List/Rest/Rules"]
+layout_mode = 2
+text = "Via hole"
+theme_type_variation = &"MutedLabel"
+
+[node name="RuleDrill" type="SpinBox" parent="Panel/Tabs/Board/List/Rest/Rules"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.2
+max_value = 4
+step = 0.01
+suffix = "mm"
+
+[node name="ViaKind" type="OptionButton" parent="Panel/Tabs/Board/List/Rest"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Vias that do not go through the whole board cost more"
+selected = 0
+item_count = 3
+popup/item_0/text = "Vias through all layers"
+popup/item_0/id = 0
+popup/item_1/text = "Vias only between two layers"
+popup/item_1/id = 1
+popup/item_2/text = "Laser micro-vias to the next layer"
+popup/item_2/id = 2
+
+[node name="MicroRules" type="GridContainer" parent="Panel/Tabs/Board/List/Rest"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+columns = 2
+
+[node name="SizeLabel" type="Label" parent="Panel/Tabs/Board/List/Rest/MicroRules"]
+layout_mode = 2
+text = "Micro-via"
+theme_type_variation = &"MutedLabel"
+
+[node name="RuleUvia" type="SpinBox" parent="Panel/Tabs/Board/List/Rest/MicroRules"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.1
+max_value = 5
+step = 0.01
+suffix = "mm"
+
+[node name="HoleLabel" type="Label" parent="Panel/Tabs/Board/List/Rest/MicroRules"]
+layout_mode = 2
+text = "Its hole"
+theme_type_variation = &"MutedLabel"
+
+[node name="RuleUviaDrill" type="SpinBox" parent="Panel/Tabs/Board/List/Rest/MicroRules"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.05
+max_value = 5
+step = 0.01
+suffix = "mm"
+
+[node name="Way" type="OptionButton" parent="Panel/Tabs/Board/List/Rest"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "What a track does with others while you draw or move it"
+selected = 0
+item_count = 3
+popup/item_0/text = "Push other tracks aside"
+popup/item_0/id = 0
+popup/item_1/text = "Go around other tracks"
+popup/item_1/id = 1
+popup/item_2/text = "Only show what is in the way"
+popup/item_2/id = 2
+
+[node name="PairRules" type="GridContainer" parent="Panel/Tabs/Board/List/Rest"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+columns = 2
+
+[node name="RulePairLabel" type="Label" parent="Panel/Tabs/Board/List/Rest/PairRules"]
+layout_mode = 2
+text = "Pair width"
+theme_type_variation = &"MutedLabel"
+
+[node name="RulePair" type="SpinBox" parent="Panel/Tabs/Board/List/Rest/PairRules"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Width of each track of a differential pair"
+min_value = 0.1
+max_value = 5
+step = 0.01
+suffix = "mm"
+
+[node name="RulePairGapLabel" type="Label" parent="Panel/Tabs/Board/List/Rest/PairRules"]
+layout_mode = 2
+text = "Pair gap"
+theme_type_variation = &"MutedLabel"
+
+[node name="RulePairGap" type="SpinBox" parent="Panel/Tabs/Board/List/Rest/PairRules"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Space between the two tracks"
+min_value = 0.1
+max_value = 5
+step = 0.01
+suffix = "mm"
+
+[node name="LengthRules" type="GridContainer" parent="Panel/Tabs/Board/List/Rest"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+columns = 2
+
+[node name="RuleLengthLabel" type="Label" parent="Panel/Tabs/Board/List/Rest/LengthRules"]
+layout_mode = 2
+text = "Wanted length"
+theme_type_variation = &"MutedLabel"
+
+[node name="RuleLength" type="SpinBox" parent="Panel/Tabs/Board/List/Rest/LengthRules"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Length the track gets, from end to end"
+min_value = 0.1
+max_value = 2000
+step = 0.01
+suffix = "mm"
+
+[node name="RuleWaveLabel" type="Label" parent="Panel/Tabs/Board/List/Rest/LengthRules"]
+layout_mode = 2
+text = "Wave height"
+theme_type_variation = &"MutedLabel"
+
+[node name="RuleWave" type="SpinBox" parent="Panel/Tabs/Board/List/Rest/LengthRules"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "How far the waves go to each side"
+min_value = 0.2
+max_value = 20
+step = 0.01
+suffix = "mm"
+
+[node name="RuleWaveGapLabel" type="Label" parent="Panel/Tabs/Board/List/Rest/LengthRules"]
+layout_mode = 2
+text = "Wave distance"
+theme_type_variation = &"MutedLabel"
+
+[node name="RuleWaveGap" type="SpinBox" parent="Panel/Tabs/Board/List/Rest/LengthRules"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "From one wave to the next"
+min_value = 0.2
+max_value = 20
+step = 0.01
+suffix = "mm"
+
+[node name="Line3" type="HSeparator" parent="Panel/Tabs/Board/List/Rest"]
+layout_mode = 2
+
+[node name="CheckResult" type="Label" parent="Panel/Tabs/Board/List/Rest"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+text = "Rule check: not run yet"
+autowrap_mode = 3
+
+[node name="Problems" type="ItemList" parent="Panel/Tabs/Board/List/Rest"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Layers" type="Tree" parent="Panel/Tabs"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+columns = 2
+hide_root = true
+select_mode = 1
+script = ExtResource("layers")
+
+[node name="Nets" type="Tree" parent="Panel/Tabs"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+columns = 4
+column_titles_visible = true
+hide_folding = true
+hide_root = true
+select_mode = 1
+script = ExtResource("nets")
+
+[node name="Setup" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "Board setup"
+initial_position = 1
+size = Vector2i(640, 520)
+visible = false
+
+[node name="Column" type="VBoxContainer" parent="Setup"]
+theme_override_constants/separation = 8
+
+[node name="Limits" type="GridContainer" parent="Setup/Column"]
+layout_mode = 2
+columns = 4
+
+[node name="MinTrackLabel" type="Label" parent="Setup/Column/Limits"]
+layout_mode = 2
+text = "Thinnest track"
+theme_type_variation = &"MutedLabel"
+
+[node name="LimitMinTrack" type="SpinBox" parent="Setup/Column/Limits"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "The rule check looks for thinner ones"
+min_value = 0
+max_value = 10
+step = 0.01
+suffix = "mm"
+
+[node name="MinClearanceLabel" type="Label" parent="Setup/Column/Limits"]
+layout_mode = 2
+text = "Least distance"
+theme_type_variation = &"MutedLabel"
+
+[node name="LimitMinClearance" type="SpinBox" parent="Setup/Column/Limits"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "No net class can go below it"
+min_value = 0
+max_value = 10
+step = 0.01
+suffix = "mm"
+
+[node name="MinDrillLabel" type="Label" parent="Setup/Column/Limits"]
+layout_mode = 2
+text = "Smallest hole"
+theme_type_variation = &"MutedLabel"
+
+[node name="LimitMinDrill" type="SpinBox" parent="Setup/Column/Limits"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "The rule check looks for smaller ones"
+min_value = 0
+max_value = 10
+step = 0.01
+suffix = "mm"
+
+[node name="EdgeLabel" type="Label" parent="Setup/Column/Limits"]
+layout_mode = 2
+text = "Distance to the edge"
+theme_type_variation = &"MutedLabel"
+
+[node name="LimitEdge" type="SpinBox" parent="Setup/Column/Limits"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Of copper to the edge of the board"
+min_value = 0
+max_value = 10
+step = 0.01
+suffix = "mm"
+
+[node name="UviaLabel" type="Label" parent="Setup/Column/Limits"]
+layout_mode = 2
+text = "Smallest micro-via"
+theme_type_variation = &"MutedLabel"
+
+[node name="LimitMinUvia" type="SpinBox" parent="Setup/Column/Limits"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.05
+max_value = 5
+step = 0.01
+suffix = "mm"
+
+[node name="UviaDrillLabel" type="Label" parent="Setup/Column/Limits"]
+layout_mode = 2
+text = "Smallest hole of a laser"
+theme_type_variation = &"MutedLabel"
+
+[node name="LimitMinUviaDrill" type="SpinBox" parent="Setup/Column/Limits"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.05
+max_value = 5
+step = 0.01
+suffix = "mm"
+
+[node name="MinRingLabel" type="Label" parent="Setup/Column/Limits"]
+layout_mode = 2
+text = "Copper around a hole"
+theme_type_variation = &"MutedLabel"
+
+[node name="LimitMinRing" type="SpinBox" parent="Setup/Column/Limits"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "The least width of the ring"
+min_value = 0
+max_value = 10
+step = 0.01
+suffix = "mm"
+
+[node name="ThicknessLabel" type="Label" parent="Setup/Column/Limits"]
+layout_mode = 2
+text = "Board thickness"
+theme_type_variation = &"MutedLabel"
+
+[node name="LimitThickness" type="SpinBox" parent="Setup/Column/Limits"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "For the factory and the 3D view"
+min_value = 0
+max_value = 10
+step = 0.01
+suffix = "mm"
+
+[node name="OwnTitle" type="Label" parent="Setup/Column"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Your own rules, as in KiCad"
+
+[node name="Own" type="TextEdit" parent="Setup/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+placeholder_text = "(version 1)
+(rule \"wide\"
+  (condition \"A.NetClass == 'Power'\")
+  (constraint clearance (min 0.5mm)))"
+
+[node name="OwnProblems" type="Label" parent="Setup/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+autowrap_mode = 3
+text = "The last rule that fits wins."
+
+[node name="FactoryDialog" parent="." instance=ExtResource("factory")]
+unique_name_in_owner = true
+visible = false
+
+[node name="SessionDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Open a routed session"
+file_mode = 0
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.ses;Specctra session")
+
+[node name="FootprintDialog" type="FileDialog" parent="."]
+unique_name_in_owner = true
+title = "Import KiCad footprints"
+file_mode = 1
+access = 2
+use_native_dialog = true
+filters = PackedStringArray("*.kicad_mod;KiCad footprints")
+
+[node name="Place" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+size = Vector2i(280, 160)
+
+[node name="PlaceRows" type="GridContainer" parent="Place"]
+unique_name_in_owner = true
+columns = 2
+
+[node name="DxLabel" type="Label" parent="Place/PlaceRows"]
+layout_mode = 2
+text = "Right"
+theme_type_variation = &"MutedLabel"
+
+[node name="Dx" type="SpinBox" parent="Place/PlaceRows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -1000
+max_value = 1000
+step = 0.01
+value = 5
+suffix = "mm"
+
+[node name="DyLabel" type="Label" parent="Place/PlaceRows"]
+layout_mode = 2
+text = "Down"
+theme_type_variation = &"MutedLabel"
+
+[node name="Dy" type="SpinBox" parent="Place/PlaceRows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -1000
+max_value = 1000
+step = 0.01
+value = 0
+suffix = "mm"
+
+[node name="TurnLabel" type="Label" parent="Place/PlaceRows"]
+layout_mode = 2
+text = "Turn"
+theme_type_variation = &"MutedLabel"
+
+[node name="Turn" type="SpinBox" parent="Place/PlaceRows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -360
+max_value = 360
+step = 0.1
+value = 0
+suffix = "°"
+
+[node name="ColumnsLabel" type="Label" parent="Place/PlaceRows"]
+layout_mode = 2
+text = "Columns"
+theme_type_variation = &"MutedLabel"
+
+[node name="Columns" type="SpinBox" parent="Place/PlaceRows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 1
+max_value = 100
+step = 1
+value = 3
+suffix = ""
+
+[node name="RowsLabel" type="Label" parent="Place/PlaceRows"]
+layout_mode = 2
+text = "Rows"
+theme_type_variation = &"MutedLabel"
+
+[node name="Rows" type="SpinBox" parent="Place/PlaceRows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 1
+max_value = 100
+step = 1
+value = 1
+suffix = ""
+
+[node name="CountLabel" type="Label" parent="Place/PlaceRows"]
+layout_mode = 2
+text = "How many"
+theme_type_variation = &"MutedLabel"
+
+[node name="Count" type="SpinBox" parent="Place/PlaceRows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 2
+max_value = 200
+step = 1
+value = 6
+suffix = ""
+
+[node name="MiddleXLabel" type="Label" parent="Place/PlaceRows"]
+layout_mode = 2
+text = "Middle X"
+theme_type_variation = &"MutedLabel"
+
+[node name="MiddleX" type="SpinBox" parent="Place/PlaceRows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -1000
+max_value = 1000
+step = 0.01
+value = 0
+suffix = "mm"
+
+[node name="MiddleYLabel" type="Label" parent="Place/PlaceRows"]
+layout_mode = 2
+text = "Middle Y"
+theme_type_variation = &"MutedLabel"
+
+[node name="MiddleY" type="SpinBox" parent="Place/PlaceRows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -1000
+max_value = 1000
+step = 0.01
+value = 0
+suffix = "mm"
+
+[node name="SweepLabel" type="Label" parent="Place/PlaceRows"]
+layout_mode = 2
+text = "Over"
+theme_type_variation = &"MutedLabel"
+
+[node name="Sweep" type="SpinBox" parent="Place/PlaceRows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = -360
+max_value = 360
+step = 0.1
+value = 360
+suffix = "°"
+
+[connection signal="item_selected" from="Panel/Tabs/Board/List/Head/Part/Footprint" to="." method="_on_footprint"]
+[connection signal="pressed" from="Panel/Tabs/Board/List/Head/Part/Import" to="FootprintDialog" method="popup_centered"]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Head/Part/Where/X" to="." method="_on_place"]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Head/Part/Where/Y" to="." method="_on_place"]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Head/Part/Where/Angle" to="." method="_on_place"]
+[connection signal="toggled" from="Panel/Tabs/Board/List/Head/Part/Where/Back" to="." method="_on_place"]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Rest/Rules/RuleTrack" to="." method="_on_rule" binds= ["track"]]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Rest/Rules/RuleClearance" to="." method="_on_rule" binds= ["clearance"]]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Rest/Rules/RuleVia" to="." method="_on_rule" binds= ["via"]]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Rest/Rules/RuleDrill" to="." method="_on_rule" binds= ["drill"]]
+[connection signal="item_selected" from="Panel/Tabs/Board/List/Rest/Problems" to="." method="_on_problem"]
+[connection signal="saved" from="FactoryDialog" to="." method="_on_files_saved"]
+[connection signal="failed" from="FactoryDialog" to="." method="_on_failed"]
+[connection signal="file_selected" from="SessionDialog" to="." method="open_session"]
+[connection signal="files_selected" from="FootprintDialog" to="." method="import_footprints"]
+[connection signal="draw" from="Left/PcbCanvas/Over" to="Left/PcbCanvas" method="_draw_over"]
+[connection signal="picked" from="Panel/Tabs/Layers" to="." method="_on_layer_picked"]
+[connection signal="shown" from="Panel/Tabs/Layers" to="Left/PcbCanvas" method="show_layer"]
+[connection signal="edited" from="Left/PcbCanvas" to="." method="_on_edited"]
+[connection signal="selection_changed" from="Left/PcbCanvas" to="." method="_show"]
+[connection signal="layer_changed" from="Left/PcbCanvas" to="." method="_on_layer_changed"]
+[connection signal="item_selected" from="Panel/Tabs/Board/List/Rest/Sides" to="." method="_on_sides"]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Rest/Rules/RulePower" to="." method="_on_rule" binds= ["power"]]
+[connection signal="tool_changed" from="Left/PcbCanvas" to="." method="_on_tool_changed"]
+[connection signal="live_changed" from="Left/PcbCanvas" to="." method="_show_live"]
+[connection signal="used" from="Left/Ribbon" to="." method="_on_ribbon"]
+[connection signal="chosen" from="Left/Ribbon" to="." method="_on_chosen"]
+[connection signal="item_selected" from="Panel/Tabs/Board/List/Rest/Way" to="." method="_on_way"]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Rest/PairRules/RulePair" to="." method="_on_rule" binds= ["pair"]]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Rest/PairRules/RulePairGap" to="." method="_on_rule" binds= ["pair_gap"]]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Rest/LengthRules/RuleLength" to="." method="_on_rule" binds= ["length"]]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Rest/LengthRules/RuleWave" to="." method="_on_rule" binds= ["wave"]]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Rest/LengthRules/RuleWaveGap" to="." method="_on_rule" binds= ["wave_gap"]]
+[connection signal="item_selected" from="Panel/Tabs/Board/List/Head/Zone/ZoneLayers" to="." method="_on_zone"]
+[connection signal="item_selected" from="Panel/Tabs/Board/List/Head/Zone/Fill/ZoneConnect" to="." method="_on_zone"]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Head/Zone/Fill/ZonePriority" to="." method="_on_zone"]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Head/Zone/Fill/ZoneClearance" to="." method="_on_zone"]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Head/Zone/Fill/ZoneLeast" to="." method="_on_zone"]
+[connection signal="toggled" from="Panel/Tabs/Board/List/Head/Zone/Keep/KeepTracks" to="." method="_on_zone"]
+[connection signal="toggled" from="Panel/Tabs/Board/List/Head/Zone/Keep/KeepVias" to="." method="_on_zone"]
+[connection signal="toggled" from="Panel/Tabs/Board/List/Head/Zone/Keep/KeepFill" to="." method="_on_zone"]
+[connection signal="toggled" from="Panel/Tabs/Board/List/Head/Zone/Keep/KeepPads" to="." method="_on_zone"]
+[connection signal="toggled" from="Panel/Tabs/Board/List/Head/Zone/Keep/KeepParts" to="." method="_on_zone"]
+[connection signal="item_selected" from="Panel/Tabs/Board/List/Rest/ViaKind" to="." method="_on_via_kind"]
+[connection signal="confirmed" from="Setup" to="." method="_on_setup"]
+[connection signal="text_changed" from="Setup/Column/Own" to="." method="_on_own_rules"]
+[connection signal="pressed" from="Panel/Tabs/Board/List/Head/Zone/Fill/StitchRow/StitchAdd" to="." method="_on_stitch"]
+[connection signal="confirmed" from="Place" to="." method="_on_place_confirmed"]
+[connection signal="picked" from="Panel/Tabs/Nets" to="Left/PcbCanvas" method="light_up"]
+[connection signal="tab_changed" from="Panel/Tabs" to="." method="_on_tab"]
+[connection signal="pressed" from="Panel/Tabs/Board/List/Head/Changes/Head/Seen" to="." method="_on_changes_seen"]
+[connection signal="item_selected" from="Panel/Tabs/Board/List/Head/Changes/ChangeList" to="." method="_on_change_picked"]
+[connection signal="pressed" from="Panel/Tabs/Board/List/Head/Part/EditFootprint" to="." method="_on_edit_footprint"]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Head/Zone/Sizes/AreaClearance" to="." method="_on_area_sizes"]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Head/Zone/Sizes/AreaTrack" to="." method="_on_area_sizes"]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Head/Zone/Sizes/AreaVia" to="." method="_on_area_sizes"]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Head/Zone/Sizes/AreaDrill" to="." method="_on_area_sizes"]
+[connection signal="text_submitted" from="Panel/Tabs/Board/List/Head/Zone/Sizes/AreaName" to="." method="_on_area_sizes"]
+[connection signal="focus_exited" from="Panel/Tabs/Board/List/Head/Zone/Sizes/AreaName" to="." method="_on_area_sizes"]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Rest/MicroRules/RuleUvia" to="." method="_on_rule" binds= ["uvia"]]
+[connection signal="value_changed" from="Panel/Tabs/Board/List/Rest/MicroRules/RuleUviaDrill" to="." method="_on_rule" binds= ["uvia_drill"]]

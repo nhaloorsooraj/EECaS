@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=EECaS
+GenericName=Electronics CAD and simulator
+Comment=Draw circuits, run them, and make the board
+Exec=eecas %F
+Icon=eecas
+Terminal=false
+Categories=Electronics;Engineering;Science;Education;
+Keywords=schematic;pcb;spice;simulator;arduino;pico;gerber;kicad;
+StartupWMClass=EECaS

@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://schematic/sheet.gd" id="sheet"]
+[ext_resource type="PackedScene" path="res://schematic/wire.tscn" id="wire"]
+[ext_resource type="PackedScene" path="res://components/pico.tscn" id="pico"]
+
+[node name="Circuit" type="Node2D"]
+script = ExtResource("sheet")
+
+[node name="Wires" type="Node2D" parent="."]
+
+[node name="Parts" type="Node2D" parent="."]
+
+[node name="U1" parent="Parts" instance=ExtResource("pico")]
