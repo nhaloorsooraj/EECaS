@@ -1,0 +1,12 @@
+name : test 
+on : [push]
+jobs:
+
+    sayhello:
+        run-on : ubuntu-host
+        steps :
+            - run : |
+                   echo " Pipeline works offline on $(hostname)!"
+                   uname -a
+
+            
