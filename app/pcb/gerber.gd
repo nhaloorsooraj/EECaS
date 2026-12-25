@@ -10,22 +10,29 @@ var _body := PackedStringArray()
 var _aperture := 0
 var _owner := ["", "", ""]
 var _origin := Vector2.ZERO      # what the board calls 0, 0
+var _shift := Vector2.ZERO       # of the copy that is written, on a panel
+var _panel: BoardPanel
 
-## file name -> text
-static func files(board: PcbBoard, title: String) -> Dictionary:
+static func _new(panel: BoardPanel) -> Gerber:
+	var out := Gerber.new()
+	out._panel = panel
+	return out
+
+## file name -> text. With a panel, all of its copies.
+static func files(board: PcbBoard, title: String, panel: BoardPanel = null) -> Dictionary:
 	var out := {}
 	var stack := PcbLayers.list(board.copper())
 	for k in stack.size():
-		if stack[k] & ~PcbBoard.BOTH: out["%s-%s.g%d" % [title, PcbLayers.name_of(stack[k]).replace(".", "_"), k]] = Gerber.new()._layer(board, "Cu", stack[k], "Copper,L%d,Inr" % (k + 1))
+		if stack[k] & ~PcbBoard.BOTH: out["%s-%s.g%d" % [title, PcbLayers.name_of(stack[k]).replace(".", "_"), k]] = _new(panel)._layer(board, "Cu", stack[k], "Copper,L%d,Inr" % (k + 1))
 	for layer in LAYERS:
 		var side := PcbBoard.FRONT if layer.begins_with("F") else PcbBoard.BACK if layer.begins_with("B") else 0
 		if side & ~board.copper() and "Silk" not in layer: continue      # a single-sided board
-		out["%s-%s" % [title, layer]] = Gerber.new()._layer(board, layer.get_slice("_", 1).get_slice(".", 0), side if side else PcbBoard.BACK, "Copper,L%d,Bot" % maxi(stack.size(), 2) if layer == "B_Cu.gbl" else LAYERS[layer])
-	var drills := _drills(board)
+		out["%s-%s" % [title, layer]] = _new(panel)._layer(board, layer.get_slice("_", 1).get_slice(".", 0), side if side else PcbBoard.BACK, "Copper,L%d,Bot" % maxi(stack.size(), 2) if layer == "B_Cu.gbl" else LAYERS[layer])
+	var drills := _drills(board, panel)
 	for name in drills: out["%s-%s.drl" % [title, name]] = drills[name]
-	out[title + ".d356"] = D356File.text(board, title)
-	out[title + "-bom.csv"] = parts_list(board)
-	out[title + "-positions.csv"] = positions(board)
+	if not panel: out[title + ".d356"] = D356File.text(board, title)
+	out[title + "-bom.csv"] = parts_list(board, panel)
+	out[title + "-positions.csv"] = positions(board, panel)
 	return out
 
 ## All files in one zip, as the factories take it.
@@ -44,6 +51,20 @@ static func zip(all: Dictionary) -> PackedByteArray:
 
 func _layer(board: PcbBoard, kind: String, side: int, about: String) -> String:
 	_origin = PcbBoard.vec(board.rules.origin)
+	if _panel:
+		_origin = Vector2(0, _panel.size.y)
+		for shift in _panel.shifts:
+			_shift = shift
+			_draw_board(board, kind, side)
+		_shift = Vector2.ZERO
+		_draw_frame(kind)
+	else: _draw_board(board, kind, side)
+	var head := PackedStringArray(["%TF.GenerationSoftware,EECaS*%", "%%TF.FileFunction,%s*%%" % about,
+		"%%TF.FilePolarity,%s*%%" % ("Negative" if kind == "Mask" else "Positive"), "%FSLAX46Y46*%", "%MOMM*%", "%LPD*%", "G01*"])
+	for size in _apertures: head.append("%%ADD%dC,%s*%%" % [_apertures[size], size])
+	return "\n".join(head + _body) + "\nM02*\n"
+
+func _draw_board(board: PcbBoard, kind: String, side: int) -> void:
 	match kind:
 		"Cu":
 			for f in board.fills:
@@ -61,15 +82,16 @@ func _layer(board: PcbBoard, kind: String, side: int, about: String) -> String:
 				if i.kind != "pad" or kind == "Paste" and i.drill > 0: continue
 				if i.layers & side or i.pad.get("plain"): _shape(i.shape, 0.05 if kind == "Mask" else 0.0)
 		"Silkscreen": _art(board.art("F.SilkS" if side == PcbBoard.FRONT else "B.SilkS"))
-		"Cuts": for ring in [board.outline] + board.cutouts: if ring: _line(PcbBoard.closed(ring), 0.1)
-	var head := PackedStringArray(["%TF.GenerationSoftware,EECaS*%", "%%TF.FileFunction,%s*%%" % about,
-		"%%TF.FilePolarity,%s*%%" % ("Negative" if kind == "Mask" else "Positive"), "%FSLAX46Y46*%", "%MOMM*%", "%LPD*%", "G01*"])
-	for size in _apertures: head.append("%%ADD%dC,%s*%%" % [_apertures[size], size])
-	return "\n".join(head + _body) + "\nM02*\n"
+		"Cuts": for ring in ([] if _panel else [board.outline]) + board.cutouts: if ring: _line(PcbBoard.closed(ring), 0.1)
+
+func _draw_frame(kind: String) -> void:
+	match kind:
+		"Cu", "Mask": for m in _panel.marks: _shape({ "pts": PackedVector2Array([m]), "r": (BoardPanel.MARK if kind == "Cu" else BoardPanel.MARK_OPENING) / 2 })
+		"Cuts": for ring in [PcbBoard.corners(Rect2(Vector2.ZERO, _panel.size))] + _panel.slots: _line(PcbBoard.closed(ring), 0.1)
 
 ## The net, part and pin of what follows, for the tests of the factory.
 func _belongs(net: String, ref := "", pin := "") -> void:
-	var now := [net, ref, pin]
+	var now := [net, ref, pin] if not _panel else ["", "", ""]      # the copies have the same names
 	if now == _owner: return
 	if _owner != ["", "", ""]: _body.append("%TD*%")
 	_owner = now
@@ -115,10 +137,10 @@ func _use(size: float) -> void:
 	_body.append("D%d*" % code)
 
 ## Y goes up in Gerber files.
-func _at(p: Vector2) -> String: return "X%dY%d" % [roundi((p.x - _origin.x) * 1e6), roundi((_origin.y - p.y) * 1e6)]
+func _at(p: Vector2) -> String: return "X%dY%d" % [roundi((p.x + _shift.x - _origin.x) * 1e6), roundi((_origin.y - p.y - _shift.y) * 1e6)]
 
 ## One file for each pair of layers that holes go between, and one for the holes without copper.
-static func _drills(board: PcbBoard) -> Dictionary:
+static func _drills(board: PcbBoard, panel: BoardPanel = null) -> Dictionary:
 	var stack := PcbLayers.list(board.copper())
 	var kinds := {}      # end of the file name -> [what it is, items]
 	for i in board.items:
@@ -135,33 +157,41 @@ static func _drills(board: PcbBoard) -> Dictionary:
 		var about := "%s,%d,%d,%s" % ["Plated" if plated else "NonPlated", from, to, "NPTH" if not plated else "PTH" if whole else "Blind" if from == 1 or to == stack.size() else "Buried"]
 		kinds.get_or_add(name, [about, []])[1].append(i)
 	var out := {}
-	for name in kinds: out[name] = _drill(board, kinds[name][1], kinds[name][0])
+	if panel and panel.holes: kinds.get_or_add("NPTH", ["NonPlated,1,%d,NPTH" % stack.size(), []])
+	for name in kinds: out[name] = _drill(board, kinds[name][1], kinds[name][0], panel, panel.holes if panel and name == "NPTH" else [])
 	return out
 
-static func _drill(board: PcbBoard, items: Array, about: String) -> String:
+static func _drill(board: PcbBoard, items: Array, about: String, panel: BoardPanel = null, bites := []) -> String:
 	var tools := {}
-	for i in items: tools.get_or_add("%.3f" % i.drill, []).append(BoardPlot.hole(board, i))
+	for shift in panel.shifts if panel else [Vector2.ZERO]: for i in items: tools.get_or_add("%.3f" % i.drill, []).append(Array(BoardPlot.hole(board, i)).map(func(p): return p + shift))
+	for b in bites: tools.get_or_add("%.3f" % BoardPanel.HOLE, []).append([b])
+	var origin := Vector2(0, panel.size.y) if panel else PcbBoard.vec(board.rules.origin)
 	var out := PackedStringArray(["M48", "; #@! TF.FileFunction," + about, "FMAT,2", "METRIC"])
 	var sizes := tools.keys()
 	sizes.sort()
 	for k in sizes.size(): out.append("T%dC%s" % [k + 1, sizes[k]])
 	out.append_array(["%", "G90", "G05"])
-	var spot := func(p: Vector2) -> String: return "X%.3fY%.3f" % [p.x - board.rules.origin[0], board.rules.origin[1] - p.y]
+	var spot := func(p: Vector2) -> String: return "X%.3fY%.3f" % [p.x - origin.x, origin.y - p.y]
 	for k in sizes.size():
 		out.append("T%d" % (k + 1))
 		for way in tools[sizes[k]]: out.append(spot.call(way[0]) + ("" if way[0] == way[-1] else "G85" + spot.call(way[-1])))
 	return "\n".join(out) + "\nM30\n"
 
-static func parts_list(board: PcbBoard) -> String:
+## On a panel R1 of the second copy is R1_2, in both lists.
+static func _ref(ref: String, k: int, panel: BoardPanel) -> String: return "%s_%d" % [ref, k + 1] if panel else ref
+
+static func parts_list(board: PcbBoard, panel: BoardPanel = null) -> String:
 	var rows := {}
-	for ref in board.refs(): rows.get_or_add([board.circuit[ref].value, board.parts[ref].footprint], []).append(ref)
+	for k in panel.shifts.size() if panel else 1: for ref in board.refs(): rows.get_or_add([board.circuit[ref].value, board.parts[ref].footprint], []).append(_ref(ref, k, panel))
 	var out := "References,Value,Footprint,Quantity\n"
 	for r in rows: out += "\"%s\",\"%s\",%s,%d\n" % [" ".join(rows[r]), r[0].replace("\"", "\"\""), r[1], rows[r].size()]
 	return out
 
-static func positions(board: PcbBoard) -> String:
+static func positions(board: PcbBoard, panel: BoardPanel = null) -> String:
 	var out := "Ref,Val,Package,PosX,PosY,Rot,Side\n"
-	for ref in board.refs():
+	var origin := Vector2(0, panel.size.y) if panel else PcbBoard.vec(board.rules.origin)
+	for k in panel.shifts.size() if panel else 1: for ref in board.refs():
 		var p: Dictionary = board.parts[ref]
-		out += "%s,\"%s\",%s,%.4f,%.4f,%.1f,%s\n" % [ref, board.circuit[ref].value.replace("\"", "\"\""), p.footprint, p.at[0] - board.rules.origin[0], board.rules.origin[1] - p.at[1], p.angle, "bottom" if p.back else "top"]
+		var at: Vector2 = PcbBoard.vec(p.at) + (panel.shifts[k] if panel else Vector2.ZERO)
+		out += "%s,\"%s\",%s,%.4f,%.4f,%.1f,%s\n" % [_ref(ref, k, panel), board.circuit[ref].value.replace("\"", "\"\""), p.footprint, at.x - origin.x, origin.y - at.y, p.angle, "bottom" if p.back else "top"]
 	return out

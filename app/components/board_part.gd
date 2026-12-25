@@ -27,6 +27,7 @@ extends PartNode
 @export_storage var firmware := ""
 @export_storage var language := "c"
 @export_storage var code := {}
+@export_storage var breakpoints := {}      ## lines per language
 
 var board: Board
 var link := BoardLink.new(self)

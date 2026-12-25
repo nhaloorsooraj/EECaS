@@ -32,6 +32,8 @@ EECaS is a schematic editor, circuit simulator, microcontroller emulator and PCB
 | **3D view** | The board with its parts, STEP and IGES export |
 | **Factory files** | Gerber X2, drill, IPC-2581, ODB++, IPC-D-356, DXF, placement and parts lists. Saved settings make all of them with one button |
 | **Parts** | Library manager, editor for symbols, footprints and models, own parts programmed in Lua |
+| **Panels and parts page** | Several copies of a board in one frame, interactive parts list as a web page |
+| **Plugins** | Run only after you allow them. Links to KiCad and FreeCAD are included |
 | **KiCad files** | Opens and saves KiCad schematics and boards, reads the libraries of KiCad and Eagle |
 | **Tools** | Calculator with 23 pages, Gerber viewer, picture converter, drawing sheet editor |
 
@@ -56,9 +58,17 @@ build.bat
 app\run.bat
 ```
 
-`run.bat` looks for Godot in `tools\godot` and then in the path. Compilers for your programs, ngspice and the libraries of KiCad are optional. [Chapter 2 of the manual](app/help/guide/02-installation.md) has every step.
+On Linux, with GCC and CMake:
 
-The C and C++ programs also have a CMake build, and are tested on Linux too. The whole program was only tried on Windows.
+```
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+./app/run.sh
+```
+
+`run.bat` and `run.sh` look for Godot in `tools/godot` and then in the path. Compilers for your programs, ngspice and the libraries of KiCad are optional. [Chapter 2 of the manual](app/help/guide/02-installation.md) has every step.
+
+The C and C++ programs also have a CMake build, and are tested on Linux too. The newest changes were tested on Linux only, not yet on Windows.
 
 ## Documentation
 

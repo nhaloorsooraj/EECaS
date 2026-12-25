@@ -29,7 +29,7 @@ static func read(text: String) -> KicadBoard:
 func _read(list: Array, text: String) -> void:
 	board.source = text
 	board.rules.sides = 0
-	for l in Sexpr.child(list, "layers").slice(1): board.rules.sides |= PcbLayers.bit(str(l[1]))
+	for l in Sexpr.child(list, "layers").slice(1): if l is Array and l.size() > 1: board.rules.sides |= PcbLayers.bit(str(l[1]))
 	board.rules.thickness = Sexpr.value(Sexpr.child(list, "general"), "thickness", "1.6").to_float()
 	for pair in KicadBoardWriter.ORIGINS: if Sexpr.child(Sexpr.child(list, "setup"), pair[1]): board.rules[pair[0]] = PcbBoard.arr(Sexpr.point(Sexpr.child(list, "setup"), pair[1]))
 	for item in list:

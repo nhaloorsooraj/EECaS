@@ -4,6 +4,8 @@ class_name Sexpr
 
 static var _token := RegEx.create_from_string("\"(?:[^\"\\\\]|\\\\.)*\"|[()]|[^\\s()\"]+")
 
+const MOST_DEEP := 200      ## lists in lists. KiCad needs about 10, and thousands end the program
+
 ## The first list of the text, or [] if there is none.
 static func parse(text: String) -> Array:
 	var top := []
@@ -11,6 +13,7 @@ static func parse(text: String) -> Array:
 	for m in _token.search_all(text):
 		var token := m.get_string()
 		if token == "(":
+			if stack.size() > MOST_DEEP: return []
 			var list := []
 			stack[-1].append(list)
 			stack.append(list)

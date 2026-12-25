@@ -108,6 +108,20 @@ layout_mode = 2
 text = "Turning it up zooms out"
 metadata/key = "mouse/reversed"
 
+[node name="RecoveryLabel" type="Label" parent="Pages/General/Grid"]
+layout_mode = 2
+text = "Recovery copy of unsaved changes every"
+
+[node name="Recovery" type="SpinBox" parent="Pages/General/Grid" groups=["setting"]]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+custom_minimum_size = Vector2(130, 0)
+tooltip_text = "After a crash EECaS offers the copy. It never writes over your project. 0: no copies"
+max_value = 60.0
+suffix = "min"
+metadata/key = "files/recovery_minutes"
+
 [node name="RouteSecondsLabel" type="Label" parent="Pages/General/Grid"]
 layout_mode = 2
 text = "The auto router works at most"

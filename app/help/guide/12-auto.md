@@ -32,6 +32,8 @@ NOTE: The placer knows connections and room. It does not know heat, high frequen
 
 - It uses the widths and distances of the panel, of the net classes, and for supplies the width of power tracks. Where there is no room, it goes thinner down to the least width.
 - In an area with its own sizes (11.9) it uses those.
+- It follows your own rules (11.2), also those for one net, one layer or one area. If a rule leaves a net no way, the net stays open and the message names the rule.
+- If the board has rules of its own, the rule check runs at the end, and the message says how many places it names.
 - It places vias through all layers only, also when the panel says something else.
 - It works at most as long as **Edit > Preferences** says. 240 s is the usual value.
 - A stop keeps what was found.

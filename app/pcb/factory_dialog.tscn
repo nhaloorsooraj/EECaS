@@ -2,6 +2,7 @@
 
 [ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
 [ext_resource type="Script" path="res://pcb/factory_dialog.gd" id="script"]
+[ext_resource type="Script" path="res://pcb/panel_view.gd" id="panel_view"]
 
 [node name="FactoryDialog" type="ConfirmationDialog"]
 title = "Files from this board"
@@ -106,6 +107,111 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Each layer on a page of its own"
 
+[node name="ForPanel" type="VBoxContainer" parent="Row/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="Grid" type="GridContainer" parent="Row/Right/ForPanel"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+columns = 4
+
+[node name="ColumnsLabel" type="Label" parent="Row/Right/ForPanel/Grid"]
+layout_mode = 2
+text = "Side by side"
+
+[node name="Columns" type="SpinBox" parent="Row/Right/ForPanel/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Copies across"
+min_value = 1.0
+max_value = 20.0
+step = 1.0
+value = 2.0
+metadata/key = "columns"
+
+[node name="RowsLabel" type="Label" parent="Row/Right/ForPanel/Grid"]
+layout_mode = 2
+text = "Below each other"
+
+[node name="Rows" type="SpinBox" parent="Row/Right/ForPanel/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Copies down"
+min_value = 1.0
+max_value = 20.0
+step = 1.0
+value = 2.0
+metadata/key = "rows"
+
+[node name="GapLabel" type="Label" parent="Row/Right/ForPanel/Grid"]
+layout_mode = 2
+text = "Slot"
+
+[node name="Gap" type="SpinBox" parent="Row/Right/ForPanel/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Between two boards. Most factories mill with 2 mm"
+min_value = 1.0
+max_value = 10.0
+step = 0.1
+value = 2.0
+suffix = "mm"
+metadata/key = "gap"
+
+[node name="FrameLabel" type="Label" parent="Row/Right/ForPanel/Grid"]
+layout_mode = 2
+text = "Frame"
+
+[node name="Frame" type="SpinBox" parent="Row/Right/ForPanel/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Machines hold the panel there"
+min_value = 3.0
+max_value = 30.0
+step = 0.5
+value = 8.0
+suffix = "mm"
+metadata/key = "frame"
+
+[node name="TabsLabel" type="Label" parent="Row/Right/ForPanel/Grid"]
+layout_mode = 2
+text = "Tabs on each side"
+
+[node name="Tabs" type="SpinBox" parent="Row/Right/ForPanel/Grid"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Each has a row of small holes where it breaks off"
+min_value = 1.0
+max_value = 10.0
+step = 1.0
+value = 1.0
+metadata/key = "tabs"
+
+[node name="Marks" type="CheckBox" parent="Row/Right/ForPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Round marks of copper in the frame. A machine that places parts finds the panel by them"
+button_pressed = true
+text = "Fiducials"
+
+[node name="PanelView" type="Control" parent="Row/Right/ForPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("panel_view")
+
+[node name="PanelSize" type="Label" parent="Row/Right/ForPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="SaveAs" type="FileDialog" parent="."]
 unique_name_in_owner = true
 title = "Save"
@@ -128,3 +234,4 @@ use_native_dialog = true
 [connection signal="pressed" from="Row/Left/MakeAll" to="." method="_on_make_all"]
 [connection signal="dir_selected" from="Folder" to="." method="make_all"]
 [connection signal="file_selected" from="SaveAs" to="." method="_on_path"]
+[connection signal="toggled" from="Row/Right/ForPanel/Marks" to="." method="_show_panel"]

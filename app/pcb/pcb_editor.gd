@@ -305,7 +305,8 @@ func _on_routed(result: Dictionary, before: String) -> void:
 		said.emit("The board was changed meanwhile. Press Auto route again")
 		return
 	canvas.board.tracks.append_array(result.tracks)
-	for at in result.vias: canvas.board.vias.append(canvas.board.new_via(at, "", true))
+	var nets := AutoRouter.numbers_of(canvas.board).keys()
+	for k in result.vias.size(): canvas.board.vias.append(canvas.board.new_via(result.vias[k], nets[result.nets_of_vias[k]], true))
 	_drawn[0] += result.tracks.size()
 	_drawn[1] += result.vias.size()
 	canvas.board.refill()
@@ -319,7 +320,18 @@ func _on_routed(result: Dictionary, before: String) -> void:
 	var outside := canvas.board.ratsnest.filter(func(n): return not (Geometry2D.is_point_in_polygon(n[0], canvas.board.outline) and Geometry2D.is_point_in_polygon(n[1], canvas.board.outline))).size()
 	var advice := "Move parts apart, or use a wire bridge or a double-sided board" if PcbLayers.count(canvas.board.copper()) < 2 else "Move parts apart or make the tracks thinner"
 	if outside: advice = "%d of them lead to parts that are not on the board. Auto place puts them there" % outside
-	said.emit("%d tracks, %d vias. %s" % [_drawn[0], _drawn[1], "%d connections found no way. %s" % [left, advice] if left else "Everything is connected"])
+	var text := "%d connections found no way. %s" % [left, advice + _blame()] if left else "Everything is connected"
+	if canvas.board.own_rules:
+		var wrong := canvas.board.check().filter(func(p): return "Not connected" not in p.text).size()
+		if wrong: text += ". The rule check names %d places" % wrong
+	said.emit("%d tracks, %d vias. %s" % [_drawn[0], _drawn[1], text])
+
+## The rules that ask for more room than the board does, of nets that found no way.
+func _blame() -> String:
+	var nets := {}
+	for n in canvas.board.ratsnest: nets[n[2]] = true
+	var names := RuleTable.blame(canvas.board, nets.keys())
+	return ". These rules ask for more room there: " + ", ".join(names) if names else ""
 
 ## Takes all tracks and vias off the board. Undo brings them back.
 func clear_tracks() -> void:

@@ -91,4 +91,4 @@ While a program is held, the whole circuit stands still, with all other boards.
 
 A click on a function in the panel shows the variables of that function.
 
-NOTE: Breakpoints are not saved in the project. A breakpoint on a line without code moves to the next line that has some.
+NOTE: Breakpoints are saved in the project, a `.prj` file. A breakpoint on a line without code moves to the next line that has some.

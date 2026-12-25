@@ -114,7 +114,8 @@ static func check(text: String, units: Array) -> String:
 	OS.execute(SimulatorWindow._program(), [SimulatorWindow.engine(), "-", path, out], said, true)
 	var good := FileAccess.file_exists(out)
 	for f in [path, out]: if FileAccess.file_exists(f): DirAccess.remove_absolute(f)
-	if good: return ""
+	# From version 42 on, ngspice leaves out a line that it does not understand and calculates the rest.
+	if good and not said.any(func(s): return "correct the input file" in s or "ignored!" in s): return ""
 	var rows := Array("\n".join(said).split("\n")).map(func(r): return r.replace("stderr ", "").replace("stdout ", "").strip_edges()).filter(func(r): return r and not r.begins_with("Note") and not SimulatorWindow.NOISE.any(func(n): return n in r) and not r.begins_with("at "))
 	return "\n".join(rows.slice(0, 5)) if rows else "ngspice does not run it"
 

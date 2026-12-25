@@ -97,6 +97,7 @@ func _open(path: String, scene: PackedScene) -> void:
 	_copy_button.visible = path != ""
 	_on_step_changed(SYMBOL)
 	_on_shape_selected()
+	%Canvas.fit()
 	_saved = _everything()
 	%PartName.grab_focus()
 

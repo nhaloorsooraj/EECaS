@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://pcb/footprint_editor.tscn" id="footprint_editor"]
 [ext_resource type="Theme" path="res://theme/workbench.tres" id="1_workbench"]
 [ext_resource type="Script" path="res://scenes/main.gd" id="2_main"]
+[ext_resource type="Script" path="res://scripts/recovery.gd" id="recovery"]
+[ext_resource type="PackedScene" path="res://ui/plugins.tscn" id="plugins"]
 [ext_resource type="Texture2D" path="res://icons/app.svg" id="3_app"]
 [ext_resource type="Texture2D" path="res://icons/new.svg" id="4_new"]
 [ext_resource type="Texture2D" path="res://icons/open.svg" id="5_open"]
@@ -419,6 +421,11 @@ item_2/text = "Drawing Sheet Editor"
 item_2/id = 2
 item_3/text = "Picture Converter"
 item_3/id = 3
+
+[node name="Plugins" type="PopupMenu" parent="Layout/TitleBar/Row/MenuBar" groups=["command_menu"]]
+item_count = 1
+item_0/text = "Manage Plugins"
+item_0/id = 0
 
 [node name="Help" type="PopupMenu" parent="Layout/TitleBar/Row/MenuBar" groups=["command_menu"]]
 item_count = 10
@@ -1228,6 +1235,20 @@ initial_position = 1
 dialog_text = "This project has changes that are not saved. Discard them?"
 ok_button_text = "Discard"
 
+[node name="RecoverDialog" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "Recover a project"
+initial_position = 1
+ok_button_text = "Recover"
+cancel_button_text = "Later"
+
+[node name="Plugins" parent="." instance=ExtResource("plugins")]
+unique_name_in_owner = true
+
+[node name="Recovery" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("recovery")
+
 [connection signal="changed" from="Preferences" to="." method="_on_setting"]
 [connection signal="pressed" from="Layout/Toolbar/Row/New" to="." method="new_project"]
 [connection signal="pressed" from="Layout/Toolbar/Row/Open" to="." method="open_project"]
@@ -1320,6 +1341,10 @@ ok_button_text = "Discard"
 [connection signal="file_selected" from="SaveDialog" to="." method="_save_to"]
 [connection signal="file_selected" from="FirmwareDialog" to="." method="choose_firmware"]
 [connection signal="confirmed" from="DiscardDialog" to="." method="_on_discard_confirmed"]
+[connection signal="confirmed" from="RecoverDialog" to="." method="_on_recover"]
+[connection signal="custom_action" from="RecoverDialog" to="." method="_on_recover_action"]
+[connection signal="failed" from="Recovery" to="." method="say"]
+[connection signal="said" from="Plugins" to="." method="say"]
 [connection signal="edited" from="Layout/Body/Right/Center/Sheet/Left/Editors/Pcb" to="." method="_on_edited"]
 [connection signal="said" from="Layout/Body/Right/Center/Sheet/Left/Editors/View3D" to="." method="say"]
 [connection signal="files_wanted" from="Layout/Body/Right/Center/Sheet/Left/Editors/View3D" to="Layout/Body/Right/Center/Sheet/Left/Editors/Pcb" method="export_files"]

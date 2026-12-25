@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parts list</title>
+<style>
+:root { --back: #f4f4f2; --card: #ffffff; --text: #1d1d1b; --soft: #63635e; --line: #d5d5cf; --chosen: #cfe3f7; --board: #2f6b4a; --track: #478a65; --pad: #d9b35c; --ink: #f2f2ec; --lit: #ff5a36; --done: #7fa98f; }
+@media (prefers-color-scheme: dark) { :root { --back: #1c1d1f; --card: #26282b; --text: #ececea; --soft: #a5a5a0; --line: #3c3f43; --chosen: #24486a; } }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--back); color: var(--text); font: 15px/1.4 system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+h1 { font-size: 18px; margin: 0; overflow-wrap: anywhere; }
+header span { color: var(--soft); }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 2fr) 3fr; }
+#list { overflow: auto; border-right: 1px solid var(--line); background: var(--card); }
+table { width: 100%; border-collapse: collapse; }
+th { white-space: nowrap; position: sticky; top: 0; background: var(--card); text-align: left; font-weight: 600; box-shadow: 0 1px var(--line); }
+th, td { padding: 6px 8px; vertical-align: top; overflow-wrap: anywhere; }
+td { border-bottom: 1px solid var(--line); }
+td.box, td.count { white-space: nowrap; }
+tbody tr { cursor: pointer; }
+tbody tr.chosen { background: var(--chosen); }
+tbody tr.done { color: var(--soft); }
+small { color: var(--soft); display: block; }
+input[type=checkbox] { width: 18px; height: 18px; margin: 1px 4px; accent-color: #1c6fb8; }
+input[type=search] { font: inherit; padding: 5px 8px; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 4px; width: 180px; }
+#boards { display: flex; min-height: 0; min-width: 0; }
+figure { flex: 1; margin: 0; padding: 8px; min-width: 0; display: flex; flex-direction: column; }
+figure[hidden] { display: none; }
+figcaption { color: var(--soft); }
+canvas { flex: 1; width: 100%; min-height: 0; }
+@media (max-width: 800px) { main { grid-template-columns: 1fr; grid-template-rows: 45% 55%; } #boards { grid-row: 1; } #list { border-right: 0; border-top: 1px solid var(--line); } }
+@media print { main { display: block; } #boards { display: none; } #list { border: 0; } body { height: auto; } }
+</style>
+</head>
+<body>
+<header>
+<h1></h1><span id="count"></span>
+<input id="search" type="search" placeholder="Search a part" aria-label="Search a part">
+<span>Up and down: next row. Space: soldered</span>
+</header>
+<main>
+<div id="list"><table><thead><tr><th title="The parts are here">Have</th><th title="They are on the board">Done</th><th>Parts</th><th>Value</th><th>Count</th></tr></thead><tbody></tbody></table></div>
+<div id="boards"><figure><figcaption>Front</figcaption><canvas></canvas></figure><figure><figcaption>Back, seen from behind</figcaption><canvas></canvas></figure></div>
+</main>
+<script id="data" type="application/json">DATA</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("data").textContent);
+const color = name => getComputedStyle(document.documentElement).getPropertyValue("--" + name).trim();
+const body = document.querySelector("tbody"), figures = [...document.querySelectorAll("figure")];
+const memory = "eecas parts " + data.title + " " + data.id;
+let ticks = {}, chosen = -1;
+try { ticks = JSON.parse(localStorage.getItem(memory)) || {}; } catch (e) { /* some browsers keep nothing for files */ }
+
+document.title = data.title + ", parts list";
+document.querySelector("h1").textContent = data.title;
+const cell = (row, text, kind) => { const c = row.insertCell(); c.textContent = text; if (kind) c.className = kind; return c; };
+const rows = data.rows.map((r, k) => {
+	const row = body.insertRow(), key = r.value + "|" + r.footprint;
+	r.boxes = ["have", "done"].map(what => {
+		const box = document.createElement("input");
+		box.type = "checkbox";
+		box.setAttribute("aria-label", what + " " + r.refs.join(" "));
+		box.checked = !!ticks[what + "|" + key];
+		box.onclick = e => e.stopPropagation();
+		box.onchange = () => { ticks[what + "|" + key] = box.checked; try { localStorage.setItem(memory, JSON.stringify(ticks)); } catch (e) {} show(); };
+		cell(row, "", "box").append(box);
+		return box;
+	});
+	cell(row, r.refs.join(", "));
+	const value = cell(row, r.value || "–"), small = document.createElement("small");
+	small.textContent = r.footprint;
+	value.append(small);
+	cell(row, r.refs.length, "count");
+	row.onclick = () => choose(k === chosen ? -1 : k);
+	return row;
+});
+
+function choose(k) {
+	chosen = k;
+	if (k >= 0) rows[k].scrollIntoView({ block: "nearest" });
+	show();
+}
+function show() {
+	rows.forEach((row, k) => { row.classList.toggle("chosen", k === chosen); row.classList.toggle("done", data.rows[k].boxes[1].checked); });
+	const all = data.rows.reduce((s, r) => s + r.refs.length, 0), done = data.rows.reduce((s, r) => s + (r.boxes[1].checked ? r.refs.length : 0), 0);
+	document.getElementById("count").textContent = done + " of " + all + " parts soldered";
+	figures.forEach(draw);
+}
+
+const views = [];
+function draw(figure, side) {
+	if (figure.hidden) return;
+	const canvas = figure.querySelector("canvas"), area = canvas.getBoundingClientRect(), dense = window.devicePixelRatio || 1;
+	canvas.width = area.width * dense; canvas.height = area.height * dense;
+	const g = canvas.getContext("2d"), [x, y, w, h] = data.box, by = Math.min(canvas.width / w, canvas.height / h) * 0.96, flip = side ? -1 : 1;
+	const view = views[side] = [by * flip, 0, 0, by, canvas.width / 2 - (x + w / 2) * by * flip, canvas.height / 2 - (y + h / 2) * by];
+	g.setTransform(...view);
+	g.lineCap = g.lineJoin = "round";
+	const way = pts => { g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); };
+	const shape = (pts, r) => {      // pts with a border of r around them
+		g.beginPath(); way(pts);
+		if (pts.length === 2) g.lineTo(pts[0], pts[1]);
+		if (pts.length > 4) { g.closePath(); g.fill(); }
+		if (r > 0) { g.lineWidth = r * 2; g.stroke(); }
+	};
+	const paint = c => { g.fillStyle = g.strokeStyle = c; };
+	paint(color("board"));
+	g.beginPath(); data.edge.forEach(ring => { way(ring); g.closePath(); }); g.fill("evenodd");
+	const on = data.sides[side];
+	paint(color("track")); on.tracks.forEach(t => shape(t[0], t[1]));
+	const lit = new Set(chosen >= 0 ? data.rows[chosen].refs : []), done = new Set(data.rows.filter(r => r.boxes[1].checked).flatMap(r => r.refs));
+	on.pads.forEach(p => { paint(color(lit.has(p[2]) ? "lit" : done.has(p[2]) ? "done" : "pad")); shape(p[0], p[1]); });
+	paint(color("back")); data.holes.forEach(p => shape(p[0], p[1]));
+	paint(color("ink")); on.art.forEach(a => { g.beginPath(); way(a[0]); if (a[2]) g.fill(); if (a[1] > 0) { g.lineWidth = a[1]; g.stroke(); } });
+	for (const [ref, part] of Object.entries(data.parts)) if (lit.has(ref) && part.side === side) {
+		const [px, py, pw, ph] = part.box;
+		g.fillStyle = color("lit"); g.globalAlpha = 0.35; g.fillRect(px, py, pw, ph); g.globalAlpha = 1;
+		g.strokeStyle = color("lit"); g.lineWidth = Math.max(0.25, 2 * dense / by); g.strokeRect(px, py, pw, ph);
+	}
+}
+
+figures.forEach((figure, side) => {
+	figure.hidden = side === 1 && !Object.values(data.parts).some(p => p.side === 1);
+	const canvas = figure.querySelector("canvas");
+	canvas.onclick = e => {      // the smallest part under the mouse
+		const v = views[side], area = canvas.getBoundingClientRect(), dense = window.devicePixelRatio || 1;
+		const x = ((e.clientX - area.left) * dense - v[4]) / v[0], y = ((e.clientY - area.top) * dense - v[5]) / v[3];
+		const hit = Object.entries(data.parts).filter(([, p]) => p.side === side && x >= p.box[0] && y >= p.box[1] && x <= p.box[0] + p.box[2] && y <= p.box[1] + p.box[3]).sort((a, b) => a[1].box[2] * a[1].box[3] - b[1].box[2] * b[1].box[3])[0];
+		choose(hit ? data.rows.findIndex(r => r.refs.includes(hit[0])) : -1);
+	};
+});
+document.getElementById("search").oninput = e => {
+	const word = e.target.value.toLowerCase();
+	rows.forEach((row, k) => row.hidden = !(data.rows[k].refs.join(" ") + " " + data.rows[k].value + " " + data.rows[k].footprint).toLowerCase().includes(word));
+};
+document.onkeydown = e => {
+	if (e.target.type === "search") return;
+	if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+		const by = e.key === "ArrowDown" ? 1 : -1;
+		let k = chosen < 0 && by < 0 ? rows.length : chosen;
+		do k += by; while (rows[k] && rows[k].hidden);
+		if (rows[k]) choose(k);
+		e.preventDefault();
+	} else if (e.key === " " && chosen >= 0 && e.target.type !== "checkbox") { data.rows[chosen].boxes[1].click(); e.preventDefault(); }
+};
+window.onresize = show;
+matchMedia("(prefers-color-scheme: dark)").onchange = show;
+show();
+</script>
+</body>
+</html>

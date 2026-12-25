@@ -68,6 +68,7 @@ static func unpack(bytes: PackedByteArray, root: String, name: String) -> Dictio
 static func _unpack(packed: String, root: String, name: String) -> String:
 	var zip := ZIPReader.new()
 	if zip.open(packed) != OK: return "The download is not a .zip file."
+	if ProjectFile.unpacked_size(packed) > MOST_BYTES: return "The library is too large."
 	var files := Array(zip.get_files()).filter(func(f): return not f.ends_with("/"))
 	if files.is_empty(): return "The .zip file is empty."
 	# GitHub puts everything into one folder.

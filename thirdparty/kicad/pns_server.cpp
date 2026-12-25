@@ -13,7 +13,13 @@
 //   via id net x y size drill top bottom                   the layers it ends on
 //   rule net clearance                                     of one net, where it is more than that of the board
 //   keepout layer tracks vias n x y ...                    an area without them, 1 for not allowed. layer -1: on all
-//   area clearance layer n x y ...                         two things in it keep this distance. layer -1: on all. The last one wins
+// Rules that ask for other distances, as a table (app/pcb/rule_table.gd). Without `families` only the lines above count:
+//   place number layer n x y ...                           an area that a rule names, from 1 on. The last one wins
+//   families n places                                      kinds of copper, and how many places there are. After the places
+//   kin net tracks vias                                    the families of what is drawn for a net
+//   member id family                                       the family of a pad, track or via that is there
+//   gap layer place family place family distance           of two families, each in its place. Place 0: in none
+//   rim layer place family distance                        to the edge of the board
 //   vialayers top bottom                                   of the vias that are drawn next, before size
 //   edge x y x y
 //   size track via drill pair_width pair_gap               of what is drawn next
@@ -77,7 +83,11 @@ constexpr double TUNE_TOLERANCE = 0.1;    // mm
 
 using namespace PNS;
 
-static int    nm( double mm ) { return (int) std::lround( mm * 1e6 ); }
+// A strange project can have any number. KiCad counts in nm with 32 bits, and multiplies some sizes by up to 30.
+static const double MOST_SIZE = 50, FURTHEST = 1000;      // mm
+static const int    MOST_POINTS = 1000000;
+static double within( double v, double most ) { return std::isfinite( v ) ? std::clamp( v, -most, most ) : 0; }
+static int    nm( double mm ) { return (int) std::lround( within( mm, MOST_SIZE ) * 1e6 ); }
 static double mm( long long v ) { return v / 1e6; }
 
 struct WORLD
@@ -87,8 +97,20 @@ struct WORLD
     int viaTop = 0, viaBottom = -1;                  // of the next via, -1: the last layer
     std::map<int, int>                               clearances;       // net -> what it needs
     std::map<const BOARD_ITEM*, std::pair<bool, bool>> keepouts;       // no tracks, no vias
-    struct AREA { int clearance, layer; BOX2I box; std::unique_ptr<SHAPE_SIMPLE> shape; };
+    struct AREA { int place, layer; BOX2I box; std::unique_ptr<SHAPE_SIMPLE> shape; };
     std::vector<AREA>                                areas;
+    // The workbench's own rules as numbers. Copper that they do not tell apart is one family. No families: there are no such rules.
+    int                                              families = 0, places = 0;
+    std::map<int, std::pair<int, int>>               kin;               // net -> family of its tracks, of its vias
+    std::map<int, int>                               members;           // item of the workbench -> family
+    std::vector<int>                                 gaps, rims;        // of each layer and two states (place and family), of each layer and state
+
+    int state( int aPlace, int aFamily ) const { return aPlace * families + aFamily; }
+    int states() const { return ( places + 1 ) * families; }
+    bool isState( int aLayer, int aPlace, int aFamily ) const
+    {
+        return aLayer >= 0 && aLayer < layers && aPlace >= 0 && aPlace <= places && aFamily >= 0 && aFamily < families;
+    }
     std::map<int, std::unique_ptr<NETINFO_ITEM>> nets;
     NETINFO_ITEM                                 loose{ -1, "" };
     std::vector<std::unique_ptr<BOARD_ITEM>>     owned;
@@ -143,16 +165,13 @@ public:
             if( holes )
                 rv = m_w.holeToHole;
             else if( isEdge( aA ) || isEdge( aB ) )
-                rv = m_w.edge;
+                rv = m_w.families ? rim( isEdge( aA ) ? aB : aA ) : m_w.edge;
             else if( aA->Net() && aA->Net() == aB->Net() )
                 return -1;
+            else if( m_w.families )
+                rv = gap( aA, aB );
             else
-            {
                 rv = std::max( { rv, own( aA ), own( aB ) } );
-                for( const WORLD::AREA& area : m_w.areas )
-                    if( isIn( aA, area ) && isIn( aB, area ) )
-                        rv = area.clearance;
-            }
         }
         return aUseEpsilon ? std::max( 0, rv - CLEARANCE_EPSILON ) : rv;
     }
@@ -224,6 +243,60 @@ private:
         return shape && aArea.box.Intersects( shape->BBox() ) && static_cast<const SHAPE*>( aArea.shape.get() )->Collide( shape, 0 );
     }
 
+    /// Family and place of a piece of copper, -1 for what is none.
+    int stateOf( const ITEM* aItem, int aLayer ) const
+    {
+        if( aItem->OfKind( ITEM::HOLE_T ) && aItem->ParentPadVia() )
+            aItem = aItem->ParentPadVia();
+        int         family = -1;
+        BOARD_ITEM* parent = aItem->Parent();
+        if( parent && !m_w.keepouts.count( parent ) )
+        {
+            auto it = m_w.members.find( parent->m_Uuid );
+            if( it != m_w.members.end() )
+                family = it->second;
+        }
+        if( family < 0 )
+        {
+            auto it = m_w.kin.find( netId( aItem->Net() ) );
+            if( it == m_w.kin.end() )
+                return -1;
+            family = aItem->OfKind( ITEM::VIA_T ) ? it->second.second : it->second.first;
+        }
+        int place = 0;
+        for( const WORLD::AREA& area : m_w.areas )
+            if( area.layer == aLayer && isIn( aItem, area ) )
+                place = area.place;
+        return m_w.state( place, family );
+    }
+
+    /// The largest distance of all layers that both are on.
+    int gap( const ITEM* aA, const ITEM* aB ) const
+    {
+        int rv = -1;
+        for( int layer = 0; layer < m_w.layers; layer++ )
+        {
+            if( !aA->Layers().Overlaps( layer ) || !aB->Layers().Overlaps( layer ) )
+                continue;
+            const int a = stateOf( aA, layer ), b = stateOf( aB, layer );
+            rv = std::max( rv, a < 0 || b < 0 ? m_w.clearance : m_w.gaps[( layer * m_w.states() + a ) * m_w.states() + b] );
+        }
+        return rv < 0 ? m_w.clearance : rv;
+    }
+
+    int rim( const ITEM* aItem ) const
+    {
+        int rv = -1;
+        for( int layer = 0; layer < m_w.layers; layer++ )
+        {
+            if( !aItem->Layers().Overlaps( layer ) )
+                continue;
+            const int a = stateOf( aItem, layer );
+            rv = std::max( rv, a < 0 ? m_w.edge : m_w.rims[layer * m_w.states() + a] );
+        }
+        return rv < 0 ? m_w.edge : rv;
+    }
+
     int own( const ITEM* aItem ) const
     {
         auto it = m_w.clearances.find( netId( aItem->Net() ) );
@@ -257,8 +330,9 @@ public:
         int most = std::max( { m_w.clearance, m_w.edge, m_w.holeToHole } );
         for( auto& [net, clearance] : m_w.clearances )
             most = std::max( most, clearance );
-        for( const WORLD::AREA& area : m_w.areas )
-            most = std::max( most, area.clearance );
+        for( const std::vector<int>* list : { &m_w.gaps, &m_w.rims } )
+            for( int least : *list )
+                most = std::max( most, least );
         aNode->SetMaxClearance( most + CLEARANCE_EPSILON );
     }
 
@@ -417,15 +491,21 @@ private:
         m_router->LoadSettings( &m_settings );
     }
 
+    int onBoard( int aLayer ) const { return std::clamp( aLayer, 0, m_world->layers - 1 ); }
+
     static std::vector<VECTOR2I> points( std::istream& aIn, int aCount )
     {
-        std::vector<VECTOR2I> out( aCount );
+        std::vector<VECTOR2I> out( std::clamp( aCount, 1, MOST_POINTS ) );
         for( VECTOR2I& p : out )
         {
             double x = 0, y = 0;
-            aIn >> x >> y;
+            if( !( aIn >> x >> y ) && &p - &out[0] > 1 )
+            {
+                out.resize( &p - &out[0] );      // the count was wrong
+                break;
+            }
             // The board file has 0.1 um. Joints must meet exactly, and some places come in as 32 bit numbers.
-            p = VECTOR2I( (int) std::lround( x * 1e4 ) * 100, (int) std::lround( y * 1e4 ) * 100 );
+            p = VECTOR2I( (int) std::lround( within( x, FURTHEST ) * 1e4 ) * 100, (int) std::lround( within( y, FURTHEST ) * 1e4 ) * 100 );
         }
         return out;
     }
@@ -438,6 +518,7 @@ private:
             reset();
             double clearance, edge, holes, least;
             in >> m_world->layers >> clearance >> edge >> holes >> least;
+            m_world->layers = std::clamp( m_world->layers, 1, 32 );
             m_world->clearance = nm( clearance );
             m_world->edge = nm( edge );
             m_world->holeToHole = nm( holes );
@@ -449,7 +530,8 @@ private:
             std::string name;
             in >> id >> std::ws;
             std::getline( in, name );
-            w.nets[id] = std::make_unique<NETINFO_ITEM>( id, name );
+            if( !w.nets.count( id ) )      // things on the board point to the one that is there
+                w.nets[id] = std::make_unique<NETINFO_ITEM>( id, name );
         }
         else if( aWord == "pad" )
             addPad( in );
@@ -458,6 +540,7 @@ private:
             int    id, net, layer;
             double width;
             in >> id >> net >> layer >> width;
+            layer = onBoard( layer );
             std::vector<VECTOR2I> p = points( in, 2 );
             auto                  board = std::make_unique<PCB_TRACK>( id );
             board->m_net = w.net( net );
@@ -477,6 +560,8 @@ private:
             VECTOR2I at = points( in, 1 )[0];
             int top = 0, bottom = w.layers - 1;
             in >> size >> drill >> top >> bottom;
+            bottom = onBoard( bottom );
+            top = std::min( onBoard( top ), bottom );
             auto board = std::make_unique<PCB_VIA>( id );
             board->m_net = w.net( net );
             board->m_pos = at;
@@ -499,6 +584,7 @@ private:
         {
             int layer, tracks, vias, count;
             in >> layer >> tracks >> vias >> count;
+            layer = std::min( layer, w.layers - 1 );
             std::vector<VECTOR2I> p = points( in, count );
             auto                  board = std::make_unique<ZONE>();
             w.keepouts[board.get()] = { tracks != 0, vias != 0 };
@@ -513,7 +599,11 @@ private:
             w.items.push_back( std::move( s ) );
         }
         else if( aWord == "vialayers" )
+        {
             in >> w.viaTop >> w.viaBottom;
+            w.viaTop = onBoard( w.viaTop );
+            w.viaBottom = std::min( w.viaBottom, w.layers - 1 );
+        }
         else if( aWord == "pour" )
         {
             double width;
@@ -538,13 +628,56 @@ private:
             in >> r;
             m_bars.push_back( { nm( r ), points( in, 2 ) } );
         }
-        else if( aWord == "area" )
+        else if( aWord == "place" )
         {
-            double clearance;
-            int    layer, count;
-            in >> clearance >> layer >> count;
+            int place, layer, count;
+            in >> place >> layer >> count;
             auto shape = std::make_unique<SHAPE_SIMPLE>( SHAPE_LINE_CHAIN( points( in, count ), true ) );
-            w.areas.push_back( { nm( clearance ), layer, shape->BBox(), std::move( shape ) } );
+            w.areas.push_back( { place, layer, shape->BBox(), std::move( shape ) } );
+        }
+        else if( aWord == "families" )
+        {
+            in >> w.families >> w.places;
+            if( !in || w.families < 1 || w.families > 64 || w.places < 0 || w.places > 255 )
+                w.families = w.places = 0;
+            w.gaps.assign( (size_t) w.layers * w.states() * w.states(), w.clearance );
+            w.rims.assign( (size_t) w.layers * w.states(), w.edge );
+            for( WORLD::AREA& area : w.areas )
+                if( area.place < 1 || area.place > w.places )
+                    area.place = 0;
+        }
+        else if( aWord == "kin" )
+        {
+            int net, tracks, vias;
+            in >> net >> tracks >> vias;
+            if( w.isState( 0, 0, tracks ) && w.isState( 0, 0, vias ) )
+                w.kin[net] = { tracks, vias };
+        }
+        else if( aWord == "member" )
+        {
+            int item, family;
+            in >> item >> family;
+            if( w.isState( 0, 0, family ) )
+                w.members[item] = family;
+        }
+        else if( aWord == "gap" )
+        {
+            int    layer, place, family, otherPlace, other;
+            double least;
+            in >> layer >> place >> family >> otherPlace >> other >> least;
+            if( w.isState( layer, place, family ) && w.isState( layer, otherPlace, other ) )
+            {
+                const int a = w.state( place, family ), b = w.state( otherPlace, other ), n = w.states();
+                w.gaps[( layer * n + a ) * n + b] = w.gaps[( layer * n + b ) * n + a] = nm( least );
+            }
+        }
+        else if( aWord == "rim" )
+        {
+            int    layer, place, family;
+            double least;
+            in >> layer >> place >> family >> least;
+            if( w.isState( layer, place, family ) )
+                w.rims[layer * w.states() + w.state( place, family )] = nm( least );
         }
         else if( aWord == "edge" )
         {
@@ -645,6 +778,7 @@ private:
         double drill, r;
         WORLD& w = *m_world;
         in >> id >> net >> layer;
+        layer = std::min( layer, w.layers - 1 );
         VECTOR2I at = points( in, 1 )[0];
         in >> drill >> plated >> r >> count;
         std::vector<VECTOR2I> p = points( in, count );
@@ -734,6 +868,8 @@ private:
 
     std::string move( const VECTOR2I& aAt )
     {
+        if( !m_router->RoutingInProgress() )
+            return "fail;Nothing is being drawn";
         m_at = aAt;
         m_router->Move( aAt, pick( aAt, m_router->GetCurrentLayer() ) );
         report();
@@ -745,6 +881,7 @@ private:
         int      layer = 0;
         VECTOR2I at = points( in, 1 )[0];
         in >> layer;
+        layer = onBoard( layer );
         m_router->StopRouting();
         m_router->SetMode( aMode );
         ITEM*      item = pick( at, layer );
@@ -775,6 +912,7 @@ private:
     {
         if( aWord == "sync" )
         {
+            m_router->StopRouting();
             m_router->SyncWorld();
             return "ok";
         }
@@ -792,6 +930,7 @@ private:
             int      layer = 0;
             VECTOR2I at = points( in, 1 )[0];
             in >> layer;
+            layer = onBoard( layer );
             m_router->StopRouting();
             ITEM* item = pick( at, layer );
             if( !item || !item->OfKind( ITEM::SEGMENT_T | ITEM::VIA_T ) )
@@ -832,7 +971,7 @@ private:
         {
             int layer = 0;
             in >> layer;
-            m_router->SwitchLayer( layer );
+            m_router->SwitchLayer( onBoard( layer ) );
         }
         else if( aWord == "finish" )
         {

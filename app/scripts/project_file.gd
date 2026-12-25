@@ -4,6 +4,9 @@ class_name ProjectFile
 
 const EMPTY := preload("res://schematic/empty_sheet.tscn")
 
+# === CONTROL KNOBS ===
+const MOST_UNPACKED := 512 << 20      ## bytes: a small file of a stranger can unpack to more than the memory holds
+
 var playground: Sheet        ## null if the file does not have it
 var schematic: Sheet
 var pcb := ""                ## the board as text
@@ -104,7 +107,30 @@ func _open(path: String) -> void:
 		"sch": _paper = _read_sheet(FileAccess.get_file_as_bytes(path))
 		_: _play = _load(path) if path.begins_with("res://") else _read_sheet(FileAccess.get_file_as_bytes(path))
 
+## What the files of a zip take when they are unpacked, in bytes, as its list of files says: ZIPReader makes room for that much.
+static func unpacked_size(path: String) -> int:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if not file: return 0
+	var from := maxi(0, file.get_length() - 65557)      # the end has a comment of up to 64 KB
+	file.seek(from)
+	var tail := file.get_buffer(file.get_length() - from)
+	var end := tail.size() - 22
+	while end >= 0 and tail.decode_u32(end) != 0x06054b50: end -= 1
+	if end < 0: return 0
+	if end >= 20 and tail.decode_u32(end - 20) == 0x07064b50: return 1 << 62      # a list for files over 4 GB
+	file.seek(maxi(0, from + end - tail.decode_u32(end + 12)))
+	var sum := 0
+	while true:
+		var head := file.get_buffer(46)
+		if head.size() < 46 or head.decode_u32(0) != 0x02014b50: return sum
+		sum += head.decode_u32(24)
+		file.seek(file.get_position() + head.decode_u16(28) + head.decode_u16(30) + head.decode_u16(32))
+	return sum
+
 func _open_zip(path: String) -> void:
+	if unpacked_size(path) > MOST_UNPACKED:
+		problem = "%s unpacks to more than %d MB, and was not opened" % [path.get_file(), MOST_UNPACKED >> 20]
+		return
 	var zip := ZIPReader.new()
 	if zip.open(path):
 		problem = "%s is not a project, or cannot be read" % path.get_file()
@@ -136,6 +162,8 @@ static func save(path: String, play: SchematicCanvas, drawing: SchematicCanvas, 
 		var board: Board = pico.board
 		pico.language = board.language
 		pico.code = board.code
+		pico.breakpoints = {}
+		for of in board.breakpoints: if board.breakpoints[of]: pico.breakpoints[of] = board.breakpoints[of].duplicate()
 		pico.firmware = board.firmware
 		if board.firmware.begins_with(Install.root() + "/"): pico.firmware = board.firmware.trim_prefix(Install.root() + "/")
 		elif board.firmware:

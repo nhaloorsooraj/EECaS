@@ -1667,8 +1667,9 @@ SHOVE::SHOVE_STATUS SHOVE::shoveIteration( int aIter )
 
             if( item->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T | ITEM::VIA_T | ITEM::SOLID_T | ITEM::HOLE_T ) )
             {
-                const LINKED_ITEM* litem = static_cast<const LINKED_ITEM*>( item );
-                ROOT_LINE_ENTRY* ent = this->findRootLine( litem );
+                // Pads and holes are no linked items and have no root line.
+                ROOT_LINE_ENTRY* ent = item->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T | ITEM::VIA_T )
+                                               ? this->findRootLine( static_cast<const LINKED_ITEM*>( item ) ) : nullptr;
 
                 if( !ent && m_defaultPolicy & SHP_IGNORE )
                     rv = false;

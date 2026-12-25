@@ -7,8 +7,10 @@ const DEFAULTS := {
 	"interface/code_size": 14,
 	"mouse/step": 15,               ## percent for one step of the wheel
 	"mouse/reversed": false,
+	"files/recovery_minutes": 3,    ## between two copies of a project that is not saved, see Recovery. 0: none
 	"pcb/route_seconds": 240,
 	"spice/commands": false,        ## circuits may have commands for ngspice, which can start programs
+	"plugins/allowed": {},          ## folder of a plugin -> the sum of its files when the user allowed it
 	"outputs/kept": [],             ## outputs of a board with their settings, see FactoryDialog
 }
 ## Keys of the board, which have no menu.

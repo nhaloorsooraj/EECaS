@@ -4,7 +4,7 @@ The board follows the schematic: its parts, their footprints and their nets come
 
 ## 11.1 The order of work
 
-1. Give each part its footprint.
+1. Give each part its footprint. Common parts of KiCad without one get a usual footprint, for example a resistor with wires. Check it, and the direction of diodes: they get the footprint of a resistor, which has no mark for the cathode.
 2. Set the board: number of copper layers, track width, least distance (11.2).
 3. Draw the outline.
 4. Place the parts.
@@ -36,6 +36,8 @@ Your own rules are written as in KiCad. The last rule that fits wins:
 | Can be checked | Is read, but not checked |
 |---|---|
 | clearance, track_width, via_diameter, hole_size, annular_width, diff_pair_gap, edge_clearance, disallow | All others. The rule check names them |
+
+The auto router and the tracks that you draw follow the rules of the left column too. A pair takes its gap from diff_pair_gap.
 
 ## 11.3 Tools
 

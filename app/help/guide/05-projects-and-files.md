@@ -12,7 +12,17 @@
 | `.sch` | no | yes | no | no | yes |
 | `.pcb` | no | no | yes | no | no |
 
-CAUTION: There is no automatic saving. A dot after the name in the title bar means that there are changes that are not saved. EECaS asks before it closes such a project or opens another one.
+CAUTION: EECaS does not save the project by itself. A dot after the name in the title bar means that there are changes that are not saved. EECaS asks before it closes such a project or opens another one.
+
+While there are changes that are not saved, EECaS writes a recovery copy every 3 minutes, in a folder of its own. If it ends without closing the project, as in a crash or a power cut, it offers the copy at the next start:
+
+| Button | What it does |
+|---|---|
+| Recover | Opens the copy. Save it to keep it. The copy of a KiCad project opens as a new project, and Save asks for a name |
+| Later | Asks again at the next start |
+| Delete the copy | Removes it for good |
+
+**Edit > Preferences** sets the minutes, or switches the copies off.
 
 NOTE: `.ply`, `.sch` and `.pcb` write only one drawing. The project counts as not saved afterwards.
 

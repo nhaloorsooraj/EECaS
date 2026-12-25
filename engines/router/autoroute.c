@@ -13,8 +13,14 @@
  *   board left_x top_y right_x bottom_y grid layers clearance edge via seconds      layers: a sum of 1 front, 2 back, 4, 8... the inner ones
  *   outline n x y ...
  *   net id count width ...                                        widest first
+ *   vias family size ...                                          of the last net: outside the areas, and in each. 0: none allowed
+ *   allow layers place bits                                       of the last net: which of its widths may be there. place: 0, or 1 + the area
  *   item net group layers hole terminal x y r n x y ...           a shape as in pcb_board.gd; net -1 belongs to nobody
  *   area layers clearance via width n x y ...                    other sizes in this place. width 0: no other. The last one wins
+ *   families n                                                    after the areas: nets and items with other distances to each other
+ *   gap layers place family place family distance                 of two families, each in its place
+ *   rim layers place family distance                              to the edge of the board
+ *   family f                                                      of the nets and items that follow
  *   plane net group layer n x y ...                               a filled area. Its net may end anywhere in it, others may cut it
  *   end
  * It says "at done all" now and then: the nets that are finished. When a file in.txt.stop appears, it ends with what it has.
@@ -30,8 +36,9 @@
 #include <string.h>
 #include <omp.h>
 
-#define MAX_CLASS 12
-#define MAX_WIDTHS 6
+#define MAX_CLASS 64
+#define MAX_WIDTHS 8
+#define MAX_FAMILIES 64
 #define FAR 1e9f
 #define VIA_COST 100.0f
 #define ACROSS 2.5f                                         /* times the price for a track that does not run as its layer prefers */
@@ -46,13 +53,17 @@
 #define GROWTH 1.3f                                         /* of the price of crossing, each round */
 #define ROOM 8.0f                                           /* mm around a connection where it looks first */
 #define TRYING 6                                            /* processors that push nets aside at the end */
+#define FURTHEST 1e4f                                       /* mm: numbers of a strange project can be anything */
+#define MOST_CELLS 4e8                                       /* of all layers and families */
 #define MEMORY 3e9f                                         /* bytes for the searches of all processors */
 
 typedef struct { float x, y; } point;
-typedef struct { int net, group; unsigned layers; int hole, terminal; point at; float r; int n; point *p; } item;
+typedef struct { int net, group, family, place; unsigned layers; int hole, terminal; point at; float r; int n; point *p; } item;
 typedef struct { int node; uint8_t cls, start; } step;       /* start: begins a new track */
 typedef struct {
-    int id, widths, cls[MAX_WIDTHS];
+    int id, widths, cls[MAX_WIDTHS], via;                    /* via: the class of its vias */
+    int barred;                                              /* there were too many classes for it: it stays open */
+    uint8_t *allow;                                          /* of each place and layer: a bit for each width. NULL: all */
     int *terms, *groups, count;                              /* grid nodes to join, and the group of each */
     point *centres;
     step *path; int steps, room;
@@ -68,22 +79,27 @@ static item *items; static int item_count;
 static net *nets; static int net_count;
 typedef struct { int net, group; unsigned layer; int n; point *p; float size; } plane;
 static plane *planes; static int plane_count;
-static float half[MAX_CLASS]; static int classes;            /* class 0 is the via */
+static float half[MAX_CLASS]; static int classes;            /* class 0 is the via. A class is a width in a family */
+static int family[MAX_CLASS];
+static float *via_half[MAX_CLASS];                           /* of vias: half their size in each place, 0 where none may be. NULL for tracks */
 typedef struct { unsigned layers; float clearance, via, width; int n, cls; point *p; } area;
 static area areas[MAX_AREAS]; static int area_count;
 static uint8_t *zone;                                        /* of each node: 1 + its area, 0 for none. NULL when there are no areas */
+static int families = 1, states;                             /* states: families times places */
+static float *gaps, *rims;                                   /* of each layer and two states, and of each layer and state. NULL: all alike */
+static float most_gap[MAX_FAMILIES][MAX_FAMILIES], most_half[MAX_CLASS]; static int uneven;      /* uneven: the distance depends on the place */
 static int only[MAX_CLASS];                                  /* 1 + the area that a class is for */
 typedef struct {                                             /* all that a search asks about a place, side by side: this is what makes it fast */
     float near1, near2; int owner;                           /* nearest copper, its net, and the nearest of any other net */
     float history;
     uint16_t plane;                                          /* 1 + the filled area here, 0 where there is none */
 } place;
-static place *map;
+static place *map;                                           /* the distances are there once for each family, the rest only for the first */
 typedef struct { float cost; int seen; uint8_t from, klass; } mark;
 typedef struct { float f; int node; } entry;
 typedef struct {                                             /* one that looks for ways: each processor has its own */
     mark *marks; int id;                                     /* of this search */
-    uint16_t *shade;                                         /* what is too close to one net: a bit for each class */
+    uint64_t *shade;                                         /* what is too close to one net: a bit for each class */
     int8_t *change;                                          /* what it tries for itself, on top of `used`. NULL: nothing */
     uint8_t *goal, *joined;                                  /* joined: areas that the net has reached */
     entry *heap; int size, room;
@@ -130,20 +146,25 @@ static int cell_at(float x, float y) {
 
 /* Two things keep the distance of an area only if both are in it. */
 static inline int zone_at(int node) { return zone ? zone[node] : 0; }
-static inline float space(int z, int other) { return z && z == other ? areas[z - 1].clearance : clearance; }
-static inline float half_at(int cls, int z) { return !cls && z ? areas[z - 1].via / 2 : half[cls]; }
+static inline float usual(int z, int other) { return z && z == other ? areas[z - 1].clearance : clearance; }
+static inline float space(int l, int z, int f, int other, int g) { return gaps ? gaps[(l * (size_t)states + z * families + f) * states + other * families + g] : usual(z, other); }
+static inline float half_at(int cls, int z) { return via_half[cls] ? via_half[cls][z] : half[cls]; }
+/* What `near1` is compared with. */
+static inline float moved(float d, float least, int z) { float want = usual(z, z); return least == want ? d : d - least + want; }
 
-static void put_fixed(int node, float d, int who) {
-    if (who == map[node].owner && who != -1) { if (d < map[node].near1) map[node].near1 = d; return; }
-    if (d < map[node].near1) { map[node].near2 = map[node].near1; map[node].near1 = d; map[node].owner = who; }
-    else if (d < map[node].near2) map[node].near2 = d;
+static void put_fixed(place *at, float d, int who) {
+    if (who == at->owner && who != -1) { if (d < at->near1) at->near1 = d; return; }
+    if (d < at->near1) { at->near2 = at->near1; at->near1 = d; at->owner = who; }
+    else if (d < at->near2) at->near2 = d;
 }
 
 static void draw_fixed(void) {
-    float reach = clearance + 0.1f;
-    for (int c = 0; c < classes; c++) reach = fmaxf(reach, half[c] + clearance + 0.1f);
-    for (int i = 0; i < area_count; i++) reach = fmaxf(reach, fmaxf(areas[i].via / 2, half[0]) + fmaxf(areas[i].clearance, clearance) + 0.1f);
-    for (int i = 0; i < L * N; i++) { map[i].near1 = map[i].near2 = FAR; map[i].owner = -2; }
+    float reach = clearance + 0.1f, widest_half = 0, widest_gap = 0;
+    size_t all = L * (size_t)N;
+    for (int c = 0; c < classes; c++) widest_half = fmaxf(widest_half, most_half[c]);
+    for (int f = 0; f < families; f++) for (int g = 0; g < families; g++) widest_gap = fmaxf(widest_gap, most_gap[f][g]);
+    reach = fmaxf(reach, widest_half + widest_gap + 0.1f);
+    for (size_t i = 0; i < all * families; i++) { map[i].near1 = map[i].near2 = FAR; map[i].owner = -2; }
     for (int k = 0; k < item_count; k++) {
         item *t = &items[k];
         int own = cell_at(t->at.x, t->at.y);
@@ -156,30 +177,36 @@ static void draw_fixed(void) {
             float d = to_item(t, cx(c), cy(c));
             if (d > reach) continue;
             for (int l = 0; l < L; l++) if (t->layers & bits[l] || t->hole) {
-                int z = zone_at(l * N + c);
-                put_fixed(l * N + c, z ? d - space(z, own < 0 ? 0 : zone_at(l * N + own)) + areas[z - 1].clearance : d, t->net);
+                int z = zone_at(l * N + c), other = t->place > 0 ? (areas[t->place - 1].layers & bits[l] ? t->place : 0) : own < 0 || !t->place ? 0 : zone_at(l * N + own);
+                for (int f = 0; f < families; f++) put_fixed(&map[f * all + l * N + c], moved(d, space(l, z, f, other, t->family), z), t->net);
             }
-            if (d < half_at(0, zone_at(c)) + 0.05f) no_via[c] = 1;
+            for (int v = 0; v < classes; v++) if (via_half[v] && d < half_at(v, zone_at(c)) + 0.05f) no_via[c] = 1;
         }
     }
     for (int c = 0; c < N; c++) {
         float d = FAR;
-        if (!inside(cx(c), cy(c), outline, corners)) d = -1;
-        else for (int i = 0; i < corners; i++) d = fminf(d, to_segment(cx(c), cy(c), outline[i], outline[(i + 1) % corners]) - edge + clearance);
-        if (d < reach) for (int l = 0; l < L; l++) { int z = zone_at(l * N + c); put_fixed(l * N + c, z ? d - clearance + areas[z - 1].clearance : d, -1); }
+        int out = !inside(cx(c), cy(c), outline, corners);
+        if (!out) for (int i = 0; i < corners; i++) d = fminf(d, to_segment(cx(c), cy(c), outline[i], outline[(i + 1) % corners]));
+        for (int l = 0; l < L; l++) for (int f = 0; f < families; f++) {
+            int z = zone_at(l * N + c);
+            float far = out ? -1 : d - (rims ? rims[l * states + z * families + f] : edge) + clearance;
+            if (far < reach) put_fixed(&map[f * all + l * N + c], moved(far, clearance, z), -1);
+        }
     }
 }
 
 static inline int fits(int node, int cls, int who) {
-    float d = map[node].owner == who ? map[node].near2 : map[node].near1;
-    if (!zone) return d >= half[cls] + clearance + 0.005f;
+    const place *at = map + family[cls] * (L * (size_t)N) + node;
+    float d = at->owner == who ? at->near2 : at->near1;
+    if (!zone) return half[cls] > 0 && d >= half[cls] + clearance + 0.005f;
     int z = zone[node];
-    return (!only[cls] || only[cls] == z) && d >= half_at(cls, z) + space(z, z) + 0.005f;
+    if (via_half[cls] && via_half[cls][z] <= 0) return 0;
+    return (!only[cls] || only[cls] == z) && d >= half_at(cls, z) + usual(z, z) + 0.005f;
 }
 
 /* A via goes through all layers. */
-static int via_fits(int c, int who) {
-    for (int l = 0; l < L; l++) if (!fits(l * N + c, 0, who)) return 0;
+static int via_fits(int c, const net *n) {
+    for (int l = 0; l < L; l++) if (!fits(l * N + c, n->via, n->id)) return 0;
     return 1;
 }
 /* Others may write their ways at the same time. */
@@ -189,49 +216,45 @@ static inline int taken(const seeker *w, size_t at) {
     n = used[at];
     return w && w->change ? n + w->change[at] != 0 : n != 0;
 }
-static int via_busy(const seeker *w, int c) {
-    for (int l = 0; l < L; l++) if (taken(w, (l * (size_t)N + c) * classes)) return 1;
+static int via_busy(const seeker *w, const net *n, int c) {
+    for (int l = 0; l < L; l++) if (taken(w, (l * (size_t)N + c) * classes + n->via)) return 1;
     return 0;
 }
 
 /* ---- What the routed tracks take ---- */
 /* With areas each place has its own distance: the largest circle, and which of its places are really too close. */
-static float widest(float radius, int k) {
-    float r = radius + clearance + half[k];
-    for (int i = 0; i < area_count; i++) r = fmaxf(r, radius + fmaxf(areas[i].clearance, clearance) + fmaxf(half_at(k, i + 1), half[k]));
-    return (r + 0.005f) / grid;
-}
-static inline int too_close(int z, int other, float radius, int k, int far2) {
-    float r = (radius + space(z, other) + half_at(k, other) + 0.005f) / grid;
+static float widest(float radius, int f, int k) { return (radius + most_gap[f][family[k]] + most_half[k] + 0.005f) / grid; }
+static inline int too_close(int l, int z, int f, int other, float radius, int k, int far2) {
+    float r = (radius + space(l, z, f, other, family[k]) + half_at(k, other) + 0.005f) / grid;
     return far2 <= r * r;
 }
 /* On a map of one's own: the places where others would be too close to it. */
-static void shade_disc(uint16_t *shade, int node, float radius, int on) {
+static void shade_disc(uint64_t *shade, int node, float radius, int f, int on) {
     int l = node / N, c = node % N, ci = c % W, cj = c / W, z = zone_at(node);
     for (int k = 0; k < classes; k++) {
-        float r = widest(radius, k);
+        float r = widest(radius, f, k);
         int reach = (int)r;
         for (int j = -reach; j <= reach; j++) {
             if (cj + j < 0 || cj + j >= H) continue;
             int w = (int)sqrtf(r * r - j * j), a = ci - w < 0 ? 0 : ci - w, b = ci + w >= W ? W - 1 : ci + w;
-            uint16_t *row = shade + l * (size_t)N + (cj + j) * W;
-            for (int i = a; i <= b; i++) if (!zone || too_close(z, zone[l * (size_t)N + (cj + j) * W + i], radius, k, (i - ci) * (i - ci) + j * j)) row[i] = on ? row[i] | 1 << k : 0;
+            uint64_t *row = shade + l * (size_t)N + (cj + j) * W;
+            for (int i = a; i <= b; i++) if (!uneven || too_close(l, z, f, zone_at(l * N + (cj + j) * W + i), radius, k, (i - ci) * (i - ci) + j * j)) row[i] = on ? row[i] | 1ull << k : 0;
         }
     }
 }
-static void stamp_disc(int8_t *change, int node, float radius, int by) {
+static void stamp_disc(int8_t *change, int node, float radius, int f, int by) {
     int l = node / N, c = node % N, ci = c % W, cj = c / W, z = zone_at(node);
     for (int k = 0; k < classes; k++) {
-        float r = widest(radius, k);
+        float r = widest(radius, f, k);
         int reach = (int)r;
         for (int j = -reach; j <= reach; j++) {
             if (cj + j < 0 || cj + j >= H) continue;
             int w = (int)sqrtf(r * r - j * j), a = ci - w < 0 ? 0 : ci - w, b = ci + w >= W ? W - 1 : ci + w;
             size_t line = l * (size_t)N + (cj + j) * W, first = line * classes + k;
-            if (change) { for (int i = a; i <= b; i++) if (!zone || too_close(z, zone[line + i], radius, k, (i - ci) * (i - ci) + j * j)) change[first + i * classes] += by; continue; }
+            if (change) { for (int i = a; i <= b; i++) if (!uneven || too_close(l, z, f, zone_at((int)line + i), radius, k, (i - ci) * (i - ci) + j * j)) change[first + i * classes] += by; continue; }
             uint16_t *row = used + first;
             for (int i = a; i <= b; i++) {
-                if (zone && !too_close(z, zone[line + i], radius, k, (i - ci) * (i - ci) + j * j)) continue;
+                if (uneven && !too_close(l, z, f, zone_at((int)line + i), radius, k, (i - ci) * (i - ci) + j * j)) continue;
                 uint16_t n = (uint16_t)(row[i * classes] + by);       /* only one writes at a time */
                 #pragma omp atomic write
                 row[i * classes] = n;
@@ -242,24 +265,24 @@ static void stamp_disc(int8_t *change, int node, float radius, int by) {
 static void stamp_on(int8_t *change, const net *n, int by) {
     for (int i = 0; i < n->steps; i++) {
         const step *s = &n->path[i];
-        stamp_disc(change, s->node, half[s->cls], by);
-        if (!s->start && i && s->node / N != s[-1].node / N) for (int l = 0; l < L; l++) stamp_disc(change, l * N + s->node % N, half_at(0, zone_at(l * N + s->node % N)), by);
+        stamp_disc(change, s->node, half[s->cls], family[s->cls], by);
+        if (!s->start && i && s->node / N != s[-1].node / N) for (int l = 0; l < L; l++) stamp_disc(change, l * N + s->node % N, half_at(n->via, zone_at(l * N + s->node % N)), family[n->via], by);
     }
 }
 static void stamp(const net *n, int by) { stamp_on(NULL, n, by); }
 
-static void shade(uint16_t *map_, const net *n, int on) {
+static void shade(uint64_t *map_, const net *n, int on) {
     for (int i = 0; i < n->steps; i++) {
         const step *s = &n->path[i];
-        shade_disc(map_, s->node, half[s->cls], on);
-        if (!s->start && i && s->node / N != s[-1].node / N) for (int l = 0; l < L; l++) shade_disc(map_, l * N + s->node % N, half_at(0, zone_at(l * N + s->node % N)), on);
+        shade_disc(map_, s->node, half[s->cls], family[s->cls], on);
+        if (!s->start && i && s->node / N != s[-1].node / N) for (int l = 0; l < L; l++) shade_disc(map_, l * N + s->node % N, half_at(n->via, zone_at(l * N + s->node % N)), family[n->via], on);
     }
 }
-static int in_shade(const uint16_t *map_, const net *n) {
+static int in_shade(const uint64_t *map_, const net *n) {
     for (int i = 0; i < n->steps; i++) {
         const step *s = &n->path[i];
         if (map_[s->node] >> s->cls & 1) return 1;
-        if (!s->start && s->node / N != s[-1].node / N) for (int l = 0; l < L; l++) if (map_[l * (size_t)N + s->node % N] & 1) return 1;
+        if (!s->start && s->node / N != s[-1].node / N) for (int l = 0; l < L; l++) if (map_[l * (size_t)N + s->node % N] >> n->via & 1) return 1;
     }
     return 0;
 }
@@ -292,11 +315,14 @@ static float guess(const seeker *w, int node) {
     return w->haste * (10.0f * (dx > dy ? dx : dy) + 4.142f * (dx < dy ? dx : dy));
 }
 
+/* A rule can ask for other widths on a layer or in an area. */
+static inline int allowed(const net *n, int node, int k) { return !n->barred && (!n->allow || n->allow[zone_at(node) * L + node / N] >> k & 1); }
+
 /* Cost factor of a cell for this net, 0 if it cannot be used. `pressure` 0: other tracks are walls. */
 static float enter(const seeker *w, const net *n, int node, float pressure, uint8_t *cls) {
     int last = -1;
     for (int k = 0; k < n->widths; k++) {
-        if (!fits(node, n->cls[k], n->id)) continue;
+        if (!allowed(n, node, k) || !fits(node, n->cls[k], n->id)) continue;
         last = k;
         if (taken(w, node * (size_t)classes + n->cls[k])) continue;
         *cls = n->cls[k];
@@ -413,8 +439,8 @@ static int spread(seeker *w, const net *n, float pressure) {
             marks[v] = (mark){ g, id, d, cls };
             push(w, g + guess(w, v), v);
         }
-        if (L < 2 || at->from >= VIA || no_via[c] || !via_fits(c, n->id)) continue;
-        int busy = via_busy(w, c);
+        if (L < 2 || at->from >= VIA || no_via[c] || !via_fits(c, n)) continue;
+        int busy = via_busy(w, n, c);
         if (busy && !pressure) continue;
         for (int m = 0; m < L; m++) {
             int v = m * N + c; uint8_t cls;
@@ -494,7 +520,7 @@ static int drop_crossing(const seeker *w, net *n, int remember) {
         do {
             const step *s = &n->path[j];
             int here = taken(w, s->node * (size_t)classes + s->cls);
-            if (!s->start && s->node / N != s[-1].node / N) here |= via_busy(w, s->node % N);
+            if (!s->start && s->node / N != s[-1].node / N) here |= via_busy(w, n, s->node % N);
             if (here && remember) map[s->node].history += 1;
             hit |= here;
             j++;
@@ -508,15 +534,48 @@ static int drop_crossing(const seeker *w, net *n, int remember) {
 }
 
 /* ---- Input and output ---- */
-static int class_of(float width) {
-    for (int i = 1; i < classes; i++) if (fabsf(half[i] * 2 - width) < 1e-4f) return i;
-    if (classes == MAX_CLASS) return classes - 1;
+static int class_of(float width, int f) {
+    int next = -1;
+    for (int i = 1; i < classes; i++) if (family[i] == f && !via_half[i]) {
+        if (fabsf(half[i] * 2 - width) < 1e-4f) return i;
+        if (half[i] * 2 > width && (next < 0 || half[i] < half[next])) next = i;
+    }
+    if (classes == MAX_CLASS) return next;
     half[classes] = width / 2;
+    family[classes] = f;
     return classes++;
+}
+static int via_class(const float *size, int f) {
+    int places = area_count + 1;
+    for (int i = 0; i < classes; i++) if (family[i] == f && via_half[i] && !memcmp(via_half[i], size, places * sizeof *size)) return i;
+    if (classes == MAX_CLASS) return -1;
+    via_half[classes] = need(places, sizeof *size);
+    memcpy(via_half[classes], size, places * sizeof *size);
+    half[classes] = size[0];
+    family[classes] = f;
+    return classes++;
+}
+static void default_vias(void) {
+    if (via_half[0]) return;
+    via_half[0] = need(area_count + 1, sizeof **via_half);
+    for (int z = 0; z <= area_count; z++) via_half[0][z] = (z ? areas[z - 1].via : via_size) / 2;
+}
+/* What the searches ask for all the time, once everything is read. */
+static void find_most(void) {
+    default_vias();
+    states = families * (area_count + 1);
+    for (int k = 0; k < classes; k++) { most_half[k] = half[k]; for (int z = 0; via_half[k] && z <= area_count; z++) most_half[k] = fmaxf(most_half[k], via_half[k][z]); }
+    uneven = area_count > 0;
+    for (int f = 0; f < families; f++) for (int g = 0; g < families; g++) {
+        most_gap[f][g] = 0;
+        for (int l = 0; l < L; l++) for (int a = 0; a <= area_count; a++) for (int b = 0; b <= area_count; b++) most_gap[f][g] = fmaxf(most_gap[f][g], space(l, a, f, b, g));
+        for (int l = 1; l < L; l++) if (space(l, 0, f, 0, g) != space(0, 0, f, 0, g)) uneven = 1;
+    }
 }
 
 /* In an area a net may also be as thin as the area says. */
 static void add_area_widths(void) {
+    if (gaps) return;                                        /* each net says itself what it may */
     for (int i = 0; i < area_count; i++) {
         if (areas[i].width <= 0 || classes == MAX_CLASS) continue;
         half[classes] = areas[i].width / 2;
@@ -538,13 +597,29 @@ static void draw_areas(void) {
     }
 }
 
+/* NaN is not sane either. */
+static int sane(float v) { return v >= -FURTHEST && v <= FURTHEST; }
+static int all_sane(const point *p, int n) { for (int i = 0; i < n; i++) if (!sane(p[i].x) || !sane(p[i].y)) return 0; return 1; }
+static int is_sane(void) {
+    if (!sane(left_x) || !sane(top_y) || !sane(right_x) || !sane(bottom_y) || !(right_x > left_x) || !(bottom_y > top_y) || !(grid >= 0.01f) || !sane(grid)) return 0;
+    if (((right_x - left_x) / (double)grid + 2) * ((bottom_y - top_y) / (double)grid + 2) * L * families > MOST_CELLS) return 0;
+    if (!(clearance >= 0) || !sane(clearance) || !sane(edge) || !(via_size >= 0) || !sane(via_size) || !(seconds >= 0) || !(seconds < 1e6f) || !all_sane(outline, corners)) return 0;
+    for (int k = 0; k < classes; k++) { if (!(half[k] >= 0) || !sane(half[k])) return 0; for (int z = 0; via_half[k] && z <= area_count; z++) if (!(via_half[k][z] >= 0) || !sane(via_half[k][z])) return 0; }
+    for (size_t i = 0; gaps && i < L * (size_t)states * states; i++) if (!(gaps[i] >= 0) || !sane(gaps[i])) return 0;
+    for (size_t i = 0; rims && i < L * (size_t)states; i++) if (!sane(rims[i])) return 0;
+    for (int i = 0; i < area_count; i++) if (!(areas[i].clearance >= 0) || !sane(areas[i].clearance) || !(areas[i].via >= 0) || !sane(areas[i].via) || !(areas[i].width >= 0) || !sane(areas[i].width) || !all_sane(areas[i].p, areas[i].n)) return 0;
+    for (int i = 0; i < item_count; i++) if (!(items[i].r >= 0) || !sane(items[i].r) || !all_sane(&items[i].at, 1) || !all_sane(items[i].p, items[i].n)) return 0;
+    for (int i = 0; i < plane_count; i++) if (!all_sane(planes[i].p, planes[i].n)) return 0;
+    return 1;
+}
 static int read_input(FILE *f) {
     char word[32];
-    int net_room = 0, item_room = 0;
+    int net_room = 0, item_room = 0, kin = 0, within = -1;
     classes = 1;
     while (fscanf(f, "%31s", word) == 1) {
-        if (!strcmp(word, "end")) { add_area_widths(); return corners > 2; }
+        if (!strcmp(word, "end")) { if (corners < 3 || !L) return 0; add_area_widths(); find_most(); return is_sane(); }
         if (!strcmp(word, "board")) {
+            if (L) return 0;
             if (fscanf(f, "%f%f%f%f%f%u%f%f%f%f", &left_x, &top_y, &right_x, &bottom_y, &grid, &layers, &clearance, &edge, &via_size, &seconds) != 10) return 0;
             half[0] = via_size / 2;
             for (int i = 0; i < MAX_LAYERS; i++) {           /* the back, bit 1, comes last */
@@ -561,15 +636,50 @@ static int read_input(FILE *f) {
             net *n = &nets[net_count++];
             memset(n, 0, sizeof *n);
             if (fscanf(f, "%d%d", &n->id, &n->widths) != 2 || n->widths < 1 || n->widths > MAX_WIDTHS) return 0;
-            for (int i = 0; i < n->widths; i++) { float w; if (fscanf(f, "%f", &w) != 1) return 0; n->cls[i] = class_of(w); }
+            for (int i = 0; i < n->widths; i++) { float w; if (fscanf(f, "%f", &w) != 1) return 0; if ((n->cls[i] = class_of(w, kin)) < 0) n->cls[i] = 1, n->barred = 1; }
+        } else if (!strcmp(word, "vias")) {
+            float size[MAX_AREAS + 1]; int of;
+            if (!net_count || fscanf(f, "%d", &of) != 1 || of < 0 || of >= families) return 0;
+            for (int z = 0; z <= area_count; z++) { if (fscanf(f, "%f", &size[z]) != 1) return 0; size[z] /= 2; }
+            default_vias();
+            net *n = &nets[net_count - 1];
+            if ((n->via = via_class(size, of)) < 0) n->via = 0, n->barred = 1;
+        } else if (!strcmp(word, "allow")) {
+            unsigned on, widths; int z;
+            if (!net_count || !L || fscanf(f, "%u%d%u", &on, &z, &widths) != 3 || z < 0 || z > area_count) return 0;
+            net *n = &nets[net_count - 1];
+            if (!n->allow) { n->allow = need((area_count + 1) * L, 1); memset(n->allow, 255, (area_count + 1) * L); }
+            for (int l = 0; l < L; l++) if (on & bits[l]) n->allow[z * L + l] = (uint8_t)widths;
+        } else if (!strcmp(word, "families")) {
+            if (gaps || !L || fscanf(f, "%d", &families) != 1 || families < 1 || families > MAX_FAMILIES) return 0;
+            states = families * (area_count + 1);
+            float *all = need(L * (size_t)states * states, sizeof *all);
+            for (int l = 0; l < L; l++) for (int a = 0; a < states; a++) for (int b = 0; b < states; b++) all[(l * (size_t)states + a) * states + b] = usual(a / families, b / families);
+            gaps = all;
+            rims = need(L * (size_t)states, sizeof *rims);
+            for (int i = 0; i < L * states; i++) rims[i] = edge;
+        } else if (!strcmp(word, "gap")) {
+            unsigned on; int a, g, b, h; float least;
+            if (fscanf(f, "%u%d%d%d%d%f", &on, &a, &g, &b, &h, &least) != 6 || !gaps || a < 0 || b < 0 || g < 0 || h < 0 || a > area_count || b > area_count || g >= families || h >= families) return 0;
+            a = a * families + g; b = b * families + h;
+            for (int l = 0; l < L; l++) if (on & bits[l]) gaps[(l * (size_t)states + a) * states + b] = gaps[(l * (size_t)states + b) * states + a] = least;
+        } else if (!strcmp(word, "rim")) {
+            unsigned on; int a, g; float least;
+            if (fscanf(f, "%u%d%d%f", &on, &a, &g, &least) != 4 || !rims || a < 0 || g < 0 || a > area_count || g >= families) return 0;
+            for (int l = 0; l < L; l++) if (on & bits[l]) rims[l * states + a * families + g] = least;
+        } else if (!strcmp(word, "family")) {
+            if (fscanf(f, "%d", &kin) != 1 || kin < 0 || kin >= families) return 0;
+        } else if (!strcmp(word, "within")) {               /* the place of the next items: 0 for none, -1 for the one of their middle */
+            if (fscanf(f, "%d", &within) != 1 || within < -1 || within > area_count) return 0;
         } else if (!strcmp(word, "item")) {
             if (item_count == item_room) { item_room = item_room ? item_room * 2 : 256; items = realloc(items, item_room * sizeof *items); if (!items) exit(2); }
             item *t = &items[item_count++];
+            t->family = kin; t->place = within;
             if (fscanf(f, "%d%d%u%d%d%f%f%f%d", &t->net, &t->group, &t->layers, &t->hole, &t->terminal, &t->at.x, &t->at.y, &t->r, &t->n) != 9 || t->n < 1) return 0;
             t->p = need(t->n, sizeof *t->p);
             for (int i = 0; i < t->n; i++) if (fscanf(f, "%f%f", &t->p[i].x, &t->p[i].y) != 2) return 0;
         } else if (!strcmp(word, "area")) {
-            if (area_count == MAX_AREAS) return 0;
+            if (area_count == MAX_AREAS || gaps || via_half[0]) return 0;      /* they come first */
             area *t = &areas[area_count++];
             if (fscanf(f, "%u%f%f%f%d", &t->layers, &t->clearance, &t->via, &t->width, &t->n) != 5 || t->n < 3) return 0;
             t->p = need(t->n, sizeof *t->p);
@@ -639,6 +749,12 @@ static void draw_planes(void) {
 static int shorter(const void *a, const void *b) { float d = ((const net *)a)->size - ((const net *)b)->size; return d < 0 ? -1 : d > 0; }
 
 /* Where a wide piece is very short, it stays narrow: that looks calmer. */
+static int all_may(const net *n, int from, int to, int cls) {
+    int k = 0;
+    while (k < n->widths && n->cls[k] != cls) k++;
+    for (int i = from; i < to; i++) if (k == n->widths || !allowed(n, n->path[i].node, k)) return 0;
+    return 1;
+}
 static void calm(net *n) {
     int least = (int)(1.0f / grid);
     for (int i = 0; i < n->steps;) {
@@ -647,8 +763,8 @@ static void calm(net *n) {
         float before = !n->path[i].start && i && n->path[i - 1].node / N == n->path[i].node / N ? half[n->path[i - 1].cls] : FAR;
         float after = j < n->steps && !n->path[j].start && n->path[j].node / N == n->path[i].node / N ? half[n->path[j].cls] : FAR;
         float own = half[n->path[i].cls];
-        if (j - i < least && before < own) { for (int k = i; k < j; k++) n->path[k].cls = n->path[i - 1].cls; }
-        else if (j - i < least && after < own) { for (int k = i; k < j; k++) n->path[k].cls = n->path[j].cls; }
+        if (j - i < least && before < own && all_may(n, i, j, n->path[i - 1].cls)) { for (int k = i; k < j; k++) n->path[k].cls = n->path[i - 1].cls; }
+        else if (j - i < least && after < own && all_may(n, i, j, n->path[j].cls)) { for (int k = i; k < j; k++) n->path[k].cls = n->path[j].cls; }
         i = j;
     }
 }
@@ -670,7 +786,8 @@ static void write_net(FILE *f, net *n) {
         if (b->node / N != s->node / N) { fprintf(f, "via %d %.4f %.4f\n", n->id, cx(c), cy(c)); continue; }
         int d = b->node - s->node, j = i + 1;
         uint8_t cls = half[b->cls] < half[s->cls] ? b->cls : s->cls;
-        while (j + 1 < n->steps && !n->path[j + 1].start && n->path[j + 1].node - n->path[j].node == d && n->path[j + 1].cls == cls && n->path[j].cls == cls) j++;
+        while (j + 1 < n->steps && !n->path[j + 1].start && n->path[j + 1].node - n->path[j].node == d && n->path[j + 1].cls == cls && n->path[j].cls == cls
+            && (!gaps || zone_at(n->path[j + 1].node) == zone_at(s->node))) j++;      /* a track that crosses the border of an area is cut there: a rule counts for all of it */
         int e = n->path[j].node % N;
         write_track(f, n, s->node, cls, cx(c), cy(c), cx(e), cy(e));
         i = j - 1;
@@ -707,7 +824,7 @@ static net copy_of(const net *n) {
     net c = *n;
     c.room = n->steps + 1;
     c.path = need(c.room, sizeof *c.path);
-    memcpy(c.path, n->path, n->steps * sizeof *c.path);
+    if (n->steps) memcpy(c.path, n->path, n->steps * sizeof *c.path);
     return c;
 }
 /* An open net takes the way that disturbs least. Those that it crosses look for another one. It tries that on a map of its own,
@@ -801,20 +918,20 @@ int main(int argc, char **argv) {
     snprintf(stop_file, sizeof stop_file, "%s.stop", argv[1]);
     W = (int)((right_x - left_x) / grid) + 2; H = (int)((bottom_y - top_y) / grid) + 2; N = W * H;
     size_t all = L * (size_t)N;
-    map = need(all, sizeof *map); no_via = need(N, 1);
+    map = need(all * families, sizeof *map); no_via = need(N, 1);
     used = need(all * classes, sizeof *used);
     trying = (int)fmaxf(1, fminf(TRYING, omp_get_num_procs() - 2));
-    workers = (int)fmaxf(1, fminf(omp_get_num_procs() - 2, (MEMORY - all * (float)(classes + 2) * trying) / (all * (sizeof(mark) + 1))));      /* the rest of the computer stays usable */
+    workers = (int)fmaxf(1, fminf(omp_get_num_procs() - 2, (MEMORY - all * (float)(classes + sizeof(uint64_t)) * trying) / (all * (sizeof(mark) + 1))));      /* the rest of the computer stays usable */
     seekers = need(workers, sizeof *seekers);
     for (int i = 0; i < workers; i++) { seekers[i].marks = need(all, sizeof(mark)); seekers[i].goal = need(all, 1);  seekers[i].joined = need(plane_count, 1); seekers[i].haste = HASTE; }
     draw_areas();
     draw_fixed();
     find_terminals();
     draw_planes();
-    qsort(nets, net_count, sizeof *nets, shorter);
+    if (net_count) qsort(nets, net_count, sizeof *nets, shorter);
 
     if (trying > workers) trying = workers;
-    for (int i = 0; i < trying; i++) { seekers[i].change = need(all * classes, 1); seekers[i].shade = need(all, sizeof(uint16_t)); }
+    for (int i = 0; i < trying; i++) { seekers[i].change = need(all * classes, 1); seekers[i].shade = need(all, sizeof(uint64_t)); }
     attempt(all);
     /* Without a way for the last ones, another order of the nets often has one. */
     for (int again = 1; again < ATTEMPTS && open_count() && !late(seconds * 0.6f); again++) {

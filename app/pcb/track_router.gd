@@ -100,8 +100,7 @@ func describe(board: PcbBoard) -> String:
 		for layer in PcbLayers.list(z.layer & board.copper()):
 			for pts in Geometry2D.decompose_polygon_in_convex(PcbBoard.points(z.pts)):
 				out.append("keepout %d %d %d %d %s" % [number_of(layer), int(z.keepout.tracks), int(z.keepout.vias), pts.size(), AutoRouter._points(pts)])
-	for a in board.sized_areas():
-		for layer in PcbLayers.list(a.layer): out.append("area %f %d %d %s" % [a.clearance, number_of(layer), a.pts.size(), AutoRouter._points(a.pts)])
+	if board._own.rules: _tell_rules(board, nets, out)
 	for g in board.graphics():
 		for layer in PcbLayers.list(g.layers & board.copper()):
 			for pts in convex(PcbBoard.polygon(g.shape, board.rules.clearance)): out.append("keepout %d 1 1 %d %s" % [number_of(layer), pts.size(), AutoRouter._points(pts)])
@@ -109,6 +108,28 @@ func describe(board: PcbBoard) -> String:
 		for k in ring.size(): out.append("edge " + AutoRouter._points([ring[k], ring[(k + 1) % ring.size()]]))
 	out.append("mode " + r.way)
 	return "\n".join(out) + "\nsync\n"
+
+## One's own rules as numbers, see RuleTable. What may not be there at all is closed for the net that is drawn.
+func _tell_rules(board: PcbBoard, nets: Dictionary, out: PackedStringArray) -> void:
+	var table := RuleTable.of(board, nets.keys())
+	for k in table.places.size():
+		for layer in PcbLayers.list(table.places[k].layer): out.append("place %d %d %d %s" % [k + 1, number_of(layer), table.places[k].pts.size(), AutoRouter._points(table.places[k].pts)])
+	out.append("families %d %d" % [table.families.size(), table.places.size()])
+	for name in nets: out.append("kin %d %d %d" % [nets[name], table.of_net[name][0], table.of_net[name][1]])
+	for k in table.of_item.size(): out.append("member %d %d" % [k, table.of_item[k]])
+	for g in table.gaps(-1.0):
+		for layer in PcbLayers.list(g[0]): out.append("gap %d %d %d %d %d %f" % ([number_of(layer)] + g.slice(1)))
+	for e in table.rims():
+		for layer in PcbLayers.list(e[0]): out.append("rim %d %d %d %f" % ([number_of(layer)] + e.slice(1)))
+	if not table.of_net.has(net): return
+	for p in table.places.size() + 1:
+		var no_via := table.via_barred(net, p)
+		for sum in table.layers:
+			var no_track := table.track_barred(net, sum, p)
+			if not no_track and not no_via: continue
+			var on: int = sum & (table.places[p - 1].layer if p else board.copper())
+			for layer in PcbLayers.list(on): for pts in convex(table.places[p - 1].pts if p else board.outline):
+				if pts.size() > 2: out.append("keepout %d %d %d %d %s" % [number_of(layer), int(no_track), int(no_via), pts.size(), AutoRouter._points(pts)])
 
 ## The program takes only areas that bulge outwards.
 static func convex(pts: PackedVector2Array) -> Array:

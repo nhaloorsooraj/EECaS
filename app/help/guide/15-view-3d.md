@@ -34,6 +34,12 @@ The panel **Show** hides and shows copper, mask, print and parts.
 
 EECaS reads STEP and VRML files (`.step`, `.stp`, `.wrl`), as they are named in the footprint. If KiCad is installed, its models are found without a setting.
 
+The parts of EECaS bring their models along: resistors, capacitors, LEDs, chips, headers, the Pico and the five Arduino boards. They need no KiCad.
+
+NOTE: The Arduino models have the size, holes and headers of the real boards. Small parts can stand elsewhere than on yours, as makers change them.
+
+For the other parts of KiCad's libraries, install KiCad, or copy its folder `3dmodels` into the folder `libraries` of EECaS.
+
 A part without a model file gets a simple body that follows from the name of its footprint. Its height is a guess.
 
 CAUTION: Do not take the height of a simple body for the design of a case. Use the datasheet.

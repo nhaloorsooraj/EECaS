@@ -1,0 +1,5 @@
+{
+	"name": "FreeCAD link",
+	"version": "1.0",
+	"about": "Sends the board with its parts to FreeCAD as a 3D model, and takes the outline and the cutouts of a board from a sketch there. It puts a workbench named EECaS into FreeCAD for that."
+}

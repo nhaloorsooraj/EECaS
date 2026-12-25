@@ -6,6 +6,17 @@ class_name Footprints
 ## silk is a list of lines, each a list of points. Points are [x, y], so that a board can be saved as JSON.
 ## One from KiCad has { art, texts, source } too: drawings on any layer (PcbArt), the texts that each part gets of its own, and the file.
 
+## Names of symbols in KiCad: how many pins, and what it is for choices(). An inductor or a diode with wires stands like a resistor.
+const KICAD_SYMBOLS := {
+	"^R(_Small)?(_US)?$": [2, "resistor"],
+	"^(CP|C_Polarized)(_|\\d|$)": [2, "polarized"],
+	"^C(_Small|_US)*$": [2, "capacitor"],
+	"^LED(_|$)": [2, "led"],
+	"^(L|D)(_|$)": [2, "axial"],
+	"^SW_Push$": [2, "button"],
+	"^Q_(NPN|PNP|NMOS|PMOS)": [3, "transistor"],
+}
+
 const PICO := "RaspberryPi_Pico"
 const UNO := "Arduino_UNO_R3"
 const NANO := "Arduino_Nano"
@@ -46,10 +57,18 @@ static func file_of(title: String) -> String:
 	libraries()
 	return _collected.get(title, "")
 
+## What a symbol of KiCad is, by its name: "kicad:Device:R_US:1:1" is a resistor. Symbols without a footprint would all get pin headers.
+static func _kicad_kind(component: String, pins: int) -> String:
+	var words := component.split(":")
+	var symbol := words[2] if words.size() > 2 and not words[2].is_valid_int() else words[1]      # the library can be missing
+	for pattern in KICAD_SYMBOLS:
+		if KICAD_SYMBOLS[pattern][0] == pins and RegEx.create_from_string(pattern).search(symbol): return KICAD_SYMBOLS[pattern][1]
+	return ""
+
 ## Standard footprints for a part with this many pins, the usual one first.
 static func choices(component: String, pins: int) -> PackedStringArray:
 	var out := PackedStringArray()
-	match component.get_file().get_basename():
+	match _kicad_kind(component, pins) if component.begins_with("kicad:") else component.get_file().get_basename():
 		"pico": return [PICO]
 		"arduino_uno": return [UNO]
 		"arduino_nano": return [NANO]
@@ -59,13 +78,17 @@ static func choices(component: String, pins: int) -> PackedStringArray:
 		"resistor": out = ["R_Axial_P10.16mm", "R_Axial_P7.62mm", "R_0603", "R_0805", "R_1206"]
 		"led": out = ["LED_D5.0mm", "LED_D3.0mm", "LED_0603", "LED_0805", "LED_1206"]
 		"button": out = ["SW_PUSH_6mm"]
+		"capacitor": out = ["C_Disc_P5.00mm", "CP_Radial_P2.50mm", "C_0603", "C_0805", "C_1206"]
+		"polarized": out = ["CP_Radial_P2.50mm", "C_Disc_P5.00mm", "C_1206"]
+		"axial": out = ["R_Axial_P10.16mm", "R_Axial_P7.62mm"]
+		"transistor": out = ["TO-92", "TO-220-3", "SOT-23"]
 	var even := pins % 2 == 0
 	if even and pins >= 6 and pins <= 40: out.append("DIP-%d" % pins)
 	if even and pins >= 6 and pins <= 28: out.append("SOIC-%d" % pins)
 	out.append("PinHeader_1x%02d" % pins)
 	if even and pins >= 4: out.append("PinHeader_2x%02d" % (pins / 2))
 	out.append("JST_XH_%d" % pins)
-	if pins == 3: out.append_array(["TO-92", "TO-220-3", "SOT-23"])
+	if pins == 3 and not "TO-92" in out: out.append_array(["TO-92", "TO-220-3", "SOT-23"])
 	if pins == 2 and out[0].begins_with("Pin"): out.append_array(["C_Disc_P5.00mm", "CP_Radial_P2.50mm", "C_0805"])
 	out.append_array(own())
 	return out
@@ -132,7 +155,7 @@ static func make(title: String) -> Dictionary:
 	elif title == NANO:
 		for i in 30: _hole(f, i + 1, Vector2(-7.62, -17.78 + 2.54 * i) if i < 15 else Vector2(7.62, 17.78 - 2.54 * (i - 15)), 1.6, 1.0, "circle" if i else "rect")
 		_box(f, Rect2(-8.89, -21.59, 17.78, 43.18))
-		_box(f, Rect2(-3.8, -23.2, 7.6, 7))
+		_box(f, Rect2(-3.8, 16.2, 7.6, 7))      # USB is at the side of D12 and D13
 	elif title.begins_with("R_Axial"):
 		var half := title.get_slice("_P", 1).to_float() / 2
 		_hole(f, 1, Vector2(-half, 0), 1.6, 0.8)

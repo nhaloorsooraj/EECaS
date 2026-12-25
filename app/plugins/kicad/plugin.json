@@ -1,0 +1,5 @@
+{
+	"name": "KiCad link",
+	"version": "1.0",
+	"about": "Opens the project in KiCad, and reads it again after changes there. It can also put a button into the PCB editor of KiCad 9 or newer that opens the board in EECaS and takes the result back."
+}

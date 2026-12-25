@@ -9,6 +9,7 @@
 #include <string.h>
 
 #define SMOOTH 0.85        /* faces that meet flatter than this (cosine) look round */
+#define MOST_NODES 200000  /* that are drawn: with USE, a short file can ask for more than any computer can do */
 
 typedef struct { const char *at; int n; char kind; } token;      /* kind: 0 end, 'n' number, 'w' word, 's' string, or a bracket */
 typedef struct { char name[64]; const char *at; } def;
@@ -16,7 +17,7 @@ typedef struct { mat m; colour c; const char *points; } state;
 
 static const char *end;
 static def *defs;
-static int def_count, def_room;
+static int def_count, def_room, drawn;
 
 static token read(const char **p)
 {
@@ -100,8 +101,8 @@ static double *list(const char *p, int *n)
 	return out;
 }
 
-/* The body of the node that is written here or that USE names, and its type. */
-static const char *body(const char *p, token *type)
+/* The body of the node that is written here or that USE names, and its type. What USE names is no USE itself: that could go round for ever. */
+static const char *body_of(const char *p, token *type, int used)
 {
 	if (!p) return NULL;
 	*type = read(&p);
@@ -115,13 +116,15 @@ static const char *body(const char *p, token *type)
 		*type = read(&p);
 	}
 	if (is(*type, "USE")) {
+		if (used) return NULL;
 		token name = read(&p);
 		for (int k = def_count - 1; k >= 0; k--)
-			if ((int)strlen(defs[k].name) == name.n && !strncmp(defs[k].name, name.at, (size_t)name.n)) return body(defs[k].at, type);
+			if ((int)strlen(defs[k].name) == name.n && !strncmp(defs[k].name, name.at, (size_t)name.n)) return body_of(defs[k].at, type, 1);
 		return NULL;
 	}
 	return type->kind == 'w' && read(&p).kind == '{' ? p : NULL;
 }
+static const char *body(const char *p, token *type) { return body_of(p, type, 0); }
 
 static mat turning(const double r[4])
 {
@@ -254,7 +257,7 @@ static void node(const char *p, state *s, int depth)
 {
 	token t;
 	const char *in = body(p, &t);
-	if (!in || depth > 60) return;
+	if (!in || depth > 60 || ++drawn > MOST_NODES) return;
 	state here = *s;
 	if (is(t, "Transform") && (field(in, "children") || !field(in, "scaleFactor"))) {
 		if (field(in, "children")) {

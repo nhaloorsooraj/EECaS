@@ -8,6 +8,27 @@ signal ready_one(file: String)
 const SETTINGS := "user://settings.cfg"
 const ENDINGS := ["", ".step", ".stp", ".STEP", ".wrl", ".step.gz", ".stpz", ".wrz"]
 
+## The models of the footprints that are made here, by the start of their name. [file, is 0 of the model at pad 1]. They come with EECaS, see
+## ../../packaging/models3d. %s is the rest of the name.
+const MADE_HERE := {
+	Footprints.PICO: ["Module.3dshapes/RaspberryPi_Pico_H", false],
+	"Arduino_": ["Module.3dshapes/Arduino_%s", true],
+	"R_Axial_P": ["Resistor_THT.3dshapes/R_Axial_DIN0207_L6.3mm_D2.5mm_P%s_Horizontal", true],
+	"LED_D": ["LED_THT.3dshapes/LED_D%s", true],
+	"SW_PUSH_6mm": ["Button_Switch_THT.3dshapes/SW_PUSH_6mm", true],
+	"TO-92": ["Package_TO_SOT_THT.3dshapes/TO-92_Inline", true],
+	"TO-220-3": ["Package_TO_SOT_THT.3dshapes/TO-220-3_Vertical", true],
+	"SOT-23": ["Package_TO_SOT_SMD.3dshapes/SOT-23", false],
+	"C_Disc_P5.00mm": ["Capacitor_THT.3dshapes/C_Disc_D5.0mm_W2.5mm_P5.00mm", true],
+	"CP_Radial_P2.50mm": ["Capacitor_THT.3dshapes/CP_Radial_D5.0mm_P2.50mm", true],
+	"R_": ["Resistor_SMD.3dshapes/R_%s", false], "C_": ["Capacitor_SMD.3dshapes/C_%s", false], "LED_": ["LED_SMD.3dshapes/LED_%s", false],
+	"DIP-": ["Package_DIP.3dshapes/DIP-%s", true], "SOIC-": ["Package_SO.3dshapes/SOIC-%s", false],
+	"PinHeader_": ["Connector_PinHeader_2.54mm.3dshapes/PinHeader_%s_P2.54mm_Vertical", true],
+	"JST_XH_": ["Connector_JST.3dshapes/JST_XH_%s_P2.50mm_Vertical", true],
+}
+const SIZES := { "0603": "0603_1608Metric", "0805": "0805_2012Metric", "1206": "1206_3216Metric", "8": "8_3.9x4.9mm_P1.27mm", "14": "14_3.9x8.7mm_P1.27mm", "16": "16_3.9x9.9mm_P1.27mm",
+	"18": "18W_7.5x11.6mm_P1.27mm", "20": "20W_7.5x12.8mm_P1.27mm", "24": "24W_7.5x15.4mm_P1.27mm", "28": "28W_7.5x17.9mm_P1.27mm" }
+
 var folder := ""             ## of the board, KiCad's ${KIPRJMOD}
 var _meshes := {}            # file -> ArrayMesh, null while it is made
 var _threads := {}
@@ -18,7 +39,20 @@ static func of(board: PcbBoard, ref: String) -> Array:
 	if part.get("file_footprint", "") == part.footprint: return part.get("models", [])
 	var source: String = board.footprint(ref).get("source", "")
 	var from := source.find("(model ")
-	return named(Sexpr.parse("(x " + source.substr(from))) if from >= 0 else []
+	if from >= 0: return named(Sexpr.parse("(x " + source.substr(from)))
+	return [] if source else made_here(board.footprint(ref))
+
+static func made_here(f: Dictionary) -> Array:
+	for start: String in MADE_HERE:
+		if not f.name.begins_with(start) or f.pads.is_empty(): continue
+		var rest: String = f.name.trim_prefix(start)
+		if start == "DIP-": rest += "_W7.62mm" if rest.to_int() <= 28 else "_W15.24mm"
+		elif start == "JST_XH_": rest = "B%dB-XH-A_1x%02d" % [rest.to_int(), rest.to_int()]
+		elif start in ["R_", "C_", "LED_", "SOIC-"]: rest = SIZES.get(rest, rest)
+		var path: String = MADE_HERE[start][0] % rest if "%s" in MADE_HERE[start][0] else MADE_HERE[start][0]
+		var at: Vector2 = PcbBoard.vec(f.pads[0].at) if MADE_HERE[start][1] else Vector2.ZERO
+		return [{ "path": path + ".step", "offset": [at.x, -at.y, 0.0], "scale": [1.0, 1.0, 1.0], "turn": [0.0, 0.0, 0.0], "hide": false }]
+	return []
 
 ## { path, offset, scale, turn, hide } for each model in the list of a footprint. Offsets in mm, turns in degrees, as KiCad has them.
 static func named(list: Array) -> Array:
@@ -47,7 +81,7 @@ static func _libraries() -> Array:
 	var out := [library(), SymbolLibrary.folder().path_join("3dmodels")]
 	for name in ["KICAD10_3DMODEL_DIR", "KICAD9_3DMODEL_DIR", "KICAD8_3DMODEL_DIR", "KICAD7_3DMODEL_DIR", "KICAD6_3DMODEL_DIR", "KISYS3DMOD"]: out.append(OS.get_environment(name))
 	for base in ["C:/Program Files/KiCad"]: for version in DirAccess.get_directories_at(base) if DirAccess.dir_exists_absolute(base) else PackedStringArray(): out.append("%s/%s/share/kicad/3dmodels" % [base, version])
-	out.append_array(["/usr/share/kicad/3dmodels", "/Applications/KiCad/KiCad.app/Contents/SharedSupport/3dmodels"])
+	out.append_array(["/usr/share/kicad/3dmodels", "/Applications/KiCad/KiCad.app/Contents/SharedSupport/3dmodels", Install.root().path_join("libraries/models3d")])
 	return out.filter(func(p): return p != "" and DirAccess.dir_exists_absolute(p))
 
 ## The file behind a path like ${KICAD9_3DMODEL_DIR}/R.3dshapes/R_0805.step, "" if it is not there. One of another kind with the same name will do.
