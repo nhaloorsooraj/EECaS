@@ -19,6 +19,7 @@ var _properties := true      # shown in the playground and the schematic
 var unsaved := false:
 	set(v):
 		unsaved = v
+		if not v and is_node_ready(): %Recovery.forget()
 		_update_title()
 var _after_discard: Callable
 
@@ -38,7 +39,7 @@ func _ready() -> void:
 	Settings.load_keys()
 	if not OS.has_feature("movie"): _on_setting("interface/size")
 	_on_setting("interface/code_size")
-	for menu: PopupMenu in get_tree().get_nodes_in_group("command_menu"): menu.index_pressed.connect(func(i): run_command(menu.get_item_text(i)))
+	for menu: PopupMenu in get_tree().get_nodes_in_group("command_menu"): menu.index_pressed.connect(func(i): _on_menu(menu, i))
 	for menu: PopupMenu in %MenuBar.get_children():
 		%Preferences.commands[menu.name] = range(menu.item_count).filter(func(i): return not menu.is_item_separator(i)).map(func(i): return menu.get_item_text(i))
 	%Preferences.commands.Board = Settings.BOARD_KEYS
@@ -55,9 +56,14 @@ func _ready() -> void:
 	%Oscilloscope.host = simulator.host
 	%LogicAnalyser.host = simulator.host
 	%Phone.host = simulator.host
+	%Recovery.project = _for_recovery
+	%RecoverDialog.add_button("Delete the copy", false, "delete")
 	var given := Array(OS.get_cmdline_args()).filter(func(a): return a.get_extension().to_lower() in PROJECTS and not a.begins_with("res://") and FileAccess.file_exists(a))
 	_show_project(given[0] if given else start_circuit)
-	if get_tree().current_scene == self and not given and not OS.has_feature("movie") and StartPage.is_wanted(): start_page()
+	if given and given[0].get_extension().to_lower() == "kicad_pcb": pcb_tab()      # so does the button in KiCad
+	%Plugins.start(self, %MenuBar.get_node("Plugins"))
+	if get_tree().current_scene != self or OS.has_feature("movie"): return
+	if not offer_recovery() and not given and StartPage.is_wanted(): start_page()
 
 func _on_setting(key: String) -> void:
 	match key:
@@ -70,8 +76,15 @@ func _on_setting(key: String) -> void:
 			for part: Control in [%Toolbar, %ToolStrip, canvas, schematic, %CodePanel]: Settings.show_in_hints(part.find_children("*", "Button", true, false), false)
 			Settings.show_in_hints(pcb.find_children("*", "Button", true, false), true)
 
+## The lines of plugins bring what they call.
+func _on_menu(menu: PopupMenu, index: int) -> void:
+	var own: Variant = menu.get_item_metadata(index)
+	if own is Callable: own.call()
+	else: run_command(menu.get_item_text(index))
+
 func _show_keys(menu: PopupMenu) -> void:
 	for i in menu.item_count:
+		if menu.get_item_metadata(i) is Callable: continue
 		var action := _command(menu.get_item_text(i))
 		var shortcut: Shortcut = null
 		if InputMap.has_action(action) and InputMap.action_get_events(action):
@@ -97,6 +110,7 @@ func keyboard_shortcuts() -> void: %Preferences.open(1)
 func user_guide() -> void: %Manual.open("res://help/guide", "EECaS User Manual")
 func making_parts() -> void: %Manual.open("res://help/making_parts.md", "Making Parts")
 func behavior_language() -> void: %Manual.open()
+func manage_plugins() -> void: %Plugins.open()
 func feedback() -> void: %Feedback.open()
 func about_eecas() -> void: %About.popup_centered(Vector2i(560, 430))
 func ngspice_manual() -> void: OS.shell_open("https://ngspice.sourceforge.io/docs.html")
@@ -163,9 +177,12 @@ func _save_for_kicad(path: String) -> void:
 	_keep_picture()
 	say("Saved %s for KiCad. Firmware and the playground are only in a .prj" % base.get_file())
 
-func _show_project(path: String) -> void:
-	if path.get_extension().to_lower() == "pcb": return _open_board(path)
-	if %Loading.visible: return
+## `original`: the project that `path` is a recovery copy of. False if it was not opened.
+func _show_project(path: String, original: Variant = null) -> bool:
+	if path.get_extension().to_lower() == "pcb":
+		_open_board(path)
+		return true
+	if %Loading.visible: return false
 	var slow := ProjectFile.weight(path) > slow_from
 	var project: ProjectFile
 	if slow:
@@ -176,7 +193,8 @@ func _show_project(path: String) -> void:
 	else: project = ProjectFile.open(path)
 	if project.problem:
 		%Loading.hide()
-		return say(project.problem)
+		say(project.problem)
+		return false
 	simulator.sheet = null
 	%Spice.forget()
 	Board.close_all()
@@ -207,6 +225,11 @@ func _show_project(path: String) -> void:
 	_to_fit[pcb] = true
 	picos = canvas.sheet.picos()
 	simulator.activate(picos[0].board if picos else null)
+	# A copy of a KiCad project has no file of its own yet: Save asks, and does not write over KiCad's files.
+	if original != null: path = original if original else blank_circuit
+	if original and path.get_extension().to_lower() != "prj":
+		%SaveDialog.current_path = path.get_basename() + ".prj"
+		path = blank_circuit
 	# Circuits that come with the app, and single drawings, are starting points: Save asks where to put the project.
 	project_path = path if path.get_extension().to_lower() in ["prj", "kicad_sch", "kicad_pcb", "kicad_pro"] and not path.begins_with("res://") else ""
 	if not path.begins_with("res://") and not StartPage.is_example(path): %SaveDialog.current_path = path.get_basename() + ".prj"
@@ -217,6 +240,7 @@ func _show_project(path: String) -> void:
 	_fit()
 	_keep_picture()
 	if project.messages: say("%s%s" % [project.messages[0], " (and %d more)" % (project.messages.size() - 1) if project.messages.size() > 1 else ""])
+	return true
 
 ## The board or the playground, if it is shown, for the start page. That draws the schematic itself.
 func _keep_picture() -> void:
@@ -334,7 +358,12 @@ func _start_pico(pico: PartNode, folder: String) -> void:
 	pico.placed()
 	pico.board.language = pico.language
 	pico.board.code = pico.code.duplicate()
+	for of: String in pico.board.languages:      # a file can have anything there
+		var lines: Variant = pico.breakpoints.get(of)
+		if lines is Array: pico.board.breakpoints[of] = lines.filter(func(l): return l is int and l > 0 and l < 1 << 24)
 	var file: String = pico.firmware
+	if file.replace("\\", "/").begins_with("//"):      # only opening a project may not call another computer
+		return say("%s: programs from the network are not loaded with a project" % pico.name)
 	if file and file.is_relative_path():
 		file = folder.path_join(file)
 		if not FileAccess.file_exists(file): file = Install.root().path_join(pico.firmware)
@@ -367,6 +396,38 @@ func _on_discard_confirmed() -> void: _after_discard.call()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST: quit()
+
+# ---- After a crash ----
+var _offered := {}
+
+## Asks about the newest copy of a project that was not saved when EECaS ended. False if there is none.
+func offer_recovery() -> bool:
+	var left: Array = %Recovery.left()
+	if left.is_empty(): return false
+	_offered = left[0]
+	var time := Time.get_datetime_string_from_unix_time(_offered.time + Time.get_time_zone_from_system().bias * 60, true).left(16)
+	%RecoverDialog.dialog_text = "EECaS did not end properly. There is a copy of a project with changes that were not saved:\n\n%s\nfrom %s%s%s" % [_offered.path if _offered.path else "Untitled", time, "\n\nThe project file itself is as you saved it last." if _offered.path else "", "\n\n%d older copies are offered at the next start." % (left.size() - 1) if left.size() > 1 else ""]
+	%RecoverDialog.popup_centered()
+	return true
+
+func _on_recover() -> void: _unless_unsaved(_recover)
+func _recover() -> void:
+	if not await _show_project(_offered.copy, _offered.path): return
+	unsaved = true
+	if %Recovery.keep(): Recovery.remove(_offered.copy)      # not before there is a new one
+	say("Recovered. Save the project to keep it")
+
+func _on_recover_action(action: StringName) -> void:
+	if action != "delete": return
+	%RecoverDialog.hide()
+	Recovery.remove(_offered.copy)
+	offer_recovery()
+
+## {} while something is being moved or drawn: that is not a state to come back to.
+func _for_recovery() -> Dictionary:
+	const MOVING := [SchematicCanvas.Mode.FLOAT, SchematicCanvas.Mode.SLIDE, SchematicCanvas.Mode.END, SchematicCanvas.Mode.HANDLE]
+	if %Loading.visible or canvas.mode in MOVING or schematic.mode in MOVING or pcb.canvas._drawn or pcb.canvas._dragging: return {}
+	return { "play": canvas, "drawing": schematic, "pcb": pcb.to_text, "path": project_path }
 
 # ---- Simulation ----
 func load_firmware() -> void: %FirmwareDialog.popup_centered()

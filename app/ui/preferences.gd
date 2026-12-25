@@ -45,7 +45,7 @@ func _on_models(path: String) -> void:
 	%Models.text = path
 
 func _on_usual_values() -> void:
-	for key in Settings.DEFAULTS: if Settings.value(key) != Settings.DEFAULTS[key]: _store(key, Settings.DEFAULTS[key])
+	for key in Settings.DEFAULTS: if key != "plugins/allowed" and Settings.value(key) != Settings.DEFAULTS[key]: _store(key, Settings.DEFAULTS[key])
 	_show_values()
 
 # ---- Keys ----

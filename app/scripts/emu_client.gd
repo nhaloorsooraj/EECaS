@@ -69,6 +69,9 @@ func _send_cmd(cmd: String) -> String:
 
 func open_firmware(fw_path: String) -> bool:
 	close_firmware()
+	if "\n" in fw_path or "\r" in fw_path:      # the rest would be a command of its own
+		last_error = "The name of the program has a line break"
+		return false
 	var resp := _send_cmd("OPEN %s %s" % [chip, fw_path])
 	_bridge.joins = null
 	_firmware = fw_path

@@ -132,7 +132,7 @@ static func make(title: String) -> Dictionary:
 	elif title == NANO:
 		for i in 30: _hole(f, i + 1, Vector2(-7.62, -17.78 + 2.54 * i) if i < 15 else Vector2(7.62, 17.78 - 2.54 * (i - 15)), 1.6, 1.0, "circle" if i else "rect")
 		_box(f, Rect2(-8.89, -21.59, 17.78, 43.18))
-		_box(f, Rect2(-3.8, -23.2, 7.6, 7))
+		_box(f, Rect2(-3.8, 16.2, 7.6, 7))      # USB is at the side of D12 and D13
 	elif title.begins_with("R_Axial"):
 		var half := title.get_slice("_P", 1).to_float() / 2
 		_hole(f, 1, Vector2(-half, 0), 1.6, 0.8)

@@ -914,7 +914,7 @@ void atmega_close(rp2040_t *p)
 {
     atmega_t *a = of(p);
     if (!a) return;
-    if (a->core) { avr_terminate(a->core); free(a->core); }
+    if (a->core) { free(a->core->data_names); avr_terminate(a->core); free(a->core); }      /* simavr forgets the names */
     free(a);
     p->avr = NULL;
 }
@@ -957,11 +957,11 @@ static bool load_hex(atmega_t *a, const char *s)
         if (sscanf(s + 1, "%2x", &count) != 1) return false;
         for (unsigned i = 0; i < count + 5; i++) { if (sscanf(s + 1 + 2 * i, "%2x", &v) != 1) return false; b[i] = (uint8_t)v; sum += v; }
         if (sum & 0xff) return false;
-        uint32_t at = base + ((uint32_t)b[1] << 8 | b[2]);
+        uint64_t at = (uint64_t)base + ((uint32_t)b[1] << 8 | b[2]);      /* 64 bits: a sum of 32 could come round to 0 */
         if (b[3] == 1) return true;
         if (b[3] == 2) base = ((uint32_t)b[4] << 8 | b[5]) << 4;
         if (b[3] == 4) base = ((uint32_t)b[4] << 8 | b[5]) << 16;
-        if (b[3] == 0) { if (at + count > a->core->flashend + 1) return false; memcpy(a->core->flash + at, b + 4, count); }
+        if (b[3] == 0) { if (at + count > (uint64_t)a->core->flashend + 1) return false; memcpy(a->core->flash + at, b + 4, count); }
     }
     return false;
 }
@@ -981,6 +981,19 @@ static const chip_info_t *noted(const uint8_t *b, size_t n)
         for (uint32_t k = at; k + 10 < at + length; k++) if (!memcmp(b + k, "at", 2) && memchr(b + k, 0, at + length - k)) { const chip_info_t *c = chip_info((const char *)b + k); if (c) return c; }
     }
     return NULL;
+}
+
+/* LPM, ELPM and SPM take any address of 24 bits, and simavr does not compare it with the size of the flash. So that a program cannot
+   read or change the memory of this one, there is room for all of them. The system only gives what is used. */
+#define FLASH_REACH ((1u << 24) + 512)
+static bool widen_flash(avr_t *c)
+{
+    uint8_t *wide = calloc(1, FLASH_REACH);
+    if (!wide) return false;
+    memcpy(wide, c->flash, c->flashend + 3);                       /* and simavr's mark behind the end */
+    free(c->flash);
+    c->flash = wide;
+    return true;
 }
 
 bool atmega_open(rp2040_t *p, const char *path, const char *chip)
@@ -1004,17 +1017,20 @@ bool atmega_open(rp2040_t *p, const char *path, const char *chip)
         c->options.no_pullups = 1;                              /* the pull-ups are in gpio.c, together with what is connected */
         c->custom.data = a;
         avr_init(c);
-        if (b[0] == ':') ok = load_hex(a, (const char *)b);
-        else for (uint32_t i = 0, at = le(b + 28, 4); i < le(b + 44, 2) && ok; i++, at += le(b + 42, 2)) {
+        ok = widen_flash(c);
+        if (!ok) { }
+        else if (b[0] == ':') ok = load_hex(a, (const char *)b);
+        else for (uint64_t i = 0, at = le(b + 28, 4); i < le(b + 44, 2) && ok; i++, at += le(b + 42, 2)) {
             if (at + 32 > n) { ok = false; break; }
-            uint32_t from = le(b + at + 4, 4), to = le(b + at + 12, 4), size = le(b + at + 16, 4), rom = 0x810000 + c->e2end + 1;
+            /* 64 bits: a sum of 32 could come round to 0. */
+            uint64_t from = le(b + at + 4, 4), to = le(b + at + 12, 4), size = le(b + at + 16, 4), rom = 0x810000 + c->e2end + 1;
             if (le(b + at, 4) != 1 || !size) continue;
             if (to >= 0x810000 && to < rom && from + size <= n) {
-                avr_eeprom_desc_t desc = { .ee = b + from, .offset = (uint16_t)(to - 0x810000), .size = size > rom - to ? rom - to : size };
+                avr_eeprom_desc_t desc = { .ee = b + from, .offset = (uint16_t)(to - 0x810000), .size = (uint32_t)(size > rom - to ? rom - to : size) };
                 avr_ioctl(c, AVR_IOCTL_EEPROM_SET, &desc);
                 continue;
             }
-            ok = to + size <= c->flashend + 1 && from + size <= n;
+            ok = to + size <= (uint64_t)c->flashend + 1 && from + size <= n;
             if (ok) memcpy(c->flash + to, b + from, size);
         }
     }

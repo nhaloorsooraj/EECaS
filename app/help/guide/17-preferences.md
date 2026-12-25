@@ -10,6 +10,7 @@
 | Size of the text in code | 8 to 32 px | 14 px |
 | Zoom for one step of the wheel | 5 to 60 % | 15 % |
 | Direction of the wheel | Turning it up zooms out: on or off | Off |
+| Recovery copy of unsaved changes every | 0 to 60 min, 0: none. See 5.1 | 3 min |
 | The auto router works at most | 10 to 3600 s | 240 s |
 | Commands in SPICE circuits | Run them: on or off, see 10.8 | Off |
 | When EECaS starts | Show the last projects: on or off | On |

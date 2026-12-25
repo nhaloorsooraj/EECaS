@@ -18,9 +18,11 @@ app/components/gui_test*.tscn
 # Libraries of KiCad, they have their own repositories
 app/libraries/KiCad/
 app/libraries/footprints/KiCad/
+app/libraries/3dmodels/
 
 # Local
 tools/
+*.AppImage
 .env
 .vscode/
 

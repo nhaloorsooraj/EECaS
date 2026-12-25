@@ -689,7 +689,8 @@ func new_via(at: Vector2, net := "", through_all := false) -> Dictionary:
 
 const OF_CLASS := { "track": "track_width", "via": "via_diameter", "drill": "via_drill", "pair": "diff_pair_width", "pair_gap": "diff_pair_gap" }
 ## The rules with the sizes that the class of this net asks for, and those of one's own rules at this place.
-func sizes_of(net: String, at := Vector2.INF, through_all := false) -> Dictionary:
+## `areas`: names of those that it is in, in place of looking at the place itself.
+func sizes_of(net: String, at := Vector2.INF, through_all := false, areas: Variant = null) -> Dictionary:
 	var out := rules.duplicate()
 	if net_rules.has(net): for rule in OF_CLASS: out[rule] = net_rules[net].get(OF_CLASS[rule], out[rule])
 	out.micro = rules.micro and not through_all and PcbLayers.count(drawn_between) == 2 and PcbLayers.count(copper()) > 1
@@ -698,19 +699,12 @@ func sizes_of(net: String, at := Vector2.INF, through_all := false) -> Dictionar
 		out.drill = net_rules.get(net, {}).get("microvia_drill", rules.uvia_drill)
 	if (rules.via_only or out.micro) and not through_all: out.via_layers = drawn_between
 	if at.is_finite() and _own.rules:
-		for ask in [["track", "track_width", "track"], ["via", "via_diameter", "via"], ["via", "hole_size", "drill"]]:
+		for ask in [["track", "track_width", "track"], ["track", "diff_pair_gap", "pair_gap"], ["via", "via_diameter", "via"], ["via", "hole_size", "drill"], ["via", "annular_width", "ring"]]:
 			var item := { "kind": ask[0], "ref": "", "layers": drawn_between, "net": net, "shape": { "pts": PackedVector2Array([at]), "r": out[ask[0]] / 2 }, "drill": out.drill if ask[0] == "via" else 0.0, "at": at, "micro": out.micro }
+			if areas is Array: item.places = areas
 			var own: Dictionary = _own.limit(ask[1], self, item)
-			if own: out[ask[2]] = own.get("opt", clampf(out[ask[2]], own.get("min", 0.0), own.get("max", INF)))
-	return out
-
-## The areas that have sizes of their own, for the routers: { clearance, track, via, layer, pts }, 0 for those not set.
-func sized_areas() -> Array:
-	if _own.rules.is_empty(): return []
-	var out := []
-	for z in zones:
-		var sizes := BoardRules.area_sizes(own_rules, z.get("title", "")) if z.get("title") else {}
-		if sizes: out.append({ "clearance": sizes.get("clearance", rules.clearance), "track": sizes.get("track", 0.0), "via": sizes.get("via", rules.via), "layer": z.layer & copper(), "pts": points(z.pts) })
+			if ask[2] == "ring": out.via = maxf(out.via, out.drill + 2 * own.get("min", 0.0))
+			elif own: out[ask[2]] = own.get("opt", clampf(out[ask[2]], own.get("min", 0.0), own.get("max", INF)))
 	return out
 
 # ---- The paper around it ----
@@ -899,6 +893,7 @@ func _widest_clearance() -> float:
 ## What a rule of one's own can ask about a piece of copper. null if the workbench does not know it.
 func fact(i: Dictionary, name: String, with := []) -> Variant:
 	if i.is_empty(): return null
+	if with.is_empty() and name.to_lower() in ["existsonlayer", "memberoffootprint", "memberof", "indiffpair", "intersectsarea", "enclosedbyarea", "insidearea"]: return false
 	var net := net_name(i)
 	match name.to_lower():
 		"netclass": return net_rules[net].get("name", NetClasses.DEFAULT) if net_rules.has(net) else NetClasses.DEFAULT
@@ -918,6 +913,7 @@ func fact(i: Dictionary, name: String, with := []) -> Variant:
 		"indiffpair":
 			var stem := net.trim_suffix("+").trim_suffix("-") if net.right(1) in ["+", "-"] else net.trim_suffix("_P").trim_suffix("_N") if net.right(2) in ["_P", "_N"] else ""
 			return stem != "" and stem.matchn(with[0])
+		"intersectsarea", "enclosedbyarea", "insidearea" when i.has("places"): return with and i.places.any(func(t): return t.matchn(with[0]))      # see RuleTable
 		"intersectsarea": return zones.any(func(z): return str(z.get("title", "")).matchn(with[0]) and z.layer & i.layers and _touches(points(z.pts), i))
 		"enclosedbyarea", "insidearea":
 			return zones.any(func(z): return str(z.get("title", "")).matchn(with[0]) and z.layer & i.layers and Geometry2D.clip_polygons(polygon(i.shape), points(z.pts)).is_empty())

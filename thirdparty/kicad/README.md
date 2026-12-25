@@ -34,7 +34,7 @@ Changes in copied files:
 |---|---|
 | `router/pns_helpers.cpp`, `.h` | `SnapToNearestTrack` taken out, it needs KiCad's board |
 | `router/pns_tracks_spreader.cpp` | `#include <ranges>` added |
-| `router/pns_shove.cpp` | `.c_str().AsChar()` is now `.c_str()` |
+| `router/pns_shove.cpp` | `.c_str().AsChar()` is now `.c_str()`. Pads and holes are not cast to `LINKED_ITEM` any more |
 | `kimath/src/math/util.cpp` | `kimathLogDebug` does nothing |
 
 ## How the workbench uses it

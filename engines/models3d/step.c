@@ -11,6 +11,7 @@ record *step_records;
 static int value_count, value_room, record_count, record_room;
 static int *by_number, highest, number_room;
 static const char *end;
+#define MOST_IDS 100000000
 
 /* The names of types, each kept once. */
 static char *names[4096];
@@ -40,6 +41,14 @@ static const char *space(const char *s)
 }
 static int is_name(char c) { return isalnum((unsigned char)c) || c == '_'; }
 
+/* The number behind a #. One that is too large stays too large, and does not come round. */
+static int read_id(const char **s)
+{
+	int id = 0;
+	for ((*s)++; *s < end && isdigit((unsigned char)**s); (*s)++) if (id <= MOST_IDS) id = id * 10 + **s - '0';
+	return id;
+}
+
 static const char *read_list(const char *s, int *first, int *count);
 
 static const char *read_value(const char *s, value *v)
@@ -47,7 +56,7 @@ static const char *read_value(const char *s, value *v)
 	s = space(s);
 	v->kind = '$'; v->a = v->n = 0; v->d = 0;
 	if (s >= end) return s;
-	if (*s == '#') { v->kind = '#'; for (s++; s < end && isdigit((unsigned char)*s); s++) v->a = v->a * 10 + *s - '0'; }
+	if (*s == '#') { v->kind = '#'; v->a = read_id(&s); }
 	else if (*s == '(') { v->kind = '('; s = read_list(s + 1, &v->a, &v->n); }
 	else if (*s == '\'') {
 		v->kind = '\'';
@@ -126,9 +135,8 @@ int step_open(const char *text, size_t size)
 	for (s += 5; s < end;) {
 		s = space(s);
 		if (s >= end || *s != '#') break;
-		int id = 0;
-		for (s++; s < end && isdigit((unsigned char)*s); s++) id = id * 10 + *s - '0';
-		if (id < 0 || id > 100000000) return 0;
+		int id = read_id(&s);
+		if (id > MOST_IDS) return 0;
 		s = space(s);
 		if (s < end && *s == '=') s = space(s + 1);
 		int from = number_room;

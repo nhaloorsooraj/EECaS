@@ -150,7 +150,13 @@ A command that belongs to the drawing, such as **Electrical Check**, works on th
 | Drawing Sheet Editor | - | See 16.3 | yes | yes | yes | yes |
 | Picture Converter | - | See 16.4 | yes | yes | yes | yes |
 
-## 18.9 Help
+## 18.9 Plugins
+
+| Command | Key | What it does | Pl | Sch | PCB | 3D |
+|---|---|---|---|---|---|---|
+| Manage Plugins | - | Shows the plugins, and lets you allow them, see 16.5. Below it are the commands of those that run | yes | yes | yes | yes |
+
+## 18.10 Help
 
 | Command | Key | What it does | Pl | Sch | PCB | 3D |
 |---|---|---|---|---|---|---|
@@ -163,7 +169,7 @@ A command that belongs to the drawing, such as **Electrical Check**, works on th
 | Feedback | - | Reports a bug or an idea, see 20.5 | yes | yes | yes | yes |
 | About EECaS | - | Version, author, licence and what EECaS is made with | yes | yes | yes | yes |
 
-## 18.10 Keys of the board
+## 18.11 Keys of the board
 
 These work on the PCB tab and come before the keys of the menus there.
 

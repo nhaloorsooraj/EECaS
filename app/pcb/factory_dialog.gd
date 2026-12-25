@@ -7,17 +7,20 @@ signal failed(why: String)
 ## [title, ending, what it is for, does one choose layers]
 const FORMATS := [
 	["Gerber and drill", "zip", "What every board factory takes. Copper, masks, silkscreen, holes, the netlist for the test, parts list and part positions in one zip.", false],
+	[PANEL, "zip", "Several copies of the board in one frame, with tabs that break off. Gerber and drill files, parts list and part positions for all of them in one zip.", false],
 	["IPC-2581", "xml", "The whole board in one file, with parts and nets. Newer factories take it in place of Gerber files.", false],
 	["ODB++", "zip", "The whole board as an ODB++ job, with parts and nets.", false],
 	["Netlist for the board test", "d356", "IPC-D-356A: which pads belong together, so that the factory can test bare boards.", false],
 	["Part positions", "csv", "Where each part goes, for the machine that places them.", false],
 	["Parts list", "csv", "Which parts to buy, and how many.", false],
+	["Interactive parts list", "html", "A web page for soldering by hand. A click on a line shows where its parts go on the board, and you tick what is done. It works without internet.", false],
 	["PDF", "pdf", "Layers to print or to look at.", true],
 	["SVG", "svg", "Layers as a picture.", true],
 	["DXF", "dxf", "Layers for a CAD program, for a case or a front panel.", true],
 	["STEP", "step", "The board with its parts as a 3D model for a CAD program. Parts whose model file is not there get a simple body.", false],
 	["IGES", "igs", "The same 3D model for older CAD programs that read no STEP. It has the surfaces of all bodies, take STEP where you can.", false],
 	["Specctra", "dsn", "For a router program such as FreeRouting. Its result comes back with Auto route, Open a routed session.", false] ]
+const PANEL := "Panel of several boards"
 const FIRST_LAYERS := ["F.Cu", "F.SilkS", "Edge.Cuts"]
 
 var _board: PcbBoard
@@ -30,6 +33,21 @@ func _ready() -> void:
 	_on_format(0)
 	%MakeAll.reparent(get_ok_button().get_parent())      # it is a way to end, next to Save
 	_show_kept()
+	for box: Range in _panel_boxes(): box.value_changed.connect(func(_v): _show_panel())
+
+func _panel_boxes() -> Array: return %ForPanel.find_children("*", "SpinBox", true, false)
+
+## As in BoardPanel.FIRST: each box has its key.
+func _panel_numbers() -> Dictionary:
+	var out := { "marks": %Marks.button_pressed }
+	for box: Range in _panel_boxes(): out[box.get_meta("key")] = box.value
+	return out
+
+func _show_panel(_on := true) -> void:
+	if not _board or FORMATS[%Formats.get_selected_items()[0]][0] != PANEL: return
+	var panel := BoardPanel.of(_board, _panel_numbers())
+	%PanelView.panel = panel
+	%PanelSize.text = panel.problem if panel.problem else "%d boards, %.1f × %.1f mm" % [panel.shifts.size(), panel.size.x, panel.size.y]
 
 func open(board: PcbBoard, title: String, ending := "") -> void:
 	_board = board
@@ -43,12 +61,15 @@ func open(board: PcbBoard, title: String, ending := "") -> void:
 	for k in FORMATS.size(): if FORMATS[k][1] == ending:
 		%Formats.select(k)
 		_on_format(k)
+	_show_panel()
 	popup_centered()
 
 func _on_format(index: int) -> void:
 	%WhatFor.text = FORMATS[index][2]
 	%ForLayers.visible = FORMATS[index][3]
 	for b in [%Black, %Mirrored, %Apart]: b.visible = FORMATS[index][1] != "dxf"
+	%ForPanel.visible = FORMATS[index][0] == PANEL
+	_show_panel()
 
 # ---- Outputs that are kept with their settings ----
 ## What is chosen now: { name, format, layers, black, mirrored, apart }
@@ -58,11 +79,15 @@ func chosen() -> Dictionary:
 	if f[3]:
 		out.merge({ "layers": _layers(), "black": %Black.button_pressed, "mirrored": %Mirrored.button_pressed, "apart": %Apart.button_pressed })
 		out.name = "%s of %s" % [f[0], ", ".join(out.layers)]
+	if f[0] == PANEL: out.panel = _panel_numbers()
 	return out
 
 func choose(output: Dictionary) -> void:
 	var k := FORMATS.find_custom(func(f): return f[0] == output.format)
 	%Formats.select(k)
+	if output.has("panel"):
+		for box: Range in _panel_boxes(): box.set_value_no_signal(output.panel[box.get_meta("key")])
+		%Marks.set_pressed_no_signal(output.panel.marks)
 	_on_format(k)
 	if not FORMATS[k][3]: return
 	%LayerList.deselect_all()
@@ -128,7 +153,7 @@ func _on_confirmed() -> void:
 	var f: Array = FORMATS[%Formats.get_selected_items()[0]]
 	if f[3] and _layers().is_empty(): return failed.emit("Choose a layer first")
 	%SaveAs.filters = ["*.%s;%s" % [f[1], f[0]]]
-	%SaveAs.current_file = "%s%s.%s" % [_title, { "Part positions": "-positions", "Parts list": "-bom", "ODB++": "-odb" }.get(f[0], ""), f[1]]
+	%SaveAs.current_file = "%s%s.%s" % [_title, { "Part positions": "-positions", "Parts list": "-bom", "Interactive parts list": "-parts", "ODB++": "-odb", PANEL: "-panel" }.get(f[0], ""), f[1]]
 	%SaveAs.popup_centered()
 
 func _on_path(path: String) -> void:
@@ -142,11 +167,15 @@ func make(format: String, path: String) -> Dictionary:
 	var title := path.get_file().get_basename()
 	match format:
 		"Gerber and drill": return { path: Gerber.zip(Gerber.files(_board, title)) }
+		PANEL:
+			var panel := BoardPanel.of(_board, _panel_numbers())
+			return { path: PackedByteArray() if panel.problem else Gerber.zip(Gerber.files(_board, title, panel)) }
 		"ODB++": return { path: Gerber.zip(OdbFile.files(_board, title)) }
 		"IPC-2581": return { path: Ipc2581File.text(_board, title).to_utf8_buffer() }
 		"Netlist for the board test": return { path: D356File.text(_board, title).to_ascii_buffer() }
 		"Part positions": return { path: Gerber.positions(_board).to_utf8_buffer() }
 		"Parts list": return { path: Gerber.parts_list(_board).to_utf8_buffer() }
+		"Interactive parts list": return { path: PartsPage.text(_board, title).to_utf8_buffer() }
 		"STEP": return { path: StepFile.bytes(_board, title, models) }
 		"IGES": return { path: StepFile.iges(_board, title, models) }
 		"Specctra": return { path: SpecctraFile.text(_board, title).to_utf8_buffer() }

@@ -112,13 +112,16 @@ func _run(board: PcbBoard, text: String, names: Array) -> void:
 	for k in SPREADS.size():
 		DirAccess.remove_absolute(base + ".out%d" % k)
 		running.append(OS.execute_with_pipe(program(), [base + ".in", base + ".out%d" % k, str(k), str(SPREADS[k])], false))
-	running = running.filter(func(r): return r)
-	while running.any(func(r): return OS.is_process_running(r.pid)):
-		if _stopped: for r in running: OS.kill(r.pid)
+	running = running.filter(func(r): return r and OS.is_process_running(r.pid))
+	while running:
+		if _stopped:
+			for r in running: OS.kill(r.pid)      # waits for them too
+			break
 		var rows: PackedStringArray = running[0].stdio.get_buffer(4096).get_string_from_utf8().split("\n", false)
 		for r in running.slice(1): r.stdio.get_buffer(4096)      # a full pipe would hold it up
 		if rows: progress.emit.call_deferred(rows[-1].get_slice(" ", 1).to_int() / 2, 100)
 		OS.delay_msec(20)
+		running = running.filter(func(r): return OS.is_process_running(r.pid))      # asked only until it ends: Linux forgets it then
 	var best := { "places": {}, "left": [], "problem": "The parts could not be placed. Is bin/autoplace.exe there?", "stopped": _stopped }
 	var least := INF
 	for k in SPREADS.size():

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
+  <name>EECaS</name>
+  <description>Gets the board from EECaS, and sends the outline of a board there</description>
+  <version>1.0.0</version>
+  <license>GPL-3.0-or-later</license>
+  <content>
+    <workbench>
+      <classname>EecasWorkbench</classname>
+      <subdirectory>./</subdirectory>
+    </workbench>
+  </content>
+</package>

@@ -13,6 +13,7 @@
 #define DEEP      5                   /* structures in structures that are shown */
 #define ITEMS     64                  /* of an array */
 #define TEXT      64                  /* characters behind a char pointer */
+#define MOST_SHAPES (1u << 20)        /* the numbers of the shapes begin at 1 and have no gaps */
 #define EM_AVR    83
 #define AVR_DATA  0x800000u           /* the linker puts RAM there */
 
@@ -79,7 +80,7 @@ static const char *text(cursor_t *c)
     c->p++;
     return s;
 }
-static cursor_t over(part_t s, uint32_t from) { return (cursor_t){ s.at + (from < s.size ? from : s.size), s.at + s.size }; }
+static cursor_t over(part_t s, uint32_t from) { if (!s.at) s = (part_t){ (const uint8_t *)"", 0 }; return (cursor_t){ s.at + (from < s.size ? from : s.size), s.at + s.size }; }
 
 /* The file that the user writes is main<board>.<ending>, or sketch.ino through a #line. The core of Arduino has a main.cpp too. */
 static bool is_own(const char *path)
@@ -119,7 +120,7 @@ static uint64_t attribute(dwarf_t *d, cursor_t *c, uint32_t form, uint32_t unit,
     case 0x13: return unit + number(c, 4);
     case 0x14: { uint32_t v = number(c, 4); number(c, 4); return unit + v; }
     case 0x15: return unit + uleb(c);
-    case 0x16: return attribute(d, c, (uint32_t)uleb(c), unit, block, s);
+    case 0x16: form = (uint32_t)uleb(c); if (form == 0x16) { c->p = c->end; return 0; } return attribute(d, c, form, unit, block, s);
     case 0x17: return number(c, 4);
     case 0x19: return 1;
     case 0x20: number(c, 8); return 0;
@@ -138,6 +139,7 @@ static void read_unit(dwarf_t *d, uint32_t start, cursor_t c, uint32_t abbrevs, 
     uint32_t shapes = 0, room = 0;
     cursor_t a = over(d->abbrev, abbrevs);
     for (uint32_t code; a.p < a.end && (code = (uint32_t)uleb(&a)); ) {
+        if (code > MOST_SHAPES) break;
         if (code >= room) { uint32_t more = code * 2 + 64; shape_t *s = realloc(shape, more * sizeof *s); if (!s) break; memset(s + room, 0, (more - room) * sizeof *s); shape = s; room = more; }
         shape[code] = (shape_t){ code, a.p };
         if (code >= shapes) shapes = code + 1;
@@ -201,7 +203,7 @@ static void read_unit(dwarf_t *d, uint32_t start, cursor_t c, uint32_t abbrevs, 
             }
         }
         if (e->high_is_size) e->high += e->low;
-        if (old_bit >= 0) e->bit = (int32_t)(e->value * 8 + (int32_t)(e->size * 8) - old_bit - (int32_t)e->bits);        /* DWARF 2 counts from the other end */
+        if (old_bit >= 0) e->bit = (int32_t)((uint64_t)e->value * 8 + (int32_t)(e->size * 8) - old_bit - (int32_t)e->bits);        /* DWARF 2 counts from the other end */
         e->end = (uint32_t)u->count + 1;
         if (children) parent = (uint32_t)u->count;
         u->count++;
@@ -330,7 +332,7 @@ static void tidy_rows(dwarf_t *d)
         for (int k = i - 1; k >= 0 && d->row[k].from == r.from && d->row[k].to == r.from; k--) if (d->row[k].line == r.line && d->row[k].starts) r.starts = true;
         d->row[n++] = r;
     }
-    qsort(d->row, (size_t)n, sizeof *d->row, by_address);
+    if (n) qsort(d->row, (size_t)n, sizeof *d->row, by_address);
     d->rows = 0;
     for (int i = 0; i < n; i++) {
         dwarf_row_t *last = d->rows ? &d->row[d->rows - 1] : NULL, r = d->row[i];
@@ -651,15 +653,16 @@ static void put_type(const view_t *v, uint32_t type, int depth)
     }
 }
 
-static uint32_t size_of(const view_t *v, const die_t *t)
+static uint32_t size_in(const view_t *v, const die_t *t, int depth)
 {
-    if (!t) return 0;
+    if (!t || depth > 16) return 0;                                             /* a damaged file can have an array of itself */
     if (t->tag == TAG_POINTER || t->tag == TAG_REFERENCE || t->tag == TAG_RVALUE) return v->d->avr ? 2 : 4;
     if (t->tag != TAG_ARRAY || t->size) return t->size;
-    uint32_t n = size_of(v, plain(v->u, t->type));
+    uint32_t n = size_in(v, plain(v->u, t->type), depth + 1);
     for (const die_t *e = t + 1; e < v->u->die + t->end; e++) if (e->tag == TAG_SUBRANGE) n *= e->has_value ? (uint32_t)(e->value + 1) : 0;
     return n;
 }
+static uint32_t size_of(const view_t *v, const die_t *t) { return size_in(v, t, 0); }
 
 static void put_char(sink_t *out, unsigned c)
 {
@@ -697,7 +700,7 @@ static void put_entry(const view_t *v, const char *name, uint32_t type, const va
 
 static void put_members(const view_t *v, const die_t *t, const value_t *x, int depth, bool *first)
 {
-    for (const die_t *m = t + 1; m < v->u->die + t->end; m = v->u->die + m->end) {
+    for (const die_t *m = t + 1; m < v->u->die + t->end && !v->out->full; m = v->u->die + m->end) {
         if (m->tag == TAG_INHERIT) { const die_t *base = plain(v->u, m->type); value_t y = inside(x, (uint32_t)m->value); if (base && depth < DEEP) put_members(v, base, &y, depth + 1, first); continue; }
         if (m->tag != TAG_MEMBER || m->declared) continue;
         if (m->bits && m->bit >= 0) {
@@ -723,7 +726,7 @@ static void put_items(const view_t *v, const die_t *t, const die_t *dimension, v
     uint32_t count = dimension < end && dimension->has_value ? (uint32_t)(dimension->value + 1) : 0, one = size_of(v, plain(v->u, t->type));
     for (const die_t *e = next; e && e < end; e++) if (e->tag == TAG_SUBRANGE) one *= (uint32_t)(e->value + 1);
     put_f(v->out, "\"v\":\"%u items\",\"c\":[", (unsigned)count);
-    for (uint32_t i = 0; i < count && i < ITEMS; i++) {
+    for (uint32_t i = 0; i < count && i < ITEMS && !v->out->full; i++) {
         value_t y = inside(&x, i * one);
         put_f(v->out, "%s{\"n\":\"[%u]\",\"t\":\"\",", i ? "," : "", (unsigned)i);
         if (next) put_items(v, t, next, y, depth + 1); else put_value(v, t->type, y, depth + 1);
@@ -818,7 +821,7 @@ void dwarf_globals(const dwarf_t *d, dwarf_read read, void *of, sink_t *out)
 {
     bool first = true;
     put_c(out, '[');
-    for (int k = 0; k < d->units; k++) for (const die_t *e = d->unit[k].die + 1; e < d->unit[k].die + d->unit[k].count; e = d->unit[k].die + e->end) {
+    for (int k = 0; k < d->units; k++) if (d->unit[k].die) for (const die_t *e = d->unit[k].die + 1; e < d->unit[k].die + d->unit[k].count; e = d->unit[k].die + e->end) {
         view_t v = { d, &d->unit[k], NULL, NULL, read, of, out };
         if (e->tag != TAG_VARIABLE || !e->where.at) continue;
         const die_t *source = source_of(v.u, e);

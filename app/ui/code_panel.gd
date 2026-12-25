@@ -95,7 +95,9 @@ func _mark_errors(errors: Dictionary) -> void:
 
 # ---- Debugging ----
 func _on_breakpoint_toggled(_line: int) -> void:
-	if not _showing and board: _keep_breakpoints()
+	if _showing or not board: return
+	_keep_breakpoints()
+	code_changed.emit()
 
 ## The editor moves breakpoints with their lines.
 func _keep_breakpoints() -> void:

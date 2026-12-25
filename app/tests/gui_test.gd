@@ -2025,6 +2025,166 @@ func start_page() -> void:
 	page.hide()
 	DirAccess.remove_absolute(own)
 
+## A copy is kept of what is not saved, and offered when EECaS ended without closing it. Breakpoints are in the project.
+func recovery() -> void:
+	Recovery.folder = OS.get_user_data_dir().path_join("recovery_test")
+	var keeper: Recovery = main.get_node("%Recovery")
+	var dialog: ConfirmationDialog = main.get_node("%RecoverDialog")
+	for f in keeper.left(): Recovery.remove(f.copy)
+	var files := func() -> Array: return Array(DirAccess.get_files_at(Recovery.folder)) if DirAccess.dir_exists_absolute(Recovery.folder) else []
+	var path := OS.get_user_data_dir().path_join("recovery_test.prj")
+	main._show_project("res://circuits/demo.tscn")
+	await wait(0.3)
+	var board: Board = main.simulator.active
+	board.breakpoints = { "c": [3, 5], "arduino": [] }
+	main._save_to(path)
+	var saved := FileAccess.get_file_as_bytes(path)
+	main._show_project(path)
+	await wait(0.3)
+	check("breakpoints come back with the project %s" % main.simulator.active.breakpoints, main.simulator.active.breakpoints == { "c": [3, 5] })
+	main.simulator.active.language = "c"
+	main.get_node("%CodePanel")._show_file()
+	main.unsaved = false
+	main.get_node("%CodePanel").get_node("%Code").set_line_as_breakpoint(6, true)
+	check("a new breakpoint is a change", main.unsaved and main.simulator.active.breakpoints.c == [3, 5, 7])
+	main.unsaved = false
+	keeper._process(1e6)
+	check("nothing is kept of a saved project", files.call().is_empty())
+	canvas.select_parts([canvas.sheet.parts()[0].name])
+	canvas.delete_selected()
+	var count := canvas.sheet.parts().size()
+	canvas.mode = SchematicCanvas.Mode.FLOAT
+	keeper._process(1e6)
+	check("not while something is being moved", files.call().is_empty())
+	canvas.mode = SchematicCanvas.Mode.SELECT
+	keeper._process(1e6)
+	check("a copy is kept of changes, and the project stays as it was %s" % [files.call()], files.call().size() == 2 and FileAccess.get_file_as_bytes(path) == saved)
+	var other := Recovery.new()
+	check("an EECaS that runs keeps its copy for itself", other.left().is_empty())
+	# As after a crash: the files are there, but nobody answers.
+	keeper._alive.stop()
+	keeper._name = ""
+	check("one that is gone leaves it", other.left().size() == 1 and other.left()[0].path == path)
+	other.free()
+	main.unsaved = false
+	main._show_project("res://circuits/blank.tscn")
+	check("it is offered", main.offer_recovery() and dialog.visible and path in dialog.dialog_text)
+	await wait(0.2)
+	shot("recovery")
+	dialog.hide()
+	dialog.confirmed.emit()
+	await wait(0.5)
+	check("and comes back as the project that is not saved", main.project_path == path and main.unsaved and canvas.sheet.parts().size() == count and files.call().size() == 2 and path in StartPage.recent() and not StartPage.recent().any(func(p): return "recovery_test/" in p))
+	main.save_project()
+	check("saving removes the copy", files.call().is_empty() and not main.unsaved and FileAccess.get_file_as_bytes(path) != saved)
+	# The copy of a KiCad project does not write over KiCad's files.
+	main.unsaved = true
+	keeper.keep()
+	var copy: String = keeper.folder.path_join(keeper._name + ".prj")
+	keeper._alive.stop()
+	keeper._name = ""
+	main._offered = { "copy": copy, "path": "/somewhere/board.kicad_pro", "time": 0 }
+	await main._recover()
+	check("a KiCad project comes back without a name", main.project_path == "" and main.unsaved and not FileAccess.file_exists(copy))
+	keeper.keep()
+	keeper._alive.stop()
+	keeper._name = ""
+	main.offer_recovery()
+	dialog.custom_action.emit("delete")
+	check("Delete removes it", files.call().is_empty() and not dialog.visible)
+	main.unsaved = false
+	DirAccess.remove_absolute(path)
+
+## A plugin runs only when it is allowed, and with the files it was allowed with.
+func plugins() -> void:
+	var window: Plugins = main.get_node("%Plugins")
+	var menu: PopupMenu = main.get_node("%MenuBar/Plugins")
+	var titles := func() -> Array: return range(menu.item_count).map(func(i): return menu.get_item_text(i))
+	var allowed_before: Dictionary = Settings.value("plugins/allowed").duplicate()
+	Settings.set_value("plugins/allowed", {})
+	window.look()
+	check("the links to KiCad and FreeCAD are there, and off", window._found.map(func(p): return p.name) == ["FreeCAD link", "KiCad link"] and titles.call() == ["Manage Plugins"])
+	var base := OS.get_user_data_dir().path_join("plugin_test")
+	var write := func(path: String, text: String) -> void:
+		DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+		FileAccess.open(path, FileAccess.WRITE).store_string(text)
+	write.call(base + "/plugins/count/plugin.json", '{ "name": "Count", "about": "Counts" }')
+	var code := "extends EecasPlugin\nstatic var ran := mark()\nstatic func mark() -> bool:\n\tEngine.set_meta(\"plugin_ran\", true)\n\treturn true\nfunc commands() -> Dictionary: return { \"Count Parts\": count }\nfunc count() -> void: say(\"%d parts\" % board().refs().size())\n"
+	write.call(base + "/plugins/count/plugin.gd", code)
+	write.call(base + "/plugins/wrong/plugin.json", "[1")
+	write.call(base + "/plugins/wrong/plugin.gd", "extends Node\n")
+	var folders := window.folders
+	window.folders = [base + "/plugins"]
+	main.run_command("Manage Plugins")
+	await wait(0.2)
+	check("the window shows them", window.visible and window._found.size() == 2 and not Engine.has_meta("plugin_ran"))
+	window.get_node("%List").select(0)
+	window._on_allow(true)
+	await wait(0.2)
+	if shots: root.get_texture().get_image().save_png(shots.path_join("plugins.png"))
+	check("it asks first, and nothing of it ran", window.get_node("%Sure").visible and not Engine.has_meta("plugin_ran") and not window.get_node("%Allow").button_pressed)
+	window.get_node("%Sure").hide()
+	window._on_sure()
+	check("allowed, it has its command", Engine.has_meta("plugin_ran") and "Count Parts" in titles.call())
+	menu.index_pressed.emit(menu.item_count - 1)
+	check("which works: " + main.get_node("%Message").text, main.get_node("%Message").text == "%d parts" % main.get_node("%Pcb").canvas.board.refs().size())
+	write.call(base + "/plugins/count/plugin.gd", code + "# other\n")
+	window.look()
+	check("changed files switch it off", titles.call() == ["Manage Plugins"] and "changed" in window.get_node("%About").text)
+	if OS.get_name() == "Linux":      # Windows lets only some users make links
+		DirAccess.open(base).create_link(base + "/kicad.txt", base + "/plugins/count/link")
+		check("a plugin with a link in it cannot be allowed", Plugins.sum(base + "/plugins/count") == "")
+		DirAccess.remove_absolute(base + "/plugins/count/link")
+	window.get_node("%List").select(1)
+	window._on_sure()
+	check("one that is no plugin does not start", titles.call() == ["Manage Plugins"] and window._found[1].has("problem"))
+	window.hide()
+	# The two that come with EECaS.
+	window.folders = folders
+	window.look()
+	for p in window._found: window.allow(p, true)
+	check("both links run", titles.call().filter(func(t): return t).size() == 7)
+	var kicad: EecasPlugin
+	var freecad: EecasPlugin
+	for folder in window._running:
+		if folder.ends_with("/kicad"): kicad = window._running[folder]
+		if folder.ends_with("/freecad"): freecad = window._running[folder]
+	kicad.places = [base + "/kicad"]
+	for version in ["8.0", "9.0", "10.0"]: DirAccess.make_dir_recursive_absolute(base + "/kicad/" + version)
+	kicad.install()
+	var there := func(path: String) -> bool: return FileAccess.file_exists(base + path)
+	check("the button goes to KiCad 9 and 10", there.call("/kicad/9.0/plugins/eecas/plugin.json") and there.call("/kicad/10.0/plugins/eecas/eecas.py") and not DirAccess.dir_exists_absolute(base + "/kicad/8.0/plugins"))
+	var named: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(base + "/kicad/9.0/plugins/eecas/eecas.json"))
+	check("and knows how to start EECaS %s" % [named.program], FileAccess.file_exists(named.program[0]))
+	main._show_project("res://circuits/demo.tscn")
+	await wait(0.2)
+	kicad.open_in_kicad()
+	check("only a KiCad project can go there", "KiCad project" in main.get_node("%Message").text)
+	freecad.place = base + "/FreeCAD"
+	freecad.exchange = base + "/exchange"
+	DirAccess.make_dir_recursive_absolute(base + "/FreeCAD/v26-3")
+	freecad.install()
+	check("the workbench goes to FreeCAD", there.call("/FreeCAD/Mod/EECaS/InitGui.py") and there.call("/FreeCAD/v26-3/Mod/EECaS/eecas.json"))
+	var board := freecad.board()
+	board.outline = PcbBoard.corners(Rect2(0, 0, 90, 70))
+	freecad.send_board()
+	check("the board is sent as a model", FileAccess.get_file_as_string(base + "/exchange/board.step").begins_with("ISO-10303-21"))
+	write.call(base + "/exchange/outline.json", '{ "unit": "mm", "rings": [[[0, 0], [50, 0], [50, -40], [0, -40]], [[10, -10], [20, -10], [20, -20]]] }')
+	freecad.take_outline()
+	check("the outline comes back %s" % [board.outline], freecad.board().outline == PackedVector2Array([Vector2(0, 0), Vector2(50, 0), Vector2(50, 40), Vector2(0, 40)]) and freecad.board().cutouts.size() == 1)
+	for strange in ["", "[]", '{ "rings": [[1, 2, 3]] }', '{ "rings": [[[0, 0], [1, 0], ["a", 1]]] }', '{ "rings": [[[0, 0], [1e300, 0], [0, 1]]] }', '{ "rings": [[[0, 0], [1, 0], [2, 0]]] }']:
+		write.call(base + "/exchange/outline.json", strange)
+		freecad.take_outline()
+		check("a wrong outline changes nothing: " + strange, freecad.board().outline.size() == 4 and "cannot be read" in main.get_node("%Message").text)
+	Settings.set_value("plugins/allowed", allowed_before)
+	window.look()
+	_remove(base)
+
+func _remove(folder: String) -> void:
+	for f in DirAccess.get_files_at(folder): DirAccess.remove_absolute(folder.path_join(f))
+	for d in DirAccess.get_directories_at(folder): _remove(folder.path_join(d))
+	DirAccess.remove_absolute(folder)
+
 func preferences_and_help() -> void:
 	var file := FileAccess.get_file_as_bytes(Settings.FILE)
 	var window: Preferences = main.get_node("%Preferences")
@@ -2701,6 +2861,7 @@ func whole_drawing() -> void:
 	shot("28_net_classes")
 	main.get_node("%NetClasses").hide()
 	main.get_node("%NetClasses")._on_confirmed()
+	check("it keeps the color and the gap of a pair", NetClasses.color(drawing.sheet.net_settings.classes[1]).is_equal_approx(Color8(255, 128, 0)) and main.get_node("%NetClasses/Column/Classes").columns == 10)
 	check("the table gives back what it got", drawing.sheet.net_settings.classes[1].name == "power" and drawing.sheet.net_settings.netclass_patterns[0].pattern == "Net-(R*-?)")
 	# Files
 	var folder := OS.get_user_data_dir()
@@ -2978,7 +3139,7 @@ func dense_boards() -> void:
 	for pair in [["Clearance", 0.1], ["Track", 0.12], ["Via", 0.4], ["Drill", 0.2]]: editor.get_node("%Area" + pair[0]).value = pair[1]
 	await wait(0.1)
 	shot("dense_area")
-	check("its sizes are rules %s" % board.own_rules, BoardRules.area_sizes(board.own_rules, "Fine") == { "clearance": 0.1, "track": 0.12, "via": 0.4, "drill": 0.2 } and BoardRules.read(board.own_rules).problems.is_empty() and board.sized_areas().size() == 1)
+	check("its sizes are rules %s" % board.own_rules, BoardRules.area_sizes(board.own_rules, "Fine") == { "clearance": 0.1, "track": 0.12, "via": 0.4, "drill": 0.2 } and BoardRules.read(board.own_rules).problems.is_empty())
 	check("they count only in it", is_equal_approx(board.sizes_of("", Vector2(100, 70)).track, 0.12) and is_equal_approx(board.sizes_of("", Vector2(80, 70)).track, board.rules.track))
 	board.tracks = [{ "layer": 1, "width": 0.12, "a": [92, 70], "b": [108, 70], "net": "one" }, { "layer": 1, "width": 0.12, "a": [92, 70.24], "b": [108, 70.24], "net": "two" }]
 	board.vias = [board.new_via(Vector2(100, 65))]
@@ -3034,6 +3195,90 @@ func dense_boards() -> void:
 	area.commit()
 	check("one through three layers is a mistake", told.call("goes through 3 layers"))
 	editor._on_via_kind(0)
+
+## Both routers keep to one's own rules, and say which one leaves no way.
+func own_rules() -> void:
+	main._show_project("res://circuits/demo.tscn")
+	await wait(0.4)
+	main.pcb_tab()
+	await wait(0.3)
+	var editor: PcbEditor = main.get_node("%Pcb")
+	var area: PcbCanvas = editor.canvas
+	var board := area.board
+	board.outline = PcbBoard.corners(Rect2(0, 0, 120, 90))
+	board.rules.sides = PcbBoard.BOTH
+	board.own_rules = ""
+	editor.clear_tracks()
+	var route := func() -> void:
+		editor.auto_route()
+		while editor._router: await process_frame
+	var wrong := func() -> Array: return board.check().map(func(p): return p.text).filter(func(t): return "Not connected" not in t)
+	await route.call()
+	check("without rules there is no table", RuleTable.of(board, []) == null and board.ratsnest.is_empty() and wrong.call().is_empty())
+	var length := {}
+	for t in board.items.filter(func(i): return i.kind == "track"): length[t.net] = length.get(t.net, 0.0) + t.shape.pts[0].distance_to(t.shape.pts[-1])
+	var names := length.keys()
+	names.sort_custom(func(a, b): return length[a] > length[b])
+	var one := board.file_name(names[0])
+	var two := board.file_name(names[1])
+	board.zones = [{ "title": "Quiet", "layer": PcbBoard.BOTH, "pts": [[0, 0], [120, 0], [120, 30], [0, 30]], "keepout": { "tracks": false, "vias": false, "pads": false, "copperpour": false, "footprints": false } }]
+	board.own_rules = """(rule "far" (condition "A.NetName == '%s' && A.Type == 'Track' && B.Type == 'Track'") (constraint clearance (min 1.5mm)))
+(rule "wide" (condition "A.NetName == '%s' && A.Type == 'Track'") (constraint track_width (min 0.7mm)))
+(rule "front" (layer "B.Cu") (condition "A.NetName == '%s'") (constraint disallow track))
+(rule "quiet" (condition "A.Type == 'Via' && A.intersectsArea('Quiet')") (constraint disallow via))
+(rule "holes" (condition "A.Type == 'Via'") (constraint hole_size (min 0.5mm)) (constraint annular_width (min 0.25mm)))
+(rule "rim" (condition "A.Type == 'Track'") (constraint edge_clearance (min 2mm)))
+""" % [one, two, two]
+	area.commit()
+	check("the tracks from before break them", wrong.call().size() > 0)
+	editor.clear_tracks()
+	await route.call()
+	shot("own_rules")
+	check("auto route keeps to all of them %s %s" % [wrong.call().slice(0, 4), board.ratsnest.map(func(n): return n[2])], wrong.call().is_empty() and board.tight.is_empty() and board.ratsnest.is_empty())
+	check("the wide net is wide, and in front", board.items.filter(func(i): return i.kind == "track" and board.file_name(i.net) == two).all(func(i): return i.shape.r >= 0.349 and i.layers == PcbBoard.FRONT))
+	board.own_rules = "(rule \"fine\" (condition \"A.insideArea('Quiet') && B.insideArea('Quiet')\") (constraint clearance (min 0.12mm)))"
+	area.commit()
+	editor.clear_tracks()
+	await route.call()
+	check("an area can ask for less than the board %s" % [wrong.call().slice(0, 3)], board.items.any(func(i): return i.kind == "track") and wrong.call().is_empty() and board.ratsnest.is_empty())
+	board.own_rules = """(rule "text" (condition "'x' || A.NetName && !'y'") (constraint clearance (min 1e999mm)))"""
+	board.check()
+	var strange: Dictionary = board._own.limit("clearance", board, board.items[0], board.items[1])
+	check("a condition that is only a text fits nothing, and no number is endless %s" % [board._own.rules], strange.is_empty() and board._own.rules[0].limits.clearance.min <= 1000)
+	board.own_rules = "(rule \"deep\" (condition \"%sA.Type == 'Track'\") (constraint clearance (min 1mm)))" % "(".repeat(9000)
+	check("thousands of brackets are refused and end nothing", board._own.rules.is_empty() and board._own.problems.size() == 1 and Sexpr.parse("(".repeat(200000) + ")".repeat(200000)).is_empty())
+	board.own_rules = "(rule \"never\" (condition \"A.NetName == '%s'\") (constraint disallow track))" % one
+	area.commit()
+	editor.clear_tracks()
+	await route.call()
+	check("a net without a way stays open, and the rule is named: " + editor._blame(), board.ratsnest.size() > 0 and board.ratsnest.all(func(n): return board.file_name(n[2]) == one) and "never" in editor._blame() and wrong.call().is_empty())
+	# A net class with a larger distance, without any rule.
+	board.own_rules = ""
+	area.commit()
+	board.net_rules[names[0]] = { "name": "Mains", "clearance": 0.6 }
+	editor.clear_tracks()
+	board.net_rules[names[0]] = { "name": "Mains", "clearance": 0.6 }
+	var got_class := AutoRouter.work(AutoRouter.describe(board, 20), AutoRouter.program(), ProjectSettings.globalize_path("user://class"), func(_a, _b): pass)
+	board.tracks = got_class.tracks
+	board.update()
+	board.net_rules[names[0]] = { "name": "Mains", "clearance": 0.6 }
+	check("a net class keeps its distance %s" % [wrong.call().slice(0, 3)], board.clearance_of(names[0]) == 0.6 and got_class.tracks.size() > 0 and wrong.call().all(func(t): return "clearance" not in t.to_lower() and "apart" not in t and "close" not in t))
+	# By hand past a track that wants room.
+	board.own_rules = "(rule \"far\" (condition \"A.NetName == 'one' && A.Type == 'Track'\") (constraint clearance (min 1.5mm)))"
+	board.zones = []
+	board.vias = []
+	board.tracks = [{ "layer": 1, "width": 0.3, "a": [95, 80], "b": [105, 80], "net": "one" }, { "layer": 1, "width": 0.3, "a": [85, 81], "b": [86, 81], "net": "two" }]
+	board.rules.way = "walk"
+	area.commit()
+	var router := TrackRouter.new()
+	router.net = "two"
+	var begun := router.start(board, "route", Vector2(86, 81), PcbBoard.FRONT)
+	var got := router.ask_at("move", Vector2(115, 81))
+	var near := INF
+	for t in got.tracks:
+		var ends := Geometry2D.get_closest_points_between_segments(PcbBoard.vec(t.a), PcbBoard.vec(t.b), Vector2(95, 80), Vector2(105, 80))
+		near = minf(near, ends[0].distance_to(ends[1]))
+	check("a track drawn by hand goes around it: %.2f mm %s" % [near, begun.problem], got.tracks.size() > 1 and near >= 1.79 and near < 2.5)
 
 func constraints() -> void:
 	main.pcb_tab()
@@ -3191,6 +3436,49 @@ func footprints() -> void:
 	check("until they were seen", not pcb.get_node("%Changes").visible)
 	main._show_project("res://circuits/demo.tscn")
 
+## Several boards on one panel: slots, tabs that break off, and the files of all copies.
+func panels() -> void:
+	var board := KicadBoard.read(FileAccess.get_file_as_string("res://tests/kicad/amplifier.kicad_pcb")).board as PcbBoard
+	board.follow(ProjectFile.empty_sheet(true))
+	main.pcb_tab()
+	var editor: PcbEditor = main.get_node("%Pcb")
+	editor.canvas.show_board(board)
+	var one := PcbBoard.box({ "pts": board.outline, "r": 0.0 }).size
+	var round_one := PcbBoard.new()
+	round_one.outline = PackedVector2Array(range(48).map(func(k): return Vector2(50, 50) + Vector2.from_angle(TAU * k / 48) * 15))
+	for b in [board, round_one]:
+		var panel := BoardPanel.of(b, { "columns": 3, "rows": 2, "tabs": 2 })
+		var own := PcbBoard.box({ "pts": b.outline, "r": 0.0 }).size
+		check("a panel of six %s" % panel.size, panel.problem == "" and panel.shifts.size() == 6 and panel.marks.size() == 3 and panel.size.is_equal_approx(own * Vector2(3, 2) + Vector2(3 + 1, 2 + 1) * 2 + Vector2.ONE * 16))
+		# What is left after milling is in one piece, and no copy lost anything of itself.
+		var lost: float = panel.shifts.reduce(func(sum, s): return sum + panel.slots.reduce(func(m, slot): return m + Geometry2D.intersect_polygons(Transform2D(0, s) * b.outline, slot).reduce(func(a, p): return a + PcbBoard.area_of(p), 0.0), 0.0), 0.0)
+		check("the slots leave the boards whole: %.4f mm²" % lost, lost < 0.05 and panel.slots.size() >= 6)
+		check("tabs hold each copy on all sides, with holes", panel.holes.size() == 6 * 8 * 7 and panel.holes.all(func(h): return panel.shifts.any(func(s): return PackedVector2Array(b.outline).size() and range(b.outline.size()).any(func(k): return Geometry2D.get_closest_point_to_segment(h - s, b.outline[k], b.outline[(k + 1) % b.outline.size()]).distance_to(h - s) < 0.15))))
+		var held := true
+		for s in panel.shifts: for side in [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT]:
+			var box := PcbBoard.box({ "pts": b.outline, "r": 0.0 })
+			var at: Vector2 = s + box.get_center() + side * box.size / 2 + side * 1.0 + side.orthogonal() * box.size * 0.25
+			held = held and not panel.slots.any(func(slot): return Geometry2D.is_point_in_polygon(at, slot))
+		check("the tabs reach over the slots", held)
+	var all := Gerber.files(board, "p", BoardPanel.of(board, { "columns": 3, "rows": 2, "tabs": 1 }))
+	var alone := Gerber.files(board, "p")
+	check("no net list, which knows one board only", not all.has("p.d356") and alone.has("p.d356"))
+	check("each layer has all copies", all["p-F_Cu.gtl"].count("D03*") == 6 * alone["p-F_Cu.gtl"].count("D03*") + 3 and "TO.N" not in all["p-F_Cu.gtl"])
+	var rows := func(text: String) -> Array: return Array(text.strip_edges().split("\n")).slice(1)
+	var places: Array = rows.call(all["p-positions.csv"])
+	check("each part has a place and a name of its own", places.size() == 6 * board.refs().size() and places.all(func(p): return p.get_slice(",", 0) in all["p-bom.csv"]) and not places.any(func(p): return places.count(p) > 1))
+	check("the holes to break it are not plated", "NonPlated" in all["p-NPTH.drl"] and "C0.500" in all["p-NPTH.drl"])
+	for file in ["p-F_Cu.gtl", "p-Edge_Cuts.gm1"]: check(file + " can be read again", GerberFile.may_be(all[file]))
+	var dialog = editor.get_node("%FactoryDialog")
+	editor.export_files()
+	dialog.choose({ "format": dialog.PANEL, "panel": { "columns": 3, "rows": 2, "gap": 2, "frame": 8, "tabs": 2, "marks": true } })
+	await wait(0.2)
+	shot("80_panel")
+	if shots: dialog.get_texture().get_image().save_png(shots.path_join("80_panel_dialog.png"))
+	check("the window shows its size: " + dialog.get_node("%PanelSize").text, "6 boards" in dialog.get_node("%PanelSize").text and dialog.chosen().panel.columns == 3 and one.x > 0)
+	check("and makes the files", dialog.make(dialog.PANEL, "p.zip")["p.zip"].size() > 1000)
+	dialog.hide()
+
 func factory_files() -> void:
 	var board := KicadBoard.read(FileAccess.get_file_as_string("res://tests/kicad/amplifier.kicad_pcb")).board
 	board.follow(ProjectFile.empty_sheet(true))
@@ -3228,6 +3516,15 @@ func factory_files() -> void:
 	dialog._show_kept()
 	var made := {}
 	for f in dialog.FORMATS: made[f[0]] = dialog.make(f[0], folder.path_join("amp." + f[1])).values()[0]
+	# The page with the parts list: a value cannot end its script.
+	var some: String = board.refs()[0]
+	var value_before: String = board.circuit[some].value
+	board.circuit[some].value = "</script><b>\"10k\" Ω"
+	var page := PartsPage.text(board, "amp")
+	var inside: Variant = JSON.parse_string(page.get_slice("type=\"application/json\">", 1).get_slice("</script>", 0))
+	if shots: FileAccess.open(shots.path_join("parts.html"), FileAccess.WRITE).store_string(page)
+	check("the parts page has all parts and their places", inside is Dictionary and inside.rows.reduce(func(sum, r): return sum + r.refs.size(), 0) == board.refs().size() and inside.parts.size() == board.refs().size() and inside.rows.any(func(r): return r.value == board.circuit[some].value) and page.count("</script>") == 2)
+	board.circuit[some].value = value_before
 	check("every format is written", made.values().all(func(b): return b.size() > 60))
 
 	var pads := board.items.filter(func(i): return i.kind == "pad")
@@ -3271,7 +3568,14 @@ func board_3d() -> void:
 	await wait(0.3)
 	var view: BoardView = main.view
 	check("the 3D tab shows the board of the circuit", view.visible and not main.pcb.visible and view._parts.size() == main.pcb.canvas.board.refs().size())
+	for i in 200: if view.models.busy(): await wait(0.05)
+	await wait(0.1)
 	shot("80_demo_3d")
+	check("the parts of EECaS have models of their own", view._parts.values().all(func(p): return p.get_children().all(func(m): return not m.has_meta("simple"))))
+	var without := Array(Footprints.standard()).filter(func(t): return PartModels.made_here(Footprints.make(t)).all(func(m): return view.models.find(m.path) == ""))
+	check("only sizes that nobody makes have none %s" % [without], without == ["DIP-26", "DIP-30", "DIP-34", "DIP-36", "DIP-38", "SOIC-6", "SOIC-10", "SOIC-12", "SOIC-22", "SOIC-26"])
+	var nano: Dictionary = PartModels.made_here(Footprints.make(Footprints.NANO))[0]
+	check("a model stands on pad 1", Vector2(nano.offset[0], nano.offset[1]).is_equal_approx(Vector2(-7.62, 17.78)) and PartModels.read(PartModels.convert_file(view.models.find(nano.path))).get_aabb().size.y > 40)
 	view.select_parts(["U1"])
 	main.pcb_tab()
 	await wait(0.1)
@@ -3538,6 +3842,24 @@ func strange_files() -> void:
 			"\"scr\\u0069pt\" = 1", "scene_file_path = \"//host/x.tscn\"", "c = 1 ; \"\n[sub_resource type=\"GDScript\" id=\"1\"]", "c = \"open", "c = [1]\n[resource]"]:
 		check("%s is refused" % bad.c_escape().left(70), DrawingGuard.problem((good + bad + "\n").to_utf8_buffer()) != "")
 	check("broken letters are refused", DrawingGuard.problem(good.to_utf8_buffer() + PackedByteArray([0xff, 0x22])) != "" and DrawingGuard.problem(good.to_utf8_buffer() + PackedByteArray([0, 0x22])) != "")
+	var packed := OS.get_user_data_dir().path_join("strange.prj")
+	var zip := ZIPPacker.new()
+	zip.open(packed)
+	zip.start_file("x.sch")
+	zip.write_file(good.to_utf8_buffer())
+	zip.close_file()
+	zip.close()
+	check("the size of what is in a project is known before", ProjectFile.unpacked_size(packed) == good.length())
+	var bytes := FileAccess.get_file_as_bytes(packed)
+	bytes.encode_u32(bytes.decode_u32(bytes.size() - 6) + 24, 0xf0000000)
+	ProjectFile._write(packed, bytes)
+	check("a project that would fill the memory is refused: " + ProjectFile.read(packed).problem, "unpacks" in ProjectFile.read(packed).problem)
+	var emu := EmuClient.new()
+	check("a line break in a name gives no command", not emu.open_firmware("x.uf2\nRESET") and "line break" in emu.last_error)
+	for sheet: Sheet in [canvas.sheet]: for pico in sheet.picos().slice(0, 1):
+		pico.firmware = "\\\\host\\x.uf2"
+		main._start_pico(pico, "user://")
+		check("no program is taken from the network", pico.board.firmware == "")
 	var led: PartNode = load("res://components/led.tscn").instantiate()
 	led.symbol = "//host/x.tscn"
 	led.stands_for = "C:/x.tscn"

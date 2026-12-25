@@ -17,6 +17,7 @@
 #define WIDEST (M_PI / 6)  /* of an arc that one line stands for */
 #define DEEPEST 5          /* times that a triangle is cut in halves */
 #define MAX_DEGREE 15
+#define MOST_POINTS (1 << 22)      /* control points of a surface */
 
 static double tolerance;   /* in the units of the file */
 
@@ -25,7 +26,11 @@ static double tolerance;   /* in the units of the file */
 static int spread(value many, value knots, basis *b)
 {
 	int total = 0, k = 0;
-	for (int i = 0; i < many.n; i++) total += (int)step_at(many, i).d;
+	for (int i = 0; i < many.n; i++) {
+		double times = step_at(many, i).d;      /* less than none would make room for fewer knots than are written */
+		if (!(times >= 0 && times <= b->n + b->degree + 1 - total)) return 0;
+		total += (int)times;
+	}
 	if (total != b->n + b->degree + 1) return 0;
 	b->knots = malloc((size_t)total * sizeof(double));
 	for (int i = 0; i < many.n; i++) for (int j = 0; j < (int)step_at(many, i).d; j++) b->knots[k++] = step_at(knots, i).d;
@@ -489,7 +494,7 @@ static int get_surface(int id, surface *s)
 		s->v.degree = (int)step_number(b, whole + 1);
 		s->u.n = rows.n;
 		s->v.n = step_at(rows, 0).n;
-		if (rows.kind != '(' || s->u.degree < 1 || s->v.degree < 1 || s->u.degree > MAX_DEGREE || s->v.degree > MAX_DEGREE || s->u.n <= s->u.degree || s->v.n <= s->v.degree) return 0;
+		if (rows.kind != '(' || s->u.degree < 1 || s->v.degree < 1 || s->u.degree > MAX_DEGREE || s->v.degree > MAX_DEGREE || s->u.n <= s->u.degree || s->v.n <= s->v.degree || s->u.n > MOST_POINTS / s->v.n) return 0;
 		int first = whole ? 8 : 0;
 		if (k < 0 || step_get(k, first).kind != '(' || !spread(step_get(k, first), step_get(k, first + 2), &s->u)) even(&s->u);
 		if (k < 0 || step_get(k, first).kind != '(' || !spread(step_get(k, first + 1), step_get(k, first + 3), &s->v)) even(&s->v);

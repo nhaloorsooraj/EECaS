@@ -1,6 +1,6 @@
 # 16. The other tools
 
-They are in the menu **Tools** and need no project.
+They are in the menu **Tools** and need no project. Plugins (16.5) have a menu of their own.
 
 ## 16.1 Calculator
 
@@ -99,3 +99,58 @@ It makes outlines of a picture, for a logo on a board.
 | Reference picture on this board | The picture itself, to draw over it. The factory does not get it |
 
 Pictures can be PNG, JPG, BMP, WebP or SVG.
+
+## 16.5 Plugins
+
+A plugin adds commands to the menu **Plugins**. Two come with EECaS: links to KiCad and FreeCAD. Every plugin is off until you allow it.
+
+1. Choose **Plugins > Manage Plugins**.
+2. Click the plugin, and tick **Allow this plugin to run**.
+
+If a file of the plugin changes, it is off again until you allow it once more.
+
+CAUTION: A plugin is a program and can do all that you can do on this computer. Only allow plugins from people that you trust.
+
+### KiCad link
+
+| Command | What it does |
+|---|---|
+| Open Project In KiCad | Saves the KiCad project and opens it there |
+| Read Changes From KiCad | Reads the project again, after you saved it in KiCad |
+| Put Button Into KiCad | Adds the button **Edit in EECaS** to the PCB editor of KiCad 9 or newer |
+
+The button saves the board, opens it in EECaS, and reads it again when you close EECaS. To get the button:
+
+1. Choose **Put Button Into KiCad**.
+2. In KiCad, open **Preferences > Preferences > Plugins** and switch on the KiCad API. It is off at first.
+3. Start KiCad again. The first time it loads the package `kicad-python` from the internet, which takes about a minute. Then the green button is at the end of the upper toolbar.
+
+CAUTION: Close the schematic in KiCad first. EECaS saves the schematic too, and KiCad's open copy would write over it.
+
+### FreeCAD link
+
+| Command | What it does |
+|---|---|
+| Put Workbench Into FreeCAD | Adds the workbench **EECaS** to FreeCAD, after its next start |
+| Send Board To FreeCAD | Sends the board with its parts. In FreeCAD, **Get board** shows it, and replaces the one from before |
+| Take Outline From FreeCAD | Takes the outline and the cutouts of the board. In FreeCAD, select a sketch or a flat face in the XY plane first, and choose **Send outline** |
+
+### Your own plugin
+
+**Open the plugin folder** shows where plugins belong. Each has a folder with two files. `plugin.json` says what it is:
+
+```
+{ "name": "Count", "version": "1.0", "about": "Counts the parts" }
+```
+
+`plugin.gd` is the program, in GDScript, the language of Godot:
+
+```
+extends EecasPlugin
+
+func commands() -> Dictionary: return { "Count Parts": count }
+
+func count() -> void: say("%d parts" % board().refs().size())
+```
+
+`board()` is the board, `sheet()` the schematic, and `app` the window of EECaS. Call `board_changed()` after you change the board: it shows, and can be undone.

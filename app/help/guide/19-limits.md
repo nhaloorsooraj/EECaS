@@ -7,7 +7,7 @@ This is the list of limits that are known in version 0.9. If you find another on
 | Limit | What it means for you |
 |---|---|
 | Only the RP2040, ATmega328P, ATmega2560, ATmega32U4, ATmega1284P and ATtiny85 run programs | ESP32, STM32 and others are drawings with a basic model |
-| Debugger | Not for MicroPython. Breakpoints are not saved in the project |
+| Debugger | Not for MicroPython |
 | Radio | Bluetooth and RFID have no range and no disturbances, see 9.10 and 9.11 |
 | PIO programs on the RP2040 in C | The tool `pioasm` is not included. Write the header by hand, or use MicroPython |
 | Basic models | They load supply and pins, and do nothing else, see 7.2 |
@@ -28,7 +28,7 @@ This is the list of limits that are known in version 0.9. If you find another on
 | Limit | What it means for you |
 |---|---|
 | Auto router on very dense boards | Some connections can stay open, see 12.2. It uses no micro-vias |
-| Own rules | The routers know only the distances of the net classes. The rule check knows the rules of 11.2 |
+| Own rules | The routers and the rule check follow the rules of 11.2. The routers tell at most 40 kinds of copper apart. What more rules than that ask is found by the rule check |
 | Constraints between drawings | KiCad 10 has none, and does not show them |
 | IGES | Surfaces only, no solid bodies |
 | STEP | Round edges of the board are short straight lines. Via holes are left out. Parts that have only a VRML model get a simple body |
@@ -39,5 +39,5 @@ This is the list of limits that are known in version 0.9. If you find another on
 | Limit | What it means for you |
 |---|---|
 | Tested on Windows only | Linux should work, but nobody has tried the whole program there |
-| No automatic saving | Save often |
+| The recovery copy can be some minutes old | Save often |
 | No work of several people on one project at the same time | Share files, for example with git |

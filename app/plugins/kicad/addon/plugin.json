@@ -1,0 +1,19 @@
+{
+	"$schema": "https://go.kicad.org/api/schemas/v1",
+	"identifier": "io.github.eecas.link",
+	"name": "EECaS",
+	"description": "Opens the board in EECaS and takes it back",
+	"runtime": { "type": "python", "min_version": "3.9" },
+	"actions": [
+		{
+			"identifier": "edit",
+			"name": "Edit in EECaS",
+			"description": "Saves the board, opens it in EECaS, and reads it again when EECaS is closed",
+			"show-button": true,
+			"scopes": ["pcb"],
+			"entrypoint": "eecas.py",
+			"icons-light": ["icon.png"],
+			"icons-dark": ["icon.png"]
+		}
+	]
+}

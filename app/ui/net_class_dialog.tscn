@@ -6,7 +6,7 @@
 [node name="NetClassDialog" type="ConfirmationDialog"]
 title = "Net classes"
 initial_position = 1
-size = Vector2i(760, 480)
+size = Vector2i(920, 480)
 visible = false
 theme = ExtResource("theme")
 script = ExtResource("script")
@@ -19,7 +19,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 2.0
-columns = 8
+columns = 10
 column_titles_visible = true
 hide_root = true
 select_mode = 1

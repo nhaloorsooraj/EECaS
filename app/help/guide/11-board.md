@@ -37,6 +37,8 @@ Your own rules are written as in KiCad. The last rule that fits wins:
 |---|---|
 | clearance, track_width, via_diameter, hole_size, annular_width, diff_pair_gap, edge_clearance, disallow | All others. The rule check names them |
 
+The auto router and the tracks that you draw follow the rules of the left column too. A pair takes its gap from diff_pair_gap.
+
 ## 11.3 Tools
 
 | Button | What it does |

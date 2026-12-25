@@ -1,0 +1,42 @@
+#VRML V2.0 utf8
+# Each group has the one before twice: 2^40 shapes.
+DEF G0 Group { children [ Shape {} ] }
+DEF G1 Group { children [ USE G0 USE G0 ] }
+DEF G2 Group { children [ USE G1 USE G1 ] }
+DEF G3 Group { children [ USE G2 USE G2 ] }
+DEF G4 Group { children [ USE G3 USE G3 ] }
+DEF G5 Group { children [ USE G4 USE G4 ] }
+DEF G6 Group { children [ USE G5 USE G5 ] }
+DEF G7 Group { children [ USE G6 USE G6 ] }
+DEF G8 Group { children [ USE G7 USE G7 ] }
+DEF G9 Group { children [ USE G8 USE G8 ] }
+DEF G10 Group { children [ USE G9 USE G9 ] }
+DEF G11 Group { children [ USE G10 USE G10 ] }
+DEF G12 Group { children [ USE G11 USE G11 ] }
+DEF G13 Group { children [ USE G12 USE G12 ] }
+DEF G14 Group { children [ USE G13 USE G13 ] }
+DEF G15 Group { children [ USE G14 USE G14 ] }
+DEF G16 Group { children [ USE G15 USE G15 ] }
+DEF G17 Group { children [ USE G16 USE G16 ] }
+DEF G18 Group { children [ USE G17 USE G17 ] }
+DEF G19 Group { children [ USE G18 USE G18 ] }
+DEF G20 Group { children [ USE G19 USE G19 ] }
+DEF G21 Group { children [ USE G20 USE G20 ] }
+DEF G22 Group { children [ USE G21 USE G21 ] }
+DEF G23 Group { children [ USE G22 USE G22 ] }
+DEF G24 Group { children [ USE G23 USE G23 ] }
+DEF G25 Group { children [ USE G24 USE G24 ] }
+DEF G26 Group { children [ USE G25 USE G25 ] }
+DEF G27 Group { children [ USE G26 USE G26 ] }
+DEF G28 Group { children [ USE G27 USE G27 ] }
+DEF G29 Group { children [ USE G28 USE G28 ] }
+DEF G30 Group { children [ USE G29 USE G29 ] }
+DEF G31 Group { children [ USE G30 USE G30 ] }
+DEF G32 Group { children [ USE G31 USE G31 ] }
+DEF G33 Group { children [ USE G32 USE G32 ] }
+DEF G34 Group { children [ USE G33 USE G33 ] }
+DEF G35 Group { children [ USE G34 USE G34 ] }
+DEF G36 Group { children [ USE G35 USE G35 ] }
+DEF G37 Group { children [ USE G36 USE G36 ] }
+DEF G38 Group { children [ USE G37 USE G37 ] }
+DEF G39 Group { children [ USE G38 USE G38 ] }

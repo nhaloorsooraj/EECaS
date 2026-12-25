@@ -9,6 +9,8 @@ The parts below keep their own licences. Each one can be combined with the GPL 3
 | Part | What EECaS uses it for | Where | Licence | Text |
 |---|---|---|---|---|
 | [KiCad](https://gitlab.com/kicad/code/kicad) 11.0.0-rc1 | Track router, formulas of the calculator, letters of the board, default drawing sheet | `thirdparty/kicad`, `app/pcb/newstroke.gd`, `app/calculator`, `app/drawing_sheet/kicad.kicad_wks` | GPL 3 or later | [LICENSE](thirdparty/kicad/LICENSE) |
+| [3D models of KiCad](https://gitlab.com/kicad/libraries/kicad-packages3D) 10.0.9 | 110 parts in 3D, and the parts on the Arduino boards | `app/libraries/models3d` | CC-BY-SA 4.0, with an exception: designs made with them can have any licence | [CC-BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/legalcode), [exception](https://www.kicad.org/libraries/license/) |
+| [KiCad Arduino Boards](https://github.com/sabogalc/KiCad-Arduino-Boards) by sabogalc | The five Arduino boards in 3D, changed: other USB sockets, blue board | `app/libraries/models3d/Module.3dshapes` | WTFPL 2 | [LICENSE.txt](https://github.com/sabogalc/KiCad-Arduino-Boards/blob/main/LICENSE.txt) |
 | KiCad 10, demo projects | Examples "Circuit boards" and "Simulation" | `app/examples` | GPL 3 or later | [LICENSE](thirdparty/kicad/LICENSE) |
 | [simavr](https://github.com/buserror/simavr) | Processor of the AVR chips | `thirdparty/simavr` | GPL 3 | [COPYING](thirdparty/simavr/COPYING) |
 | [Zint](https://zint.org.uk) | Barcodes | `thirdparty/kicad/thirdparty/zint` | GPL 3, the files in `backend` BSD 3-clause | [LICENSE.GPLv3](thirdparty/kicad/thirdparty/zint/LICENSE.GPLv3) |

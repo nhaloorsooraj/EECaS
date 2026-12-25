@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/plugins.gd" id="script"]
+[ext_resource type="Theme" path="res://theme/workbench.tres" id="theme"]
+
+[node name="Plugins" type="Window"]
+title = "Plugins"
+initial_position = 1
+size = Vector2i(680, 420)
+visible = false
+min_size = Vector2i(520, 320)
+theme = ExtResource("theme")
+script = ExtResource("script")
+
+[node name="Back" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Rows" type="VBoxContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+theme_override_constants/separation = 10
+
+[node name="Row" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="List" type="ItemList" parent="Rows/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+
+[node name="Right" type="VBoxContainer" parent="Rows/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Rows/Row/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text_overrun_behavior = 3
+
+[node name="Allow" type="CheckBox" parent="Rows/Row/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Allow this plugin to run"
+
+[node name="Scroll" type="ScrollContainer" parent="Rows/Row/Right"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="About" type="Label" parent="Rows/Row/Right/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+
+[node name="Folder" type="Button" parent="Rows/Buttons"]
+layout_mode = 2
+text = "Open the plugin folder"
+
+[node name="Look" type="Button" parent="Rows/Buttons"]
+layout_mode = 2
+text = "Look again"
+
+[node name="Close" type="Button" parent="Rows/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 10
+text = "Close"
+
+[node name="Sure" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "Allow this plugin?"
+initial_position = 1
+size = Vector2i(440, 200)
+ok_button_text = "Allow"
+dialog_autowrap = true
+
+[connection signal="close_requested" from="." to="." method="hide"]
+[connection signal="window_input" from="." to="." method="_on_window_input"]
+[connection signal="item_selected" from="Rows/Row/List" to="." method="_show_chosen"]
+[connection signal="toggled" from="Rows/Row/Right/Allow" to="." method="_on_allow"]
+[connection signal="pressed" from="Rows/Buttons/Folder" to="." method="_on_folder"]
+[connection signal="pressed" from="Rows/Buttons/Look" to="." method="look"]
+[connection signal="pressed" from="Rows/Buttons/Close" to="." method="hide"]
+[connection signal="confirmed" from="Sure" to="." method="_on_sure"]

@@ -26,6 +26,7 @@ const ALSO := { "RX": 0, "RXD": 0, "TX": 1, "TXD": 1, "SS": 10, "MOSI": 11, "COP
 @export_storage var firmware := ""
 @export_storage var language := "c"
 @export_storage var code := {}
+@export_storage var breakpoints := {}      ## lines per language
 
 var board: Board
 var link := BoardLink.new(self)

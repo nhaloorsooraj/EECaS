@@ -36,7 +36,7 @@ static func contents(path: String) -> Dictionary:
 		"zip":
 			var out := {}
 			var zip := ZIPReader.new()
-			if zip.open(path): return {}
+			if ProjectFile.unpacked_size(path) > ProjectFile.MOST_UNPACKED or zip.open(path): return {}
 			for name in zip.get_files():
 				if name.ends_with("/"): continue
 				var text := zip.read_file(name).get_string_from_utf8()
