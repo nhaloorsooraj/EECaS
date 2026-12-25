@@ -16,6 +16,8 @@
 | When EECaS starts | Show the last projects: on or off | On |
 | Folder of KiCad's 3D models | A folder | Empty: found by itself if KiCad is installed |
 
+The interface gets smaller by itself if it has no room in the window.
+
 **Usual values** sets the page back.
 
 ## 17.2 Shortcuts

@@ -2191,6 +2191,9 @@ func preferences_and_help() -> void:
 	main.run_command("Preferences")
 	await wait(0.2)
 	shot("88_preferences")
+	var scale := func(x: float, y: float, percent := 0, dpi := 96.0) -> float: return snappedf(main.scale_for(Vector2(x, y), percent, dpi, Vector2(1300, 600)), 0.01)
+	check("the interface fits a small screen with many dots, and grows on a large one", scale.call(1920, 1043, 0, 158.0) == 1.24 and scale.call(3840, 2100, 0, 163.0) == 1.7 and scale.call(1920, 1043) == 1.0)
+	check("it shrinks in a small window, and a size of one's own is not cut off", scale.call(1040, 700) == 0.8 and scale.call(1920, 1043, 200) == 1.48 and scale.call(1920, 1043, 75) == 0.75 and scale.call(300, 200) == 0.6)
 	check("Preferences opens with the settings", window.visible and window.get_node("%WheelStep").value == Settings.value("mouse/step"))
 	main.playground()
 	window.get_node("%WheelStep").value = 50
@@ -2290,6 +2293,18 @@ func preferences_and_help() -> void:
 
 ## The footprint of a part is made and changed in the part editor.
 func part_footprint() -> void:
+	main._show_project(ProjectSettings.globalize_path("res://examples/Simulation/Transistor amplifier/amplifier-ac.kicad_sch"))
+	await wait(1.0)
+	main.pcb_tab()
+	await wait(0.5)
+	var got := {}
+	for ref in main.pcb.canvas.board.circuit: got[ref] = main.pcb.canvas.board.parts[ref].footprint
+	shot("89_amplifier_board")
+	check("parts of KiCad without a footprint get a usual one, not pins: %s" % got, got.get("R1") == "R_Axial_P10.16mm" and got.get("C1") == "C_Disc_P5.00mm" and got.get("L1") == "R_Axial_P10.16mm" and got.get("Q1") == "TO-92")
+	check("so does a symbol without a library, and a source keeps its pins", Footprints.choices("kicad:R:1:1", 2)[0] == "R_Axial_P10.16mm" and Footprints.choices("kicad:Device:R", 2)[0] == "R_Axial_P10.16mm" and Footprints.choices("kicad:Simulation_SPICE:VDC", 2)[0] == "PinHeader_1x02")
+	main._show_project("res://circuits/demo.tscn")
+	main.playground()
+	await wait(0.5)
 	for kind in PackageMaker.KINDS:
 		var v: Dictionary = PackageMaker.KINDS[kind][1]
 		var made := PackageMaker.make(kind, v)

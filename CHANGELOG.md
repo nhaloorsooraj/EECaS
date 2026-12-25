@@ -9,6 +9,8 @@ First public version. It has everything that the [README](README.md) lists. Adde
 - A recovery copy of changes that are not saved, offered after a crash
 - Breakpoints are saved in the project
 - Plugins, which run only after you allow them. With EECaS come links to KiCad and FreeCAD
+- The interface fits the window: it is never cut off on a small screen or in a small window
+- `app/run.sh` starts EECaS on Linux
 
 **Programs and boards**
 
@@ -40,6 +42,7 @@ First public version. It has everything that the [README](README.md) lists. Adde
 
 - Three or more boards wired in a ring restarted each other all the time
 - A track that started at no pad could not go on after its own via
+- Resistors, capacitors, inductors, diodes, LEDs and transistors of KiCad that name no footprint came on the board as pin headers
 - Damaged STEP files stopped the 3D converter, and a damaged Gerber file could hold up the program for a minute
 - The logic analyser lost its place on a CAN bus when the recording began inside a frame
 - The auto router worked on when EECaS was closed

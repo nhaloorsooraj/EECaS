@@ -6,6 +6,11 @@ extends Control
 
 const PROJECTS := ["prj", "ply", "sch", "pcb", "tscn", "kicad_sch", "kicad_pcb", "kicad_pro"]
 
+## The interface is not made larger than so that this much of it has room.
+const COMFORTABLE := Vector2(1440, 840)
+const LEAST := Vector2(1200, 600)      ## below this it gets smaller, but not less than SMALLEST
+const SMALLEST := 0.6
+
 ## Bytes: larger projects are opened in the background.
 @export var slow_from := 3_000_000
 ## Circuit shown at start.
@@ -35,6 +40,7 @@ func _ready() -> void:
 	canvas.twin = schematic
 	schematic.twin = canvas
 	%PartLibrary.project = func() -> Sheet: return _drawing().sheet
+	get_window().size_changed.connect(_fit_window)
 	get_window().files_dropped.connect(func(files): _open_file(files[0]))
 	Settings.load_keys()
 	if not OS.has_feature("movie"): _on_setting("interface/size")
@@ -65,11 +71,29 @@ func _ready() -> void:
 	if get_tree().current_scene != self or OS.has_feature("movie"): return
 	if not offer_recovery() and not given and StartPage.is_wanted(): start_page()
 
+## How large the interface can be in a window of this size. `percent` is the wish, 0 leaves it to the screen. A small laptop screen has many dots
+## for each inch, but no room to make everything larger.
+static func scale_for(window: Vector2, percent: int, dpi: float, least: Vector2) -> float:
+	var tight := minf(window.x / least.x, window.y / least.y)
+	if percent: return maxf(SMALLEST, minf(percent / 100.0, tight))
+	var roomy := minf(window.x / COMFORTABLE.x, window.y / COMFORTABLE.y)
+	return maxf(SMALLEST, minf(maxf(1.0, dpi / 96.0), maxf(roomy, minf(1.0, tight))))
+
+func _fit_window() -> void:
+	var window := get_window()
+	var least: Vector2 = $Layout.get_combined_minimum_size().max(LEAST)
+	var now := scale_for(window.size, Settings.value("interface/size"), DisplayServer.screen_get_dpi(window.current_screen), least)
+	if not is_equal_approx(window.content_scale_factor, now): window.content_scale_factor = now
+	var all := Rect2i(Vector2i.ZERO, Vector2i(window.size / now))
+	for w in window.get_embedded_subwindows():
+		if w is PopupMenu or all.encloses(Rect2i(w.position, w.size)): continue
+		w.size = w.size.min(Vector2i(all.size * 0.95))
+		w.move_to_center()
+
 func _on_setting(key: String) -> void:
 	match key:
 		"interface/size":
-			var percent: int = Settings.value(key)
-			get_window().content_scale_factor = percent / 100.0 if percent else maxf(1.0, DisplayServer.screen_get_dpi() / 96.0)
+			_fit_window()
 		"interface/code_size": preload("res://theme/workbench.tres").set_font_size("font_size", "CodeEdit", Settings.value(key))
 		"keys":
 			for menu: PopupMenu in get_tree().get_nodes_in_group("command_menu"): _show_keys(menu)
