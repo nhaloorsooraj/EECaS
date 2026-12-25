@@ -4,7 +4,7 @@ The board follows the schematic: its parts, their footprints and their nets come
 
 ## 11.1 The order of work
 
-1. Give each part its footprint.
+1. Give each part its footprint. Common parts of KiCad without one get a usual footprint, for example a resistor with wires. Check it, and the direction of diodes: they get the footprint of a resistor, which has no mark for the cathode.
 2. Set the board: number of copper layers, track width, least distance (11.2).
 3. Draw the outline.
 4. Place the parts.

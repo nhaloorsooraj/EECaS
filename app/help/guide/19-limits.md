@@ -38,6 +38,7 @@ This is the list of limits that are known in version 0.9. If you find another on
 
 | Limit | What it means for you |
 |---|---|
-| Tested on Windows only | Linux should work, but nobody has tried the whole program there |
+| Little tested on Linux | It was tried on one computer with X11 |
+| The newest changes were tested on Linux only | On Windows, look closely at what is new in 0.9 |
 | The recovery copy can be some minutes old | Save often |
 | No work of several people on one project at the same time | Share files, for example with git |

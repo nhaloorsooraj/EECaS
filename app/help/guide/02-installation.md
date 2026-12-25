@@ -6,7 +6,7 @@ There are two ways. A finished version from the page of the releases is installe
 
 | What | Needed | Remark |
 |---|---|---|
-| System | Windows 10 or 11, 64 bit | This is what EECaS is developed and tested on. All parts are written so that they also build on Linux, but the program has not been tested there |
+| System | Windows 10 or 11, or Linux, 64 bit | EECaS was first developed on Windows. On Linux it was tested on one computer with X11 |
 | Graphics | A card with Vulkan or Direct3D 12 | What Godot 4.8 needs for its renderer "Forward+" |
 | Godot 4.8 | To run EECaS from its source | The standard version, not the one for .NET. From <https://godotengine.org> |
 | C and C++ compiler | To build the engines | GCC (MinGW-w64) or Clang. C++20 is needed. Visual Studio cannot build the AVR chips, because simavr needs GNU C |
@@ -19,7 +19,7 @@ EECaS works without these. Only the named function is missing.
 | What | For | How to get it |
 |---|---|---|
 | Arm GNU Toolchain (`arm-none-eabi-gcc`) | C, Arduino and assembly on the RP2040 | From Arm, or with the Pico extension of VS Code. MicroPython works without it |
-| avr-gcc | Programs on the Arduinos and the AVR chips | Install the Arduino IDE with its package "Arduino AVR Boards" |
+| avr-gcc | Programs on the Arduinos and the AVR chips | Install the Arduino IDE with its package "Arduino AVR Boards". On Ubuntu and Debian: `sudo apt install gcc-avr avr-libc` |
 | ngspice 47 | SPICE simulation | See 2.4 |
 | Libraries of KiCad | More than 22,000 symbols and 15,000 footprints | See 2.5 |
 | 3D models of KiCad | Real shapes in the 3D view | Install KiCad, or name the folder in **Edit > Preferences** |
@@ -38,7 +38,7 @@ EECaS looks for the compilers in the usual folders of their installers, and in t
 
 NOTE: On Linux leave out `-G "MinGW Makefiles"` in step 3.
 
-NOTE: `build.bat` does steps 3 and 4 on Windows without CMake. `app/run.bat` starts EECaS without the Godot editor, if Godot is in the folder `tools/godot` of the repository, or in the PATH as `godot`.
+NOTE: `build.bat` does steps 3 and 4 on Windows without CMake. `app/run.bat` starts EECaS without the Godot editor, if Godot is in the folder `tools/godot` of the repository, or in the PATH as `godot`. On Linux `app/run.sh` does the same.
 
 ## 2.4 Install ngspice (Windows)
 
@@ -89,4 +89,4 @@ The files are not signed. Windows may therefore say that it does not know the pu
 
 The compilers, ngspice on Windows and the libraries of KiCad are not in them, see 2.2.
 
-CAUTION: The Linux versions are new. The engines are tested on Linux, the whole program is not yet.
+CAUTION: The Linux versions are new. The program is tested on Linux from its source, the finished packages are not yet.
